@@ -1,3 +1,9 @@
+<?php
+require_once __DIR__ . '/config.php';
+$siteState = load_site_data();
+$publicState = public_site_data($siteState);
+$isAdmin = is_admin();
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,8 +11,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Alipurduar Heritage Society – Digital Museum</title>
 <meta name="theme-color" content="#144336">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='47' fill='%23144336'/><circle cx='50' cy='50' r='40' fill='%23f4f0e6'/><path d='M16 74 30 54 40 60 54 40 70 58 84 74Z' fill='%232d6353'/><rect x='40' y='48' width='20' height='20' fill='%23f4f0e6' stroke='%23144336' stroke-width='3'/><rect x='42' y='42' width='5' height='7' fill='%23144336'/><rect x='53' y='42' width='5' height='7' fill='%23144336'/><path d='M20 78h60' stroke='%23e5a73b' stroke-width='6' stroke-linecap='round'/></svg>">
-<link rel="shortcut icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='47' fill='%23144336'/><circle cx='50' cy='50' r='40' fill='%23f4f0e6'/><path d='M16 74 30 54 40 60 54 40 70 58 84 74Z' fill='%232d6353'/><rect x='40' y='48' width='20' height='20' fill='%23f4f0e6' stroke='%23144336' stroke-width='3'/><rect x='42' y='42' width='5' height='7' fill='%23144336'/><rect x='53' y='42' width='5' height='7' fill='%23144336'/><path d='M20 78h60' stroke='%23e5a73b' stroke-width='6' stroke-linecap='round'/></svg>">
+<link rel="icon" type="image/jpeg" href="assets/logo.jpg">
+<link rel="apple-touch-icon" href="assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://commons.wikimedia.org">
@@ -41,6 +47,7 @@ button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
 /* Header & Navigation */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .brand{display:flex;gap:14px;align-items:center}
+.brand-logo{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.15);flex:none;background:#fff}
 .brand h1{font:700 18px/1.1 Cinzel,serif;color:var(--g);letter-spacing:.03em}
 :root[data-theme="dark"] .brand h1{color:var(--gold)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand h1{color:var(--gold)}}
@@ -56,8 +63,6 @@ button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
 .icon-btn{height:34px;min-width:34px;padding:0 10px;border:1px solid var(--line);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;font-weight:600;background:var(--bg);color:var(--ink);transition:.2s}
 .icon-btn:hover{border-color:var(--g);color:var(--g)}
 :root[data-theme="dark"] .icon-btn:hover{border-color:var(--gold);color:var(--gold)}
-.admin-trigger{background:rgba(20,67,54,.08);border-color:rgba(20,67,54,.25);color:var(--g)}
-:root[data-theme="dark"] .admin-trigger{background:rgba(229,167,59,.12);border-color:rgba(229,167,59,.35);color:var(--gold)}
 
 .sub{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--g);color:#d1ded9;display:flex;align-items:center;gap:20px;padding:0 28px;height:48px;box-shadow:0 3px 14px rgba(0,0,0,.18);overflow-x:auto;scrollbar-width:none}
 .sub b{font:600 16px Lora,serif;color:#fff;white-space:nowrap;margin-right:8px}
@@ -103,7 +108,6 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 
 /* Layout & Cards */
 .wrap{max-width:1280px;margin:0 auto;padding:56px 24px 10px}
-.st-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:6px}
 .st{font:700 28px/1.2 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
 .st::after{content:"";display:block;width:48px;height:3px;background:linear-gradient(90deg,var(--g),var(--gold));margin:8px 0 16px;border-radius:2px}
 .lead{max-width:70ch;color:var(--mut);margin-bottom:22px}
@@ -183,8 +187,6 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .chrono-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
 .chrono-head h3{font:700 22px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
 .chrono-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gold2);background:rgba(229,167,59,.15);padding:3px 10px;border-radius:12px}
-
-/* Style 1: Classic Vertical */
 .chrono-vertical{position:relative;border-left:3px solid var(--g);margin:10px 0 0 12px;padding-left:26px;display:grid;gap:18px}
 .chrono-vertical .ch-item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .chrono-vertical .ch-item::before{content:"";position:absolute;left:-35px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--g)}
@@ -193,8 +195,6 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .ch-title{font:700 16px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin:4px 0}
 .ch-desc{font-size:13.5px;color:var(--mut)}
 .ch-era{display:inline-block;margin-left:8px;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg2);color:var(--mut);font-weight:600}
-
-/* Style 2: Alternating Editorial (Zig-Zag) */
 .chrono-zigzag{position:relative;display:grid;gap:22px;padding:10px 0}
 .chrono-zigzag::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:3px;background:linear-gradient(var(--g),var(--gold),var(--g));transform:translateX(-50%)}
 .chrono-zigzag .ch-item{width:calc(50% - 28px);position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;box-shadow:var(--sh)}
@@ -208,13 +208,9 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
   .chrono-zigzag .ch-item{width:auto;margin-left:34px;justify-self:stretch!important}
   .chrono-zigzag .ch-item::before{left:-28px!important;right:auto!important}
 }
-
-/* Style 3: Horizontal Exhibition */
 .chrono-horizontal{display:flex;gap:16px;overflow-x:auto;padding:16px 4px 20px;scroll-snap-type:x mandatory;scrollbar-width:thin;position:relative}
 .chrono-horizontal .ch-item{flex:0 0 min(82vw,290px);scroll-snap-align:start;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--g);border-radius:12px;padding:18px;box-shadow:var(--sh);position:relative}
 .chrono-horizontal .ch-item:nth-child(even){border-top-color:var(--gold)}
-
-/* Style 4: Archival Grid */
 .chrono-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px}
 .chrono-grid .ch-item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:6px;transition:.2s}
 .chrono-grid .ch-item:hover{border-color:var(--gold);transform:translateY(-2px)}
@@ -242,6 +238,50 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .gal-bar .chips{margin-bottom:0}
 .search-in{padding:8px 14px;border:1px solid var(--line);border-radius:20px;background:var(--card);color:var(--ink);font-size:13.5px;min-width:210px}
 
+/* Notice Board */
+.notice-board{display:grid;gap:14px}
+.notice-card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.04);transition:transform .2s,box-shadow .2s}
+.notice-card:hover{transform:translateY(-2px);box-shadow:var(--sh)}
+.notice-card.pinned{border-left-color:var(--gold);background:linear-gradient(135deg,rgba(229,167,59,.07),var(--card) 45%)}
+.notice-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:var(--mut)}
+.notice-cat{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:12px;background:var(--bg2);color:var(--g)}
+:root[data-theme="dark"] .notice-cat{color:var(--gold)}
+.notice-cat.urgent{background:rgba(185,56,44,.15);color:var(--err)}
+.notice-pin{font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;background:rgba(229,167,59,.2);color:var(--gold2)}
+:root[data-theme="dark"] .notice-pin{color:var(--gold)}
+.notice-card h4{font:700 17px/1.35 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.notice-card p{font-size:14px;color:var(--mut);line-height:1.6}
+.notice-media{position:relative;height:200px;border-radius:8px;overflow:hidden;margin-top:6px;background:var(--sand)}
+
+/* Watermark & Anti-Piracy Shield (Shutterstock-style) */
+.wm-wrap{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
+.wm-wrap img,.wm-wrap video{user-select:none;-webkit-user-drag:none}
+.wm-layer{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-evenly;overflow:hidden;padding:4px 6px}
+.wm-grid{display:flex;align-items:center;justify-content:space-around;gap:14px;opacity:.13;width:100%;white-space:nowrap}
+.wm-cell{display:inline-flex;align-items:center;gap:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font:600 8px/1 Cinzel,serif;letter-spacing:.04em;white-space:nowrap}
+.wm-cell img{width:11px;height:11px;border-radius:50%;object-fit:cover;opacity:.85!important;position:static!important;border:1px solid rgba(255,255,255,.6)}
+.wm-badge{position:absolute;right:6px;bottom:6px;z-index:3;pointer-events:none;background:rgba(10,24,19,.62);color:#f3efe4;border:1px solid rgba(229,167,59,.35);border-radius:12px;padding:2px 7px;font-size:9.5px;font-weight:600;backdrop-filter:blur(2px);max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
+
+/* Patrons & Members, Blogs, MOU, Official Footer Links */
+.mem-group{margin-bottom:26px}
+.mem-group h3{font:700 19px Lora,serif;color:var(--g);margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+:root[data-theme="dark"] .mem-group h3{color:var(--gold)}
+.mem-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.mem-card.chief{border:2px solid var(--gold);box-shadow:0 6px 22px rgba(229,167,59,.14)}
+.mem-ph{position:relative;height:180px;background:var(--bg2);display:grid;place-items:center;overflow:hidden}
+.mem-ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mem-bd{padding:15px}
+.mem-desig{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:12px;background:rgba(229,167,59,.18);color:var(--gold2);margin-bottom:6px}
+:root[data-theme="dark"] .mem-desig{color:var(--gold)}
+.mou-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.media-box{position:relative;height:165px;overflow:hidden;background:#0c1b15}
+.media-box img,.media-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ft-gov{max-width:1280px;margin:18px auto 0;padding:14px 18px;background:rgba(0,0,0,.22);border:1px solid rgba(229,167,59,.35);border-radius:10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.ft-gov b{color:var(--gold);font:700 12.5px Cinzel,serif;letter-spacing:.05em}
+.ft-gov-links{display:flex;flex-wrap:wrap;gap:12px}
+.ft-gov-links a{color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:18px;font-size:12px;font-weight:600;transition:.15s}
+.ft-gov-links a:hover{background:var(--gold);color:#11271f;border-color:var(--gold)}
+
 .cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px}
 form{display:grid;gap:10px;max-width:520px}
 input,textarea,select{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;max-width:100%}
@@ -249,7 +289,10 @@ input,textarea,select{padding:10px 12px;border:1px solid var(--line);border-radi
 /* Professional Footer */
 footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px;font-size:13px}
 .ft-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.12)}
+.ft-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.ft-brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#fff}
 .ft-grid h4{font:700 14px Cinzel,serif;color:var(--gold);margin-bottom:10px;letter-spacing:.05em}
+.ft-brand h4{margin-bottom:0}
 .ft-grid p,.ft-grid li{color:#b7cdc4;line-height:1.7;list-style:none}
 .ft-grid a:hover{color:#fff;text-decoration:underline}
 .ft-bot{max-width:1280px;margin:18px auto 0;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;font-size:12px;color:#9bb6ab}
@@ -322,10 +365,35 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .style-opt b{display:block;font-size:14px;margin-bottom:4px}
 .style-opt span{font-size:12px;color:var(--mut)}
 .adm-login{max-width:400px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.adm-login img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin:0 auto 10px;display:block;background:#fff}
 .adm-login h3{font:700 22px Cinzel,serif;color:var(--g);margin-bottom:6px}
 :root[data-theme="dark"] .adm-login h3{color:var(--gold)}
 .toast{position:fixed;bottom:22px;right:22px;z-index:300;background:var(--g2);color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
 .toast.on{opacity:1;transform:none}
+
+/* 1-Tap Automated Slideshow */
+.ss-ov{position:fixed;inset:0;z-index:250;background:#07120e;color:#fff;display:none;flex-direction:column;justify-content:space-between;user-select:none}
+.ss-ov.on{display:flex}
+.ss-prog{height:4px;background:rgba(255,255,255,.15);width:100%;overflow:hidden}
+.ss-prog i{display:block;height:100%;background:var(--gold);width:0}
+.ss-prog.run i{animation:ssprog var(--ssd,4s) linear forwards}
+@keyframes ssprog{from{width:0}to{width:100%}}
+.ss-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);z-index:2}
+.ss-cnt{font:600 13px Lora,serif;letter-spacing:.1em;color:#d6e3dd}
+.ss-cnt b{color:var(--gold);font-size:16px}
+.ss-ctrls{display:flex;gap:8px;align-items:center}
+.ss-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:6px 14px;font-size:12.5px;font-weight:600;backdrop-filter:blur(4px);transition:.15s}
+.ss-btn:hover{background:var(--gold);color:#11271f;border-color:var(--gold)}
+.ss-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 56px;overflow:hidden}
+.ss-stage img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px;box-shadow:0 16px 50px rgba(0,0,0,.6);opacity:0;transition:opacity .45s ease}
+.ss-stage img.l{opacity:1}
+.ss-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:rgba(13,45,36,.75);border:1px solid rgba(255,255,255,.35);color:#fff;font-size:22px;display:grid;place-items:center;z-index:3}
+.ss-nav:hover{border-color:var(--gold);color:var(--gold)}
+.ss-nav.prev{left:12px}.ss-nav.next{right:12px}
+.ss-cap{padding:16px 24px 22px;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.45) 75%,transparent);text-align:center}
+.ss-cap h3{font:700 clamp(18px,3vw,26px)/1.25 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;color:#fff;margin:4px 0}
+.ss-cap p{font-size:13.5px;color:#d8e3de;max-width:62ch;margin:0 auto}
+@media(max-width:640px){.ss-stage{padding:8px 10px}.ss-nav{width:36px;height:36px;font-size:18px}.ss-cap{padding:12px 14px 18px}}
 
 @media(max-width:860px){
   .mapbox{grid-template-columns:1fr}.sign{display:none}.top{padding:12px 16px}.sub{padding:0 16px}
@@ -345,7 +413,7 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 @media(max-width:960px){.top-tools{order:2;margin-left:auto}.menu{display:grid;place-items:center;order:3}.mnav{display:none;order:4;flex-basis:100%;flex-direction:column;gap:0;border-top:1px solid var(--line);padding-top:6px}.mnav.open{display:flex}.mnav a{padding:12px 6px;min-height:44px}.mnav a.on{padding:12px 14px}.brand{flex:1 1 200px}}
 @media(max-width:640px){
   .top{padding:10px 14px;gap:8px}
-  .brand{flex:1 1 auto;min-width:0;gap:10px}.brand h1{font-size:14.5px}.brand p{display:none}.brand svg{width:42px;height:42px;flex:none}
+  .brand{flex:1 1 auto;min-width:0;gap:10px}.brand h1{font-size:14.5px}.brand p{display:none}.brand-logo{width:44px;height:44px}
   .menu{order:2}
   .top-tools{order:3;flex-basis:100%;margin-left:0;justify-content:space-between;padding-top:8px;border-top:1px solid var(--line);flex-wrap:wrap;gap:6px}
   .sub{height:46px;padding:0 12px;gap:16px}.sub b{display:none}
@@ -377,8 +445,8 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 <body>
 <header class="top" id="home">
   <div class="brand">
-    <svg width="58" height="58" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="#f4f0e6" stroke="#164336" stroke-width="3"/><path d="M22 66 32 52 40 56 52 42 66 55 78 66Z" fill="#2d6353"/><rect x="42" y="47" width="16" height="15" fill="#f4f0e6" stroke="#164336"/><rect x="44" y="43" width="3" height="4" fill="#164336"/><rect x="53" y="43" width="3" height="4" fill="#164336"/><rect x="31" y="76" width="38" height="11" rx="2" fill="#164336"/><text x="50" y="83.5" font-size="6" font-weight="700" fill="#fff" text-anchor="middle">AHS · 2018</text></svg>
-    <div><h1 id="brandTitle">ALIPURDUAR<br>HERITAGE SOCIETY</h1><p id="tag"></p></div>
+    <img src="assets/logo.jpg" alt="Alipurduar Heritage Society Logo" class="brand-logo">
+    <div><h1 id="brandTitle"><?= $publicState['settings']['brandTitle'] ?></h1><p id="tag"></p></div>
   </div>
   <nav class="mnav" id="mnav" aria-label="Main"></nav>
   <div class="top-tools">
@@ -393,15 +461,16 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 <main id="app"></main>
 <footer id="siteFooter"></footer>
 <div class="mod" id="mod" role="dialog" aria-modal="true"><div class="art" id="art"></div></div>
-
-<!-- Admin Panel Overlay -->
 <div class="adm-ov" id="adminOv" role="dialog" aria-modal="true" aria-label="Admin Panel"></div>
+<div class="ss-ov" id="ssOv" role="dialog" aria-modal="true" aria-label="Automated Slideshow"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.LF=window.L&&window.L.noConflict?window.L.noConflict():null;</script>
 <script>
-// ---------- DEFAULT DATA & i18n: [English, বাংলা, हिन्दी] ----------
+window.__AHS_STATE__ = <?= json_encode($publicState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+window.__AHS_AUTHED__ = <?= $isAdmin ? 'true' : 'false' ?>;
+
 const T={
   tag:["Preserving the History, Heritage and Collective Memory of Alipurduar","আলিপুরদুয়ারের ইতিহাস, ঐতিহ্য ও সম্মিলিত স্মৃতির সংরক্ষণ","अलीपुरद्वार के इतिहास, विरासत और सामूहिक स्मृति का संरक्षण"],
   explore:["Explore the collections","সংগ্রহ দেখুন","संग्रह देखें"],
@@ -418,7 +487,7 @@ const T={
   cred:["Photographs: Wikimedia Commons & Society Archive. Each image keeps its own licence and credit.","আলোকচিত্র: উইকিমিডিয়া কমন্স ও সোসাইটি সংগ্রহ। প্রতিটি ছবির নিজস্ব লাইসেন্স ও স্বীকৃতি আছে।","छायाचित्र: विकिमीडिया कॉमन्स व सोसाइटी अभिलेखागार। प्रत्येक चित्र का अपना लाइसेंस और श्रेय है।"],
   crl:["Photo credit and licence","ছবির স্বীকৃতি ও লাইসেন্স","चित्र श्रेय और लाइसेंस"],
   listen:["Listen","শুনুন","सुनें"],pause:["Pause","থামান","रोकें"],resume:["Resume","চালু করুন","जारी रखें"],stop:["Stop","বন্ধ","बंद"],spd:["Speed","গতি","गति"],
-  nv2:["No native Bengali or Hindi voice was found, so audio is paused to avoid wrong pronunciation. Add the voice in your device’s speech settings or open this page in Microsoft Edge.","এই ডিভাইসে বাংলা বা হিন্দির নিজস্ব কণ্ঠস্বর নেই, তাই ভুল উচ্চারণ এড়াতে অডিও থামানো হয়েছে।","इस डिवाइस पर बांग्ला या हिन्दी की अपनी आवाज़ नहीं मिली, इसलिए ऑडियो रोका गया है।"],vc:["Voice","কণ্ঠস্বর","आवाज़"],
+  nv2:["No native Bengali or Hindi voice was found, so audio is paused to avoid wrong pronunciation.","এই ডিভাইসে বাংলা বা হিন্দির নিজস্ব কণ্ঠস্বর নেই, তাই ভুল উচ্চারণ এড়াতে অডিও থামানো হয়েছে।","इस डिवाइस पर बांग्ला या हिन्दी की अपनी आवाज़ नहीं मिली, इसलिए ऑडियो रोका गया है।"],vc:["Voice","কণ্ঠস্বর","आवाज़"],
   bull:["Listen to all articles (news bulletin)","সব প্রবন্ধ শুনুন (সংবাদ-বুলেটিন)","सभी लेख सुनें (समाचार बुलेटिन)"],
   nov:["No voice for this language was found on this device.","এই ভাষার কণ্ঠস্বর এই ডিভাইসে পাওয়া যায়নি।","इस भाषा की आवाज़ इस डिवाइस पर नहीं मिली।"],
   pick:["Select a pin on the map to see details.","বিস্তারিত দেখতে মানচিত্রে একটি চিহ্নে ক্লিক করুন।","विवरण देखने के लिए मानचित्र पर किसी चिह्न पर क्लिक करें।"],
@@ -426,180 +495,70 @@ const T={
   sent:["Thank you. Your message has been recorded.","ধন্যবাদ। আপনার বার্তা সংরক্ষিত হয়েছে।","धन्यवाद। आपका संदेश सहेजा गया है।"],
   nm:["Name","নাম","नाम"],em:["Email","ইমেল","ईमेल"],ms:["Message","বার্তা","संदेश"],
   note:["Curated digital archive entries managed by the Society.","সোসাইটি দ্বারা পরিচালিত ডিজিটাল সংগ্রহশালার নথি।","सोसाइटी द्वारा संचालित डिजिटल अभिलेखागार प्रविष्टियाँ।"],
-  home:["Home","হোম","होम"],about:["About Us","আমাদের কথা","हमारे बारे में"],work:["Our Work","আমাদের কাজ","हमारा कार्य"],museum:["Digital Museum","ডিজিটাল জাদুঘর","डिजिटल संग्रहालय"],news:["News & Events","খবর ও অনুষ্ঠান","समाचार व कार्यक्रम"],pubs:["Publications","প্রকাশনা","प्रकाशन"],gallery:["Gallery","গ্যালারি","गैलरी"],reviews:["Reviews","মতামত","समीक्षाएँ"],contact:["Contact","যোগাযোগ","संपर्क"],
+  home:["Home","হোম","होम"],about:["About Us","আমাদের কথা","हमारे बारे में"],work:["Our Work","আমাদের কাজ","हमारा कार्य"],museum:["Digital Museum","ডিজিটাল জাদুঘর","डिजिटल संग्रहालय"],notices:["Notices","বিজ্ঞপ্তি","सूचनाएँ"],news:["News & Events","খবর ও অনুষ্ঠান","समाचार व कार्यक्रम"],pubs:["Publications","প্রকাশনা","प्रकाशन"],gallery:["Gallery","গ্যালারি","गैलरी"],reviews:["Reviews","মতামত","समीक्षाएँ"],contact:["Contact","যোগাযোগ","संपर्क"],
   photos:["Photographs","আলোকচিত্র","छायाचित्र"],docs:["Documents","নথিপত্র","दस्तावेज़"],sites:["Heritage Sites","ঐতিহ্যস্থল","धरोहर स्थल"],oral:["Oral History","মৌখিক ইতিহাস","मौखिक इतिहास"],comm:["Communities","জনগোষ্ঠী","समुदाय"],pers:["Personalities","ব্যক্তিত্ব","व्यक्तित्व"],maps:["Maps & Timelines","মানচিত্র ও সময়রেখা","मानचित्र व समयरेखा"],research:["Research Archive","গবেষণা সংগ্রহ","शोध अभिलेखागार"],
   aboutT:["Founded in 2018, the Society documents, protects and shares the heritage of the Dooars: its forts, railways, forests, tea gardens and the people who shaped them.","২০১৮ সালে প্রতিষ্ঠিত এই সংস্থা ডুয়ার্সের দুর্গ, রেলপথ, বন, চা-বাগান ও মানুষের ঐতিহ্য নথিভুক্ত, সংরক্ষণ ও প্রচার করে।","2018 में स्थापित यह संस्था डुआर्स की विरासत — किले, रेलमार्ग, जंगल, चाय बागान और उनसे जुड़े लोगों — का दस्तावेज़ीकरण, संरक्षण और प्रसार करती है।"],
   chronoTitle:["Historical Chronology","ঐতিহাসিক সময়রেখা","ऐतिहासिक कालक्रम"],
   revLead:["Reflections from historians, researchers, students, and heritage visitors.","ইতিহাসবিদ, গবেষক, শিক্ষার্থী ও দর্শনার্থীদের মতামত।","इतिहासकारों, शोधकर्ताओं, विद्यार्थियों और आगंतुकों के विचार।"],
   revWrite:["Share Your Review","আপনার মতামত লিখুন","अपनी समीक्षा लिखें"],
   revThanks:["Thank you! Your review has been submitted for admin approval.","ধন্যবাদ! আপনার মতামত অনুমোদনের জন্য জমা হয়েছে।","धन्यवाद! आपकी समीक्षा व्यवस्थापक की स्वीकृति के लिए भेजी गई है।"],
-  searchGal:["Search gallery...","গ্যালারি খুঁজুন...","गैलरी खोजें..."]
+  noticesLead:["Official announcements, calls for contributions, and public notices from the Society.","সোসাইটির আনুষ্ঠানিক ঘোষণা, সংগ্রহ আহ্বান ও জনবিজ্ঞপ্তি।","सोसाइटी की आधिकारिक घोषणाएँ, योगदान हेतु आह्वान और जन सूचनाएँ।"],
+  blogsLead:["Field notes, heritage stories, and research essays from our contributors.","ক্ষেত্রসমীক্ষা, ঐতিহ্যের গল্প ও গবেষণামূলক নিবন্ধ।","क्षेत्रीय टिप्पणियाँ, विरासत कथाएँ और शोध निबंध।"],
+  membersLead:["Our Chief Patron, Distinguished Members, and Society Contributors.","আমাদের প্রধান পৃষ্ঠপোষক, বিশিষ্ট সদস্যবৃন্দ ও অবদানকারী।","हमारे मुख्य संरक्षक, विशिष्ट सदस्य एवं योगदानकर्ता।"],
+  mouLead:["Official Memoranda of Understanding and institutional partnerships.","প্রাতিষ্ঠানিক সমঝোতা স্মারক ও অংশীদারিত্ব।","आधिकारिक समझौता ज्ञापन एवं संस्थागत साझेदारी।"],
+  pubsLead:["Curated online publications, government portals, and research links.","নির্বাচিত অনলাইন প্রকাশনা, সরকারি পোর্টাল ও গবেষণার লিংক।","चयनित ऑनलाइन प्रकाशन, सरकारी पोर्टल और शोध लिंक।"],
+  searchGal:["Search gallery...","গ্যালারি খুঁজুন...","गैलरी खोजें..."],
+  slideshow:["▶ Automated Slideshow","▶ স্বয়ংক্রিয় স্লাইডশো","▶ स्वचालित स्लाइडशो"]
 };
 const AR={al:["Alipurduar district","আলিপুরদুয়ার জেলা","अलीपुरद्वार ज़िला"],cb:["Cooch Behar district","কোচবিহার জেলা","कूचबिहार ज़िला"]};
 const GC={all:["All","সব","सभी"],h:["Heritage","ঐতিহ্য","विरासत"],n:["Nature","প্রকৃতি","प्रकृति"],c:["Culture","সংস্কৃতি","संस्कृति"]};
 
-const DEFAULT_PLACES=[
-{id:"buxatr",f:"Buxa_Tiger_Reserve_forest_2014.jpg",z:"al",c:"n",s:3,ll:[26.74,89.56],hero:true,gal:true,
- n:["Buxa Tiger Reserve","বক্সা ব্যাঘ্র প্রকল্প","बक्सा टाइगर रिज़र्व"],
- i:["Forested Himalayan foothills on the Bhutan border, home to tigers, elephants and many birds.","ভুটান সীমান্তের হিমালয়-পাদদেশের অরণ্য; বাঘ, হাতি ও বহু পাখির আবাস।","भूटान सीमा पर हिमालय की तलहटी का वन; बाघ, हाथी और कई पक्षियों का घर।"]},
-{id:"buxafort",f:"Buxa_Fort%2C_Alipurduar.jpg",z:"al",c:"h",s:0,ll:[26.7967,89.5878],a:0,hero:true,gal:true,
- n:["Buxa Fort","বক্সা দুর্গ","बक्सा किला"],
- i:["Hill fort inside Buxa Tiger Reserve, later a colonial detention camp.","বক্সা ব্যাঘ্র প্রকল্পের ভেতরের শৈল-দুর্গ, পরে ঔপনিবেশিক বন্দিশিবির।","बक्सा टाइगर रिज़र्व के भीतर पहाड़ी किला, बाद में औपनिवेशिक बंदी शिविर।"]},
-{id:"jaldapara",f:"Elephant_Safari_in_Jaldapara_National_Park.jpg",z:"al",c:"n",s:2,ll:[26.68,89.33],a:2,hero:true,gal:true,
- n:["Jaldapara National Park","জলদাপাড়া জাতীয় উদ্যান","जलदापाड़ा राष्ट्रीय उद्यान"],
- i:["National park on the Torsa floodplain, known for the one-horned rhinoceros and for elephant safaris.","তোর্সা নদীর বন্যাসমভূমির জাতীয় উদ্যান; একশৃঙ্গ গণ্ডার ও হাতি-সাফারির জন্য বিখ্যাত।","तोर्सा नदी के बाढ़ मैदान का राष्ट्रीय उद्यान; एक सींग वाले गैंडे और हाथी सफ़ारी के लिए प्रसिद्ध।"]},
-{id:"chilapata",f:"Entry_to_the_Chilapata_Forest.jpg",z:"al",c:"n",s:3,ll:[26.52,89.33],hero:true,gal:true,
- n:["Chilapata Forest","চিলাপাতা বন","चिलापाता वन"],
- i:["Dense forest between Jaldapara and Buxa, holding the ruins of Nalraja Garh.","জলদাপাড়া ও বক্সার মাঝের ঘন বন, নলরাজার গড়ের ধ্বংসাবশেষসহ।","जलदापाड़ा और बक्सा के बीच का घना जंगल, नलराजा गढ़ के खंडहरों सहित।"]},
-{id:"jayanti",f:"Jayanti_river_Alipurduar.jpg",z:"al",c:"n",s:4,ll:[26.711,89.578],hero:true,gal:true,
- n:["Jayanti River","জয়ন্তী নদী","जयंती नदी"],
- i:["Riverside forest village on the Jayanti river in Buxa.","বক্সার জয়ন্তী নদীর তীরে বনগ্রাম।","बक्सा में जयंती नदी के किनारे वन ग्राम।"]},
-{id:"mahakal",f:"Mahakal_cave_entrance_WLB_DSC_8653.jpg",z:"al",c:"c",s:3,ll:[26.775,89.605],hero:true,gal:true,
- n:["Mahakal Cave, Buxa","মহাকাল গুহা, বক্সা","महाकाल गुफ़ा, बक्सा"],
- i:["Cave shrine in the Buxa hills, visited by pilgrims and trekkers.","বক্সার পাহাড়ে গুহা-মন্দির; তীর্থযাত্রী ও ট্রেকাররা আসেন।","बक्सा की पहाड़ियों में गुफा-मंदिर, जहाँ तीर्थयात्री और ट्रेकर आते हैं।"]},
-{id:"rajabhat",f:"Rajabhatkhawa_Railway_Station.jpg",z:"al",c:"h",s:1,ll:[26.529,89.559],hero:true,gal:true,
- n:["Rajabhatkhawa","রাজাভাতখাওয়া","राजाभातखावा"],
- i:["Forest gateway to Buxa, with a railway station, nature centre and butterfly park.","বক্সার বনপ্রবেশদ্বার; রেল স্টেশন, প্রকৃতি কেন্দ্র ও প্রজাপতি উদ্যান আছে।","बक्सा का वन प्रवेशद्वार; रेलवे स्टेशन, प्रकृति केंद्र और तितली उद्यान।"]},
-{id:"rasikbil",f:"Rasikbil_bird_Sanctuary_in_Cooch_Behar_District_1.jpg",z:"cb",c:"n",s:4,ll:[26.30,89.68],hero:true,gal:true,
- n:["Rasikbil Bird Sanctuary","রসিকবিল পাখিরালয়","रसिकबिल पक्षी अभयारण्य"],
- i:["Wetland bird sanctuary in Cooch Behar district, a refuge for migratory birds.","কোচবিহার জেলার জলাভূমির পাখিরালয়; পরিযায়ী পাখির আশ্রয়।","कूचबिहार ज़िले का आर्द्रभूमि पक्षी अभयारण्य; प्रवासी पक्षियों का आश्रय।"]},
-{id:"khayerbari",f:"Leopard_Khayerbari_Dooars.jpg",z:"al",c:"n",s:2,ll:[26.70,89.26],hero:true,gal:true,
- n:["South Khayerbari Leopard Rescue Centre","দক্ষিণ খয়েরবাড়ি লেপার্ড রেসকিউ সেন্টার","दक्षिण खैरबाड़ी तेंदुआ बचाव केंद्र"],
- i:["Wildlife rescue centre in the Dooars that cares for rescued leopards.","ডুয়ার্সের বন্যপ্রাণ উদ্ধারকেন্দ্র, যেখানে উদ্ধার করা লেপার্ডদের যত্ন নেওয়া হয়।","डुआर्स का वन्यजीव बचाव केंद्र, जहाँ बचाए गए तेंदुओं की देखभाल होती है।"]},
-{id:"totopara",f:"Hut_used_for_living_by_the_TOTO_aboriginals.jpg",z:"al",c:"c",s:6,ll:[26.82,89.29],a:4,hero:true,gal:true,
- n:["Toto Para","টোটোপাড়া","तोतोपाड़ा"],
- i:["Home of the Toto, one of India’s smallest tribal communities.","টোটো জনগোষ্ঠীর বাস, ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায়।","भारत के सबसे छोटे जनजातीय समुदायों में से एक, तोतो का घर।"]},
-{id:"madanmohan",f:"Madan_Mohan_Bari_Cooch_Behar.jpg",z:"cb",c:"h",s:6,ll:[26.3246,89.4452],hero:true,gal:true,
- n:["Madan Mohan Temple, Cooch Behar","মদনমোহন মন্দির, কোচবিহার","मदनमोहन मंदिर, कूचबिहार"],
- i:["Temple of Madan Mohan (Krishna) in Cooch Behar town, part of the old royal tradition.","কোচবিহার শহরের মদনমোহন (কৃষ্ণ) মন্দির, প্রাচীন রাজ-ঐতিহ্যের অংশ।","कूचबिहार नगर का मदनमोहन (कृष्ण) मंदिर, पुरानी राजसी परंपरा का हिस्सा।"]},
-{id:"baneswar",f:"Baneswar_Shiva_Temple%2C_Baneswar%2C_Cooch_Behar%2C_WB%2C_In_14.JPG",z:"cb",c:"c",s:6,ll:[26.3355,89.516],hero:true,gal:true,
- n:["Baneswar Shiva Temple","বানেশ্বর শিব মন্দির","बानेश्वर शिव मंदिर"],
- i:["Old Shiva temple at Baneswar near Cooch Behar town, a centre of local worship.","কোচবিহার শহরের কাছে বানেশ্বরের প্রাচীন শিবমন্দির, স্থানীয় পূজার কেন্দ্র।","कूचबिहार नगर के पास बानेश्वर का पुराना शिव मंदिर, स्थानीय पूजा का केंद्र।"]},
-{id:"junction",f:null,z:"al",c:"h",s:1,ll:[26.4873,89.527],a:1,hero:false,gal:false,
- n:["Alipurduar Junction","আলিপুরদুয়ার জংশন","अलीपुरद्वार जंक्शन"],
- i:["Rail hub of the Dooars and gateway to the Northeast.","ডুয়ার্সের রেল-কেন্দ্র ও উত্তর-পূর্বের প্রবেশপথ।","डुआर्स का रेल केंद्र और पूर्वोत्तर का प्रवेशद्वार।"]},
-{id:"jaigaon",f:null,z:"al",c:"h",s:6,ll:[26.857,89.379],hero:false,gal:false,
- n:["Jaigaon","জয়গাঁও","जयगाँव"],
- i:["Border town facing Phuentsholing in Bhutan.","ভুটানের ফুন্টশোলিং-এর মুখোমুখি সীমান্ত শহর।","भूटान के फुन्टशोलिंग के सामने स्थित सीमावर्ती नगर।"]}
-];
+let S = window.__AHS_STATE__;
+let admAuthed = !!window.__AHS_AUTHED__, admTab = "dashboard";
+let L = S.settings.defaultLang || 0, cur = 0, sel = null, timer, gf = "all", gSearch = "";
+const t = k => (k === "tag" ? S.settings.tag[L] : k === "aboutT" ? S.settings.about[L] : (T[k] ? T[k][L] : k));
 
-const DEFAULT_ART=[
-{t:["Buxa Fort: Gateway, Garrison, Prison","বক্সা দুর্গ: প্রবেশদ্বার, ছাউনি, কারাগার","बक्सा किला: प्रवेशद्वार, छावनी, कारागार"],
- p:[["Buxa Fort sits on a ridge of the Bhutan foothills and once guarded a duar, a mountain gateway into the plains.","After the Duar War of 1864–65, the British took control of the Dooars and the fort became a military post.","In the 1930s and 1940s it served as a detention camp for political prisoners, and later it sheltered refugees.","Today it is a trekking destination inside Buxa Tiger Reserve."],
- ["বক্সা দুর্গ ভুটান সীমান্তের পাদদেশের এক শৈলশিরায় অবস্থিত। একসময় সমভূমিতে নামার ‘দুয়ার’ বা গিরিপথ পাহারা দিত এই দুর্গ।","১৮৬৪–৬৫ সালের দুয়ার যুদ্ধের পর ব্রিটিশরা ডুয়ার্সের দখল নেয় এবং দুর্গটি সামরিক ঘাঁটিতে পরিণত হয়।","১৯৩০ ও ১৯৪০-এর দশকে এখানে রাজবন্দিদের আটকে রাখা হতো, পরে শরণার্থীরাও আশ্রয় পান।","আজ এটি বক্সা ব্যাঘ্র প্রকল্পের ভেতরে ট্রেকিংয়ের গন্তব্য।"],
- ["बक्सा किला भूटान की तलहटी की एक पहाड़ी पर स्थित है और कभी मैदानों में उतरने वाले ‘दुआर’ यानी पहाड़ी द्वार की रक्षा करता था।","1864–65 के दुआर युद्ध के बाद अंग्रेज़ों ने डुआर्स पर अधिकार किया और किला सैन्य चौकी बन गया।","1930 और 1940 के दशक में यहाँ राजनीतिक बंदियों को रखा गया, बाद में शरणार्थियों को भी आश्रय मिला।","आज यह बक्सा टाइगर रिज़र्व के भीतर ट्रेकिंग का गंतव्य है।"]]},
-{t:["From Railway Town to District","রেলশহর থেকে জেলা","रेल नगर से ज़िले तक"],
- p:[["Alipurduar grew around the railway and the tea economy of the Dooars. Its junction connects North Bengal with Assam and the wider Northeast.","After the princely state of Cooch Behar merged with West Bengal in 1950, the area remained part of Jalpaiguri district.","Alipurduar became a district of its own on 25 June 2014."],
- ["রেলপথ ও ডুয়ার্সের চা-অর্থনীতিকে ঘিরেই আলিপুরদুয়ার গড়ে ওঠে। এর জংশন উত্তরবঙ্গকে অসম ও বৃহত্তর উত্তর-পূর্বের সঙ্গে যুক্ত করেছে।","১৯৫০ সালে কোচবিহার রাজ্য পশ্চিমবঙ্গে মিশে গেলে এলাকাটি জলপাইগুড়ি জেলার অংশ থাকে।","২০১৪ সালের ২৫ জুন আলিপুরদুয়ার আলাদা জেলা হয়।"],
- ["अलीपुरद्वार रेलवे और डुआर्स की चाय अर्थव्यवस्था के इर्द-गिर्द बसा। इसका जंक्शन उत्तर बंगाल को असम और पूर्वोत्तर से जोड़ता है।","1950 में कूचबिहार रियासत के पश्चिम बंगाल में विलय के बाद यह क्षेत्र जलपाईगुड़ी ज़िले का हिस्सा रहा।","25 जून 2014 को अलीपुरद्वार अलग ज़िला बना।"]]},
-{t:["Jaldapara: Rhino Country","জলদাপাড়া: গণ্ডারের দেশ","जलदापाड़ा: गैंडों का देश"],
- p:[["Jaldapara lies on the floodplain of the Torsa river, a mix of tall grassland and riverine forest.","It became a wildlife sanctuary in 1941 and a national park in 2012. It is best known for the Indian one-horned rhinoceros.","Elephants, deer and many birds also live here, and visitors explore the park on forest safaris."],
- ["জলদাপাড়া তোর্সা নদীর বন্যাসমভূমিতে অবস্থিত; এখানে উঁচু তৃণভূমি ও নদীতীরের বন মিলেমিশে আছে।","১৯৪১ সালে এটি অভয়ারণ্য হয় এবং ২০১২ সালে জাতীয় উদ্যানের মর্যাদা পায়। ভারতীয় একশৃঙ্গ গণ্ডারের জন্য এটি সবচেয়ে বিখ্যাত।","এখানে হাতি, হরিণ ও নানা পাখিরও বাস। দর্শনার্থীরা বন-সাফারিতে ঘুরে দেখেন।"],
- ["जलदापाड़ा तोर्सा नदी के बाढ़ मैदान में बसा है, जहाँ ऊँचे घास के मैदान और नदी किनारे के जंगल मिलते हैं।","1941 में यह अभयारण्य बना और 2012 में राष्ट्रीय उद्यान का दर्जा मिला। यह भारतीय एक सींग वाले गैंडे के लिए सबसे प्रसिद्ध है।","यहाँ हाथी, हिरण और कई पक्षी भी रहते हैं। पर्यटक वन सफ़ारी से इसे देखते हैं।"]]},
-{t:["Tea and the Making of the Dooars","চা ও ডুয়ার্সের গড়ে ওঠা","चाय और डुआर्स का निर्माण"],
- p:[["Tea planting began in the Dooars in the 1870s, soon after the British took control of the region.","Planters brought workers from Chota Nagpur and Nepal to clear forest and pluck leaf. Santhal, Oraon, Munda and Nepali families settled in labour lines beside the gardens.","Their languages, songs and festivals are now part of everyday life in Alipurduar, and tea remains a major source of work."],
- ["ব্রিটিশরা অঞ্চলটির নিয়ন্ত্রণ নেওয়ার অল্পদিন পরেই, ১৮৭০-এর দশকে ডুয়ার্সে চা-চাষ শুরু হয়।","বন কেটে চা-পাতা তোলার জন্য বাগান-মালিকরা ছোটনাগপুর ও নেপাল থেকে শ্রমিক আনেন। সাঁওতাল, ওরাওঁ, মুন্ডা ও নেপালি পরিবার বাগানের পাশের শ্রমিক-বসতিতে থিতু হয়।","তাঁদের ভাষা, গান ও উৎসব আজ আলিপুরদুয়ারের দৈনন্দিন জীবনের অংশ, আর চা এখনও কর্মসংস্থানের বড় উৎস।"],
- ["अंग्रेज़ों के क्षेत्र पर नियंत्रण के कुछ ही समय बाद, 1870 के दशक में डुआर्स में चाय की खेती शुरू हुई।","बागान मालिक जंगल साफ़ करने और पत्ती तोड़ने के लिए छोटानागपुर और नेपाल से श्रमिक लाए। संथाल, उराँव, मुंडा और नेपाली परिवार बागानों के पास श्रमिक बस्तियों में बस गए।","उनकी भाषाएँ, गीत और त्योहार आज अलीपुरद्वार के रोज़मर्रा के जीवन का हिस्सा हैं, और चाय अब भी रोज़गार का बड़ा स्रोत है।"]]},
-{t:["The Toto of Totopara","টোটোপাড়ার টোটো","तोतोपाड़ा के तोतो"],
- p:[["The Toto live mainly in Totopara, a village near the Bhutan border in the Madarihat area.","They are one of India’s smallest tribal communities and are recognised as a Particularly Vulnerable Tribal Group.","Protecting their language, customs and land is a central task of heritage work in the district."],
- ["টোটোরা মূলত মাদারিহাট এলাকায় ভুটান সীমান্তের কাছে টোটোপাড়া গ্রামে বাস করেন।","এঁরা ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায় এবং বিশেষভাবে ঝুঁকিপ্রবণ আদিবাসী গোষ্ঠী হিসেবে স্বীকৃত।","তাঁদের ভাষা, রীতিনীতি ও জমি রক্ষা করা জেলার ঐতিহ্য-কাজের একটি কেন্দ্রীয় দায়িত্ব।"],
- ["तोतो मुख्यतः मादारीहाट क्षेत्र में भूटान सीमा के पास तोतोपाड़ा गाँव में रहते हैं।","वे भारत के सबसे छोटे जनजातीय समुदायों में से हैं और विशेष रूप से कमज़ोर जनजातीय समूह के रूप में मान्य हैं।","उनकी भाषा, रीति-रिवाज और ज़मीन की रक्षा ज़िले के विरासत कार्य का केंद्रीय दायित्व है।"]]}
-];
-
-const DEFAULT_TLN=[
-{year:"1864–65",era:"Colonial",t:["Duar War & Treaty of Sinchula","দুয়ার যুদ্ধ ও সিঞ্চুলা চুক্তি","दुआर युद्ध और सिंचुला संधि"],d:["The British take control of the Dooars after the Duar War; Buxa Fort becomes a strategic frontier garrison.","দুয়ার যুদ্ধের পর ব্রিটিশরা ডুয়ার্সের দখল নেয়; বক্সা দুর্গ সামরিক ঘাঁটিতে পরিণত হয়।","दुआर युद्ध के बाद अंग्रेज़ों ने डुआर्स पर अधिकार किया; बक्सा किला सैन्य चौकी बना।"]},
-{year:"1870s",era:"Economy",t:["Rise of Dooars Tea Estates","ডুয়ার্সে চা-বাগানের সূচনা","डुआर्स में चाय बागानों की शुरुआत"],d:["Commercial tea planting begins across the foothills, bringing diverse communities to settle in the Dooars.","পাদদেশজুড়ে বাণিজ্যিক চা-চাষ শুরু হয় এবং নানা জনগোষ্ঠী ডুয়ার্সে থিতু হন।","तलहटी में व्यावसायिक चाय की खेती शुरू हुई, जिससे विविध समुदाय डुआर्स में बसे।"]},
-{year:"1930s–40s",era:"Freedom",t:["Buxa Detention Camp","বক্সা বন্দিশিবির","बक्सा बंदी शिविर"],d:["Buxa Fort serves as a high-security colonial detention camp for Indian freedom fighters.","ভারতের স্বাধীনতা সংগ্রামীদের জন্য বক্সা দুর্গ উচ্চ-নিরাপত্তার বন্দিশিবির হিসেবে ব্যবহৃত হয়।","भारतीय स्वतंत्रता सेनानियों के लिए बक्सा किला उच्च-सुरक्षा बंदी शिविर के रूप में प्रयुक्त हुआ।"]},
-{year:"1950",era:"Integration",t:["Merger of Cooch Behar","কোচবিহারের সংযুক্তি","कूचबिहार का विलय"],d:["The princely state of Cooch Behar merges with West Bengal; the Alipurduar subdivision remains in Jalpaiguri.","কোচবিহার রাজ্য পশ্চিমবঙ্গে মিশে যায়; আলিপুরদুয়ার মহকুমা জলপাইগুড়ি জেলার অংশ থাকে।","कूचबिहार रियासत का पश्चिम बंगाल में विलय हुआ; अलीपुरद्वार जलपाईगुड़ी ज़िले का हिस्सा रहा।"]},
-{year:"2014",era:"Modern",t:["Formation of Alipurduar District","আলিপুরদুয়ার জেলা গঠন","अलीपुरद्वार ज़िले का गठन"],d:["On 25 June 2014, Alipurduar is carved out as the 20th district of West Bengal.","২০১৪ সালের ২৫ জুন আলিপুরদুয়ার পশ্চিমবঙ্গের ২০তম জেলা হিসেবে আত্মপ্রকাশ করে।","25 जून 2014 को अलीपुरद्वार पश्चिम बंगाल के 20वें ज़िले के रूप में गठित हुआ।"]}
-];
-
-const DEFAULT_REVIEWS=[
-{id:"r1",name:"Dr. Anirban Sen",role:"Historian, Kolkata",rating:5,status:"approved",featured:true,date:"2026-10-14",text:"An extraordinary digital archive for North Bengal. The Buxa Fort records and multilingual audio narration make local history accessible to every generation."},
-{id:"r2",name:"Meera Tamang",role:"Educator, Alipurduar",rating:5,status:"approved",featured:false,date:"2026-11-02",text:"My students use the interactive heritage map and chronology every week. Having Bengali, Hindi, and English side by side is a wonderful initiative."},
-{id:"r3",name:"Subhajit Roy",role:"Wildlife Photographer",rating:4,status:"approved",featured:false,date:"2026-11-21",text:"Great collection covering Jaldapara, Chilapata, and Rasikbil. Looking forward to seeing more archival railway photographs added."}
-];
-
-const DEFAULT_NEWS=[
-{t:["Heritage walk at the old station","পুরনো স্টেশনে হেরিটেজ ওয়াক","पुराने स्टेशन पर हेरिटेज वॉक"],d:"12 Nov 2026",s:["Guided morning walk exploring Alipurduar Junction's colonial railway architecture.","আলিপুরদুয়ার জংশনের ঐতিহাসিক রেল স্থাপত্য নিয়ে প্রভাতী হেরিটেজ ভ্রমণ।","अलीपुरद्वार जंक्शन की ऐतिहासिक रेल वास्तुकला पर निर्देशित भ्रमण।"]},
-{t:["Call for family photographs","পারিবারিক ছবির আহ্বান","पारिवारिक तस्वीरों का आह्वान"],d:"03 Dec 2026",s:["Contribute pre-1980 family and town photographs to our community digital archive.","১৯৮০-র আগের পারিবারিক ও শহরের ছবি আমাদের ডিজিটাল সংগ্রহে দান করুন।","1980 से पहले की पारिवारिक व नगर की तस्वीरें हमारे डिजिटल अभिलेखागार में साझा करें।"]},
-{t:["Oral history workshop","মৌখিক ইতিহাস কর্মশালা","मौखिक इतिहास कार्यशाला"],d:"20 Jan 2027",s:["Training volunteers to record elder memories across tea gardens and forest villages.","চা-বাগান ও বনগ্রামের প্রবীণদের স্মৃতিকথা সংরক্ষণে স্বেচ্ছাসেবক প্রশিক্ষণ।","चाय बागानों और वन ग्रामों के बुजुर्गों की यादें सहेजने हेतु कार्यशाला।"]}
-];
-
-const DEFAULT_STATE={
-  version:1,
-  settings:{
-    brandTitle:"ALIPURDUAR<br>HERITAGE SOCIETY",
-    tag:T.tag,
-    about:T.aboutT,
-    footerMotto:"Our Heritage | Our Responsibility | Our Future",
-    copyright:"© 2026 Alipurduar Heritage Society",
-    contactEmail:"archive@alipurduarheritage.org",
-    contactPhone:"+91 3564 250 100",
-    contactAddress:"Alipurduar Junction, West Bengal 736123",
-    defaultLang:0,
-    theme:"auto",
-    chronologyStyle:"vertical", // vertical | zigzag | horizontal | grid
-    adminPass:"admin2026"
-  },
-  sections:{
-    hero:true,stats:true,about:true,work:true,museum:true,news:true,pubs:true,gallery:true,reviews:true,contact:true
-  },
-  places:DEFAULT_PLACES,
-  articles:DEFAULT_ART,
-  timeline:DEFAULT_TLN,
-  news:DEFAULT_NEWS,
-  reviews:DEFAULT_REVIEWS,
-  contacts:[]
-};
-
-const STORAGE_KEY="ahs_cms_v1";
-function clone(x){return JSON.parse(JSON.stringify(x))}
-function loadState(){
-  const base=clone(DEFAULT_STATE);
-  const baked=window.__AHS_BAKED_STATE__;
-  let saved=null;
-  try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)saved=JSON.parse(raw)}catch{}
-  const src=saved||baked;
-  if(!src)return base;
-  return {
-    ...base,
-    ...src,
-    settings:{...base.settings,...(src.settings||{})},
-    sections:{...base.sections,...(src.sections||{})}
-  };
-}
-let S=loadState();
-function saveState(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(S))}catch(e){toast("Storage full: try smaller images or download backup",true)}
+async function api(action, body = null, isForm = false) {
+  const opts = { method: body ? "POST" : "GET", credentials: "same-origin" };
+  if (body) {
+    if (isForm) opts.body = body;
+    else { opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
+  }
+  const res = await fetch(`api.php?action=${encodeURIComponent(action)}`, opts);
+  const data = await res.json();
+  if (!res.ok || !data.ok) throw new Error(data.error || "Request failed");
+  return data;
 }
 
-// Dynamic accessors
-let L=S.settings.defaultLang||0,cur=0,sel=null,timer,gf="all",gSearch="";
-const t=k=>(k==="tag"?S.settings.tag[L]:k==="aboutT"?S.settings.about[L]:(T[k]?T[k][L]:k));
-
-// Theme handling
-function applyTheme(mode){
-  const root=document.documentElement;
-  if(mode==="dark"||mode==="light")root.setAttribute("data-theme",mode);
-  else root.removeAttribute("data-theme");
-  const btn=document.getElementById("themeBtn");
-  if(btn){
-    const isD=mode==="dark"||(mode==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches);
-    btn.textContent=isD?"🌙":"☀";
-    btn.title="Theme: "+mode;
+async function saveState() {
+  if (!admAuthed) return;
+  try {
+    await api("save_state", S);
+  } catch (err) {
+    toast(err.message || "Failed to save to server", true);
   }
 }
-applyTheme(S.settings.theme||"auto");
 
-function toast(msg,err){
-  const el=document.getElementById("toast");if(!el)return;
-  el.textContent=msg;el.style.borderColor=err?"#e06c5c":"var(--gold)";
-  el.classList.add("on");clearTimeout(toast._t);
-  toast._t=setTimeout(()=>el.classList.remove("on"),2800);
+function applyTheme(mode) {
+  const root = document.documentElement;
+  if (mode === "dark" || mode === "light") root.setAttribute("data-theme", mode);
+  else root.removeAttribute("data-theme");
+  const btn = document.getElementById("themeBtn");
+  if (btn) {
+    const isD = mode === "dark" || (mode === "auto" && window.matchMedia && matchMedia("(prefers-color-scheme:dark)").matches);
+    btn.textContent = isD ? "🌙" : "☀";
+    btn.title = "Theme: " + mode;
+  }
+}
+applyTheme(S.settings.theme || "auto");
+
+function toast(msg, err) {
+  const el = document.getElementById("toast"); if (!el) return;
+  el.textContent = msg; el.style.borderColor = err ? "#e06c5c" : "var(--gold)";
+  el.classList.add("on"); clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("on"), 2800);
 }
 
-// ---------- Museum Sections & Static Metadata ----------
 const MS=[
 ["photos",["Rare and unpublished photographs of the district.","জেলার দুর্লভ ও অপ্রকাশিত আলোকচিত্র।","ज़िले के दुर्लभ और अप्रकाशित छायाचित्र।"],[],["buxatr","buxafort","jaldapara","mahakal"]],
 ["docs",["Maps, reports and letters from the colonial and post-colonial record.","ঔপনিবেশিক ও উত্তর-ঔপনিবেশিক নথির মানচিত্র, প্রতিবেদন ও চিঠি।","औपनिवेशिक और उत्तर-औपनिवेशिक अभिलेखों के मानचित्र, रिपोर्ट और पत्र।"],[["Survey maps","জরিপ মানচিত্র","सर्वेक्षण मानचित्र"],["Treaty papers","চুক্তিপত্র","संधि पत्र"],["Tea estate records","চা-বাগানের নথি","चाय बागान अभिलेख"]],[]],
@@ -610,7 +569,7 @@ const MS=[
 ["maps",["",""," "],[],[]],
 ["research",["Guides for students, researchers and educators.","শিক্ষার্থী, গবেষক ও শিক্ষকদের জন্য নির্দেশিকা।","विद्यार्थियों, शोधकर्ताओं और शिक्षकों के लिए मार्गदर्शिका।"],[["How to cite the archive","সংগ্রহ উদ্ধৃতি পদ্ধতি","अभिलेखागार का संदर्भ कैसे दें"],["Bibliography","গ্রন্থপঞ্জি","ग्रंथसूची"],["Request a scan","স্ক্যানের অনুরোধ","स्कैन का अनुरोध"]],[]]
 ];
-const WORK=[["Documentation","নথিভুক্তকরণ","दस्तावेज़ीकरण"],["Conservation","সংরক্ষণ","সংরক্ষণ"],["Education","শিক্ষা","शिक्षा"],["Community archives","সম্প্রদায়ের সংগ্রহ","सामुदायिक अभिलेख"]];
+const WORK=[["Documentation","নথিভুক্তকরণ","दस्तावेज़ीकरण"],["Conservation","সংরক্ষণ","संरक्षण"],["Education","শিক্ষা","শিক্ষा"],["Community archives","সম্প্রদায়ের সংগ্রহ","सामुदायिक अभिलेख"]];
 const PUB=[["Buxa: A Fort Remembered","বক্সা: স্মৃতির দুর্গ","बक्सा: स्मृति का किला"],["Dooars Railway Notes","ডুয়ার্স রেল নোটস","डुआर्स रेल नोट्स"],["Voices of the Tea Belt","চা-বলয়ের কণ্ঠস্বর","चाय पट्टी की आवाज़ें"]];
 const PUB_ART=[0,1,3],PUB_PH=["buxafort","junction","jaldapara"];
 const GT=["#2d6353,#e5a73b","#4a3b2a,#d9a45b","#8fb8a6,#144336","#34506b,#e5a73b","#6b4a34,#f0e2b0","#1d5a4a,#b9d6ca"];
@@ -623,15 +582,86 @@ function getHeroPlaces(){const h=S.places.filter(p=>(p.f||p.url)&&p.hero!==false
 const psrc=(p,w)=>p.url?p.url:(CM+p.f+"?width="+w);
 const pset=(p)=>p.url?"":([640,1024,1600].map(w=>psrc(p,w)+" "+w+"w").join(", "));
 const palt=p=>(p.n[L]||p.n[0])+", "+(AR[p.z]?AR[p.z][L]:"");
+const isVid=u=>/\.(mp4|webm|ogg|mov|m4v|avi|mkv)(\?.*)?$/i.test(u||"");
+const getPhotog=x=>(x&&x.photographer)||S.settings.defaultPhotographer||"Alipurduar Heritage Society";
+function wmOverlay(photographer){
+  if(S.settings.watermarkEnabled===false)return "";
+  const pg=esc(photographer||S.settings.defaultPhotographer||"Alipurduar Heritage Society");
+  const cell=`<span class="wm-cell"><img src="assets/logo.jpg" alt=""><span>© AHS · ${pg}</span></span>`;
+  const row=`<div class="wm-grid">${cell}${cell}${cell}</div>`;
+  return `<div class="wm-layer">${row}${row}${row}${row}</div><div class="wm-badge">📷 ${pg} · © AHS</div>`;
+}
+function mediaHtml(src,mediaType,alt,photographer,sizes,w){
+  if(!src)return "";
+  if(mediaType==="video"||isVid(src)){
+    return `<video src="${esc(src)}" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video>${wmOverlay(photographer)}`;
+  }
+  return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(photographer)}`;
+}
 const pimg=(p,sizes,w)=>{
   if(!p||(!p.f&&!p.url))return "";
+  const src=psrc(p,w||640);
+  if(p.mediaType==="video"||isVid(src)){
+    return `<video src="${esc(src)}" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video>${wmOverlay(getPhotog(p))}`;
+  }
   const ss=pset(p);
-  return `<img src="${psrc(p,w||640)}"${ss?` srcset="${ss}" sizes="${sizes}"`:""} alt="${esc(palt(p))}" loading="lazy" decoding="async">`;
+  return `<img src="${src}"${ss?` srcset="${ss}" sizes="${sizes}"`:""} alt="${esc(palt(p))}" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(getPhotog(p))}`;
 };
+async function watermarkUploadFile(file,photographer){
+  if(!file||!file.type.startsWith("image/")||file.type==="image/svg+xml"||file.type==="image/gif"||S.settings.watermarkEnabled===false)return file;
+  return new Promise(resolve=>{
+    const rd=new FileReader();
+    rd.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        const cv=document.createElement("canvas");
+        const max=1600,sc=Math.min(1,max/Math.max(img.width,img.height));
+        cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
+        const ctx=cv.getContext("2d");
+        ctx.drawImage(img,0,0,cv.width,cv.height);
+        const pg=photographer||S.settings.defaultPhotographer||"Alipurduar Heritage Society";
+        const logo=new Image();
+        logo.onload=()=>{
+          ctx.save();
+          ctx.globalAlpha=0.10;
+          const stepY=Math.max(70,Math.round(cv.height/6)),stepX=Math.max(200,Math.round(cv.width/3));
+          for(let y=30;y<cv.height-20;y+=stepY){
+            for(let x=20;x<cv.width-40;x+=stepX){
+              ctx.drawImage(logo,x,y-10,16,16);
+              ctx.fillStyle="#ffffff";
+              ctx.font="600 10px sans-serif";
+              ctx.fillText(`© AHS · ${pg}`,x+20,y+2);
+            }
+          }
+          ctx.restore();
+          ctx.save();
+          const pad=8,fsz=Math.max(10,Math.round(cv.width*0.012));
+          ctx.font=`600 ${fsz}px sans-serif`;
+          const txt=`📷 ${pg} | © AHS`;
+          const tw=ctx.measureText(txt).width;
+          ctx.fillStyle="rgba(10,24,19,0.62)";
+          ctx.fillRect(cv.width-tw-pad*2-8,cv.height-fsz-pad*2-2,tw+pad*2,fsz+pad*1.2);
+          ctx.fillStyle="#e5a73b";
+          ctx.fillText(txt,cv.width-tw-pad-8,cv.height-pad-4);
+          ctx.restore();
+          cv.toBlob(blob=>{
+            if(!blob)return resolve(file);
+            resolve(new File([blob],file.name.replace(/\.[^.]+$/,".jpg"),{type:"image/jpeg"}));
+          },"image/jpeg",0.88);
+        };
+        logo.onerror=()=>resolve(file);
+        logo.src="assets/logo.jpg";
+      };
+      img.onerror=()=>resolve(file);
+      img.src=ev.target.result;
+    };
+    rd.onerror=()=>resolve(file);
+    rd.readAsDataURL(file);
+  });
+}
 const SB=["linear-gradient(#27465a,#c98d4a 75%)","linear-gradient(#30403d,#b99a6a 78%)","linear-gradient(#8fb8a6,#f0e2b0 78%)","linear-gradient(#34506b,#d9a45b 80%)"];
 function esc(s){return String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]))}
 
-// ---------- illustration fallback ----------
 const SC=["#27465a,#c98d4a","#30403d,#b99a6a","#8fb8a6,#f0e2b0","#4a3b2a,#d9a45b","#34506b,#9fc4b0","#6aa68a,#f0e2b0","#6b4a34,#e5c58a","#8fb8a6,#f0e2b0"];
 function scene(k){const idx=(k||0)%8;const e=[
 '<rect x="150" y="80" width="100" height="60" fill="#e5ded2"/><rect x="150" y="68" width="16" height="14" fill="#e5ded2"/><rect x="234" y="68" width="16" height="14" fill="#e5ded2"/><path d="M190 140v-24a10 10 0 0 1 20 0v24z" fill="#144336"/>',
@@ -647,19 +677,21 @@ return `<svg viewBox="0 0 400 200" preserveAspectRatio="xMidYMid slice" style="p
 document.addEventListener("load",e=>{if(e.target.tagName=="IMG"&&!e.target.classList.contains("leaflet-tile")){e.target.classList.add("l");e.target.parentElement&&e.target.parentElement.classList.add("ok")}},true);
 document.addEventListener("error",e=>{if(e.target.tagName=="IMG"&&!e.target.classList.contains("leaflet-tile")){e.target.parentElement&&e.target.parentElement.classList.add("ok");e.target.remove()}},true);
 
-// ---------- cards, gallery, chronology, reviews, place dialog ----------
-const tile=(i,p)=>`<div class="im${p&&(p.f||p.url)?" sk":""}" style="background:linear-gradient(135deg,${GT[i%6]})">${pimg(p,"(max-width:640px) 50vw, 25vw")}</div>`;
+const tile=(i,p)=>`<div class="im wm-wrap${p&&(p.f||p.url)?" sk":""}" style="background:linear-gradient(135deg,${GT[i%6]})">${pimg(p,"(max-width:640px) 50vw, 25vw")}</div>`;
 const card=(ti,i,sub,p)=>{const b=`${tile(i,p)}<div class="bd"><h4>${esc(ti)}</h4>${sub?`<p>${esc(sub)}</p>`:""}</div>`;return p?`<button class="c k" data-p="${esc(p.id)}">${b}</button>`:`<div class="c">${b}</div>`};
-const ph=p=>`<div class="ph sk">${scene(p.s)}${pimg(p,"(max-width:640px) 50vw, 25vw")}</div>`;
+const ph=p=>`<div class="ph wm-wrap sk">${scene(p.s)}${pimg(p,"(max-width:640px) 50vw, 25vw")}</div>`;
 
-function galleryInner(){
+function galleryFiltered(){
   const q=gSearch.trim().toLowerCase();
-  const list=getHP().filter(p=>(gf=="all"||p.c==gf)&&(!q||(p.n[L]||p.n[0]).toLowerCase().includes(q)||(p.i[L]||"").toLowerCase().includes(q)));
+  return getHP().filter(p=>(gf=="all"||p.c==gf)&&(!q||(p.n[L]||p.n[0]).toLowerCase().includes(q)||(p.i[L]||"").toLowerCase().includes(q)));
+}
+function galleryInner(){
+  const list=galleryFiltered();
   if(!list.length)return `<p class="lead">No matching gallery items found.</p>`;
   return list.map(p=>`<button class="gi" data-p="${esc(p.id)}">${ph(p)}<span>${esc(p.n[L]||p.n[0])}</span></button>`).join("");
 }
 function galleryHtml(){
-  return `<div class="gal-bar"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-gf="${k}" aria-pressed="${gf==k}">${GC[k][L]}</button>`).join("")}</div><input type="search" class="search-in" id="galSearch" placeholder="${t("searchGal")}" value="${esc(gSearch)}" aria-label="${t("searchGal")}"></div><div class="grid" id="gal">${galleryInner()}</div><p class="lead" style="margin-top:14px">${t("cred")}</p>`;
+  return `<div class="gal-bar"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-gf="${k}" aria-pressed="${gf==k}">${GC[k][L]}</button>`).join("")}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="search" class="search-in" id="galSearch" placeholder="${t("searchGal")}" value="${esc(gSearch)}" aria-label="${t("searchGal")}"><button class="btn" style="margin:0" id="startSlideshow">${t("slideshow")}</button></div></div><div class="grid" id="gal">${galleryInner()}</div><p class="lead" style="margin-top:14px">${t("cred")}</p>`;
 }
 
 function chronologyHtml(){
@@ -667,6 +699,46 @@ function chronologyHtml(){
   const styleNames={vertical:"Classic Vertical",zigzag:"Alternating Editorial",horizontal:"Horizontal Exhibition",grid:"Archival Grid"};
   const items=S.timeline.map(x=>`<article class="ch-item"><div><span class="ch-yr">${esc(x.year)}</span>${x.era?`<span class="ch-era">${esc(x.era)}</span>`:""}</div>${x.t?`<h4 class="ch-title">${esc(x.t[L]||x.t[0])}</h4>`:""}<p class="ch-desc">${esc(x.d[L]||x.d[0])}</p></article>`).join("");
   return `<div class="chrono-wrap" id="chronology"><div class="chrono-head"><h3>${t("chronoTitle")}</h3><span class="chrono-tag">${styleNames[st]||st}</span></div><div class="chrono-${st}">${items}</div></div>`;
+}
+
+function noticesHtml(){
+  const list=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  if(!list.length)return `<p class="lead">No active notices at this time.</p>`;
+  return `<div class="notice-board">${list.map(n=>{
+    const isUrg=/urgent/i.test(n.category||"");
+    return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${n.media?`<div class="notice-media wm-wrap">${mediaHtml(n.media,n.mediaType,n.t[0],n.photographer)}</div>`:""}</article>`;
+  }).join("")}</div>`;
+}
+
+function blogsHtml(){
+  const list=S.blogs||[];
+  if(!list.length)return `<p class="lead">No blog posts published yet.</p>`;
+  return `<div class="cols">${list.map((b,i)=>`<article class="c">${b.media?`<div class="media-box wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:tile(i+3)}<div class="bd"><span class="badge">${esc(b.category||"Blog")} · ${esc(b.date||"")}</span><h4>${esc(b.title)}</h4><p style="font-size:12px">By ${esc(b.author||"AHS")}</p><p>${esc((b.content&&b.content[0])||"").slice(0,130)}...</p><button class="btn" onclick="openBlog('${esc(b.id)}')">${t("read")}</button></div></article>`).join("")}</div>`;
+}
+function openBlog(id){
+  const b=(S.blogs||[]).find(x=>x.id===id);if(!b)return;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${esc(b.category||"Blog")} · ${esc(b.date||"")}</span><button data-x>${t("close")}</button></div>${b.media?`<div class="big wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:""}<h2>${esc(b.title)}</h2><p style="color:var(--mut);font-size:13px;margin-bottom:8px">By ${esc(b.author||"AHS")}</p><div class="body">${(b.content||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</div>`;
+  document.getElementById("mod").classList.add("on");
+}
+
+function membersHtml(){
+  const list=S.members||[];
+  const groups=[["chief_patron","Chief Patron"],["distinguished","Distinguished Members"],["member","Society Members"]];
+  return groups.map(([gk,label])=>{
+    const items=list.filter(m=>(m.group||"member")===gk);
+    if(!items.length)return "";
+    return `<div class="mem-group"><h3>${label}</h3><div class="cols">${items.map(m=>`<article class="mem-card${gk==="chief_patron"?" chief":""}"><div class="mem-ph wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="width:90px;height:90px;border-radius:50%;position:static;opacity:.85">`}</div><div class="mem-bd"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p style="font-size:13px;color:var(--mut);margin-top:6px">${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`;
+  }).join("")||`<p class="lead">Member directory is being updated.</p>`;
+}
+
+function mouHtml(){
+  const list=S.mous||[];
+  if(!list.length)return `<p class="lead">No MOUs or agreements listed yet.</p>`;
+  return `<div class="cols">${list.map(m=>`<article class="mou-card"><div class="notice-meta"><span class="notice-cat">${esc(m.status||"Active MOU")}</span><span>${esc(m.date||"")}</span></div><h4>${esc(m.title)}</h4><p style="font-size:13px;font-weight:600;color:var(--g)">Partner: ${esc(m.partner)}</p><p style="font-size:13.5px;color:var(--mut)">${esc(m.summary)}</p>${m.media?(/\.(pdf)$/i.test(m.media)?`<a class="btn" href="${esc(m.media)}" target="_blank" rel="noopener">📄 View MOU Document</a>`:`<div class="notice-media wm-wrap">${mediaHtml(m.media,m.mediaType,m.title,m.photographer)}</div>`):""}</article>`).join("")}</div>`;
+}
+
+function customSectionsHtml(){
+  return (S.customSections||[]).filter(cs=>cs.visible!==false).map(cs=>`<section id="${esc(cs.id)}"><div class="wrap"><h2 class="st">${esc(cs.title)}</h2>${cs.lead?`<p class="lead">${esc(cs.lead)}</p>`:""}${cs.media?`<div class="big wm-wrap" style="max-width:780px">${mediaHtml(cs.media,cs.mediaType,cs.title,cs.photographer)}</div>`:""}<div style="max-width:72ch;line-height:1.75">${esc(cs.body).replace(/\n/g,"<br>")}</div></div></section>`).join("");
 }
 
 let revRating=5;
@@ -683,11 +755,11 @@ function reviewsHtml(){
 function openPlace(id){
   const p=getPM()[id];if(!p)return;
   const imgSrc=p.url?p.url:(p.f?`https://commons.wikimedia.org/wiki/File:${p.f}`:"");
-  document.getElementById("art").innerHTML=`<div class="bar"><span>${AR[p.z]?AR[p.z][L]:""}</span><button data-x>${t("close")}</button></div><div class="big${(p.f||p.url)?" sk":""}">${scene(p.s)}${pimg(p,"(max-width:760px) 100vw, 720px",1024)}</div><h2>${esc(p.n[L]||p.n[0])}</h2><p style="color:var(--mut);margin-bottom:6px">${GC[p.c]?GC[p.c][L]:""}</p><p>${esc(p.i[L]||p.i[0])}</p><div class="acts">${p.a!==undefined&&S.articles[p.a]?`<button class="btn" data-art="${p.a}">${t("read")}</button>`:""}${p.ll?`<button class="btn" data-map="${esc(p.id)}">${t("showmap")}</button>`:""}${p.f?`<a class="btn" target="_blank" rel="noopener" href="${esc(imgSrc)}">${t("crl")}</a>`:""}</div>`;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${AR[p.z]?AR[p.z][L]:""}</span><button data-x>${t("close")}</button></div><div class="big wm-wrap${(p.f||p.url)?" sk":""}">${scene(p.s)}${pimg(p,"(max-width:760px) 100vw, 720px",1024)}</div><h2>${esc(p.n[L]||p.n[0])}</h2><p style="color:var(--mut);margin-bottom:6px">${GC[p.c]?GC[p.c][L]:""} · 📷 ${esc(getPhotog(p))}</p><p>${esc(p.i[L]||p.i[0])}</p><div class="acts">${p.a!==undefined&&S.articles[p.a]?`<button class="btn" data-art="${p.a}">${t("read")}</button>`:""}${p.ll?`<button class="btn" data-map="${esc(p.id)}">${t("showmap")}</button>`:""}${p.f?`<a class="btn" target="_blank" rel="noopener" href="${esc(imgSrc)}">${t("crl")}</a>`:""}</div>`;
   document.getElementById("mod").classList.add("on");
 }
 
-// ---------- interactive map (Leaflet) ----------
+// ---------- interactive map ----------
 const LF=window.LF;
 let map=null,mk={},mfilter="all",base="street",fsOn=false,tl=null,tErr=0,tOk=0;
 const DISTRICT=null;
@@ -697,18 +769,12 @@ const GLY={
  h:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V9h2V6h2v3h2V6h4v3h2V6h2v3h2v12h-6v-6a2 2 0 0 0-4 0v6z"/></svg>',
  n:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.9 14.9 21 5.5 21 5.5S11.6 6.6 6.05 8.05z"/></svg>',
  c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9L22 10l-5.5 4.7L18.2 22 12 18.3 5.8 22l1.7-7.3L2 10l7.1-1.1z"/></svg>'};
-const pinIcon=(p,on)=>LF.divIcon({className:"mkw",html:`<div class="mkd"><div class="mk ${p.z}${on?" on":""}"><i>${GLY[p.c]||GLY.h}</i></div></div>`,
- iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-22],tooltipAnchor:[0,-22]});
+const pinIcon=(p,on)=>LF.divIcon({className:"mkw",html:`<div class="mkd"><div class="mk ${p.z}${on?" on":""}"><i>${GLY[p.c]||GLY.h}</i></div></div>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-22],tooltipAnchor:[0,-22]});
 const legendHtml=()=>`<div class="mleg"><b>${t("locs")}</b><div class="r"><span class="d al"></span>${AR.al[L]}</div><div class="r"><span class="d cb"></span>${AR.cb[L]}</div>${["h","n","c"].map(k=>`<div class="r">${GLY[k]}${GC[k][L]}</div>`).join("")}<div class="ap">${t("approx")}</div></div>`;
 const noTiles=on=>{const e=document.getElementById("lmap");if(e)e.classList.toggle("notiles",on)};
 const popHtml=p=>`<div class="pop">${(p.f||p.url)?`<div class="pthumb sk">${pimg(p,"260px")}</div>`:""}<div class="pb"><b>${esc(p.n[L]||p.n[0])}</b><span>${GC[p.c][L]} · ${AR[p.z][L]}</span><div class="pa"><button class="pbtn" data-p="${esc(p.id)}">${t("more")}</button>${p.a!==undefined&&S.articles[p.a]?`<button class="pbtn g" data-art="${p.a}">${t("read")}</button>`:""}</div></div></div>`;
 const TP={
- street:()=>[
-  "https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png",
-  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
-  "https://tile.openstreetmap.de/{z}/{x}/{y}.png",
-  "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-  isDark()?"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png":"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"],
+ street:()=>["https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png","https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","https://tile.openstreetmap.de/{z}/{x}/{y}.png","https://tile.openstreetmap.org/{z}/{x}/{y}.png",isDark()?"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png":"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"],
  terrain:()=>["https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png","https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}","https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"],
  sat:()=>["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"]};
 const ATTR='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a> | Esri | <a href="https://opentopomap.org">OpenTopoMap</a>';
@@ -787,11 +853,12 @@ function render(){
   document.getElementById("brandTitle").innerHTML=S.settings.brandTitle;
   document.getElementById("tag").textContent=t("tag");
   document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===L));
-  const navKeys=["home","about","work","museum","news","pubs","gallery","reviews","contact"].filter(k=>k==="home"||S.sections[k]!==false);
-  document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${t(k)}</a>`).join("");
+  const customNav=(S.customSections||[]).filter(cs=>cs.visible!==false&&cs.showInNav!==false).map(cs=>`<a href="#${esc(cs.id)}" data-m="${esc(cs.id)}">${esc(cs.title)}</a>`).join("");
+  const navKeys=["home","about","work","museum","notices","blogs","members","mou","news","pubs","gallery","reviews","contact"].filter(k=>k==="home"||S.sections[k]!==false);
+  document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${t(k)}</a>`).join("")+customNav;
   document.getElementById("sub").innerHTML=`<b>${t("museum")}</b>`+MS.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
   const n=HERO.length;
-  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg sk" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img data-src="${psrc(p,1600)}" data-srcset="${pset(p)}" sizes="100vw" alt="${esc(palt(p))}" decoding="async"></div><div class="tx"><span class="chipa">${AR[p.z][L]}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p><button class="cta" data-p="${esc(p.id)}">${t("more")}</button><a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
+  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap sk" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img data-src="${psrc(p,1600)}" data-srcset="${pset(p)}" sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${AR[p.z][L]}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p><button class="cta" data-p="${esc(p.id)}">${t("more")}</button><a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
   <button class="arr" style="left:16px" data-d="-1" aria-label="Previous">‹</button><button class="arr" style="right:16px" data-d="1" aria-label="Next">›</button>
   <div class="dots">${HERO.map((p,i)=>`<button class="${i===cur?"on":""}" data-g="${i}" aria-label="${esc(p.n[L]||p.n[0])}"></button>`).join("")}</div><div class="cnt"><b id="cn">${String(cur+1).padStart(2,"0")}</b> / ${String(n).padStart(2,"0")}</div></section>`:"";
 
@@ -814,18 +881,25 @@ function render(){
    (S.sections.about!==false?sec("about",t("about"),"",esc(t("aboutT"))):"")+
    (S.sections.work!==false?sec("work",t("work"),`<div class="grid">${WORK.map((w,i)=>card(w[L],i)).join("")}</div>`):"")+
    (S.sections.museum!==false?`<section id="museum"><div class="wrap" style="padding-bottom:0"><h2 class="st">${t("museum")}</h2><p class="lead">${t("note")}</p></div></section>`+ms:"")+
+   (S.sections.notices!==false?sec("notices",t("notices"),noticesHtml(),t("noticesLead")):"")+
+   (S.sections.blogs!==false?sec("blogs",t("blogs"),blogsHtml(),t("blogsLead")):"")+
+   (S.sections.members!==false?sec("members",t("members"),membersHtml(),t("membersLead")):"")+
+   (S.sections.mou!==false?sec("mou",t("mou"),mouHtml(),t("mouLead")):"")+
+   customSectionsHtml()+
    (S.sections.news!==false?sec("news",t("news"),`<div class="cols">${S.news.map((x,i)=>`<div class="c">${tile(i+2)}<div class="bd"><span class="badge">${esc(x.d)}</span><h4>${esc(x.t[L]||x.t[0])}</h4>${x.s?`<p>${esc(x.s[L]||x.s[0])}</p>`:""}<a class="btn" href="#contact">${t("contact")}</a></div></div>`).join("")}</div>`):"")+
-   (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="grid">${PUB.map((x,i)=>`<div class="c">${tile(i+1,PM[PUB_PH[i]])}<div class="bd"><h4>${x[L]}</h4>${S.articles[PUB_ART[i]]?`<button class="btn" data-art="${PUB_ART[i]}">${t("read")}</button>`:""}</div></div>`).join("")}${S.articles.map((a,i)=>`<div class="c"><div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><button class="btn" data-art="${i}">${t("read")}</button> <button class="btn" data-art="${i}" data-play="1">▶ ${t("listen")}</button></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`):"")+
+   (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="cols">${(S.pubLinks||[]).map(pl=>`<div class="c"><div class="bd"><span class="badge">${esc(pl.source||"Online Publication")}</span><h4>${esc(pl.title)}</h4>${pl.summary?`<p>${esc(pl.summary)}</p>`:""}<a class="btn" href="${esc(pl.url)}" target="_blank" rel="noopener">↗ Open Online Link</a></div></div>`).join("")}</div><h3 style="font:700 20px Lora,serif;margin:24px 0 12px">Archival Reading &amp; Audio</h3><div class="grid">${S.articles.map((a,i)=>`<div class="c"><div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><button class="btn" data-art="${i}">${t("read")}</button> <button class="btn" data-art="${i}" data-play="1">▶ ${t("listen")}</button></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`,t("pubsLead")):"")+
    (S.sections.gallery!==false?sec("gallery",t("gallery"),galleryHtml()):"")+
    (S.sections.reviews!==false?sec("reviews",t("reviews"),reviewsHtml(),t("revLead")):"")+
    (S.sections.contact!==false?sec("contact",t("contact"),`<div class="cols"><div><form id="cf"><input name="cname" required placeholder="${t("nm")}" aria-label="${t("nm")}"><input name="cemail" type="email" required placeholder="${t("em")}" aria-label="${t("em")}"><textarea name="cmsg" rows="4" required placeholder="${t("ms")}" aria-label="${t("ms")}"></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="ok" style="color:var(--ok);font-weight:600"></p></form></div><div class="adm-card" style="height:fit-content"><h3>Society Office</h3><p style="font-size:13.5px;color:var(--mut);margin-bottom:8px">${esc(S.settings.contactAddress)}</p><p style="font-size:13.5px"><b>Email:</b> ${esc(S.settings.contactEmail)}</p><p style="font-size:13.5px"><b>Phone:</b> ${esc(S.settings.contactPhone)}</p></div></div>`):"");
 
   document.getElementById("siteFooter").innerHTML=`<div class="ft-grid">
-    <div><h4>ALIPURDUAR HERITAGE SOCIETY</h4><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p></div>
+    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p></div>
     <div><h4>NAVIGATION</h4><ul>${navKeys.map(k=>`<li><a href="#${k}">${t(k)}</a></li>`).join("")}</ul></div>
     <div><h4>DIGITAL MUSEUM</h4><ul>${MS.slice(0,5).map(m=>`<li><a href="#${m[0]}">${t(m[0])}</a></li>`).join("")}</ul></div>
     <div><h4>ADMIN &amp; ARCHIVE</h4><p>${esc(S.settings.contactEmail)}</p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
-  </div><div class="ft-bot"><span>${t("cred")}</span><span>${esc(S.settings.copyright)}</span></div>`;
+  </div>
+  <div class="ft-gov"><b>OFFICIAL HERITAGE &amp; GOVERNMENT PORTALS</b><div class="ft-gov-links"><a href="https://icad.wb.gov.in/directorates/archaeology.php" target="_blank" rel="noopener">↗ Directorate of Archaeology &amp; Museums, WB</a><a href="https://wbhc.in/" target="_blank" rel="noopener">↗ West Bengal Heritage Commission</a></div></div>
+  <div class="ft-bot"><span>${t("cred")}</span><span>${esc(S.settings.copyright)}</span></div>`;
 
   loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();
 }
@@ -860,8 +934,7 @@ function next(){if(qi>=Q.length)return stopSpeak();if(shown!==Q[qi])showArt(Q[qi
 function toggleSpeak(){if(!SS){alert(t("nov"));return}if(paused){SS.resume();paused=false}else if(SS.speaking&&Q.length){SS.pause();paused=true}else speak([shown]);setBtn()}
 function stopSpeak(){tok++;if(SS)SS.cancel();paused=false;Q=[];document.querySelectorAll(".rd").forEach(p=>p.classList.remove("rd"));setBtn();setTimeout(setBtn,80)}
 
-// ---------- ADMIN PANEL & BACKUP/EXPORT ----------
-let admAuthed=sessionStorage.getItem("ahs_adm_ok")==="1",admTab="dashboard";
+// ---------- ADMIN PANEL (PHP-BACKED) ----------
 function openAdmin(){document.getElementById("adminOv").classList.add("on");document.body.style.overflow="hidden";renderAdmin()}
 function closeAdmin(){document.getElementById("adminOv").classList.remove("on");document.body.style.overflow=""}
 
@@ -869,6 +942,7 @@ function renderAdmin(){
   const ov=document.getElementById("adminOv");
   if(!admAuthed){
     ov.innerHTML=`<div class="adm-login">
+      <img src="assets/logo.jpg" alt="AHS Logo">
       <h3>Admin Panel</h3>
       <p style="font-size:13px;color:var(--mut);margin-bottom:16px">Alipurduar Heritage Society CMS</p>
       <form id="admLoginForm" style="gap:12px">
@@ -884,11 +958,17 @@ function renderAdmin(){
   const pendCount=S.reviews.filter(r=>r.status==="pending").length;
   const tabs=[
     ["dashboard","📊 Overview & Settings"],
-    ["reviews","⭐ Reviews & Inquiries",pendCount?pendCount:null],
-    ["gallery","🖼️ Gallery & Places",S.places.length],
+    ["sections","🧩 Custom Sections",(S.customSections||[]).length],
+    ["members","👥 Patrons & Members",(S.members||[]).length],
+    ["blogs","✍ Blogs",(S.blogs||[]).length],
+    ["notices","📢 Notices",(S.notices||[]).length],
+    ["mou","🤝 MOU / Agreements",(S.mous||[]).length],
+    ["publinks","📚 Publications (Links)",(S.pubLinks||[]).length],
+    ["gallery","🖼️ Gallery & Media",S.places.length],
     ["chronology","🕰️ Chronology & Style",S.timeline.length],
-    ["content","📰 News, Articles & Sections"],
-    ["backup","💾 Backup & Download"]
+    ["reviews","⭐ Reviews & Inquiries",pendCount?pendCount:null],
+    ["content","📰 News & Visibility"],
+    ["backup","💾 Database & Backup"]
   ];
   ov.innerHTML=`<div class="adm-shell">
     <div class="adm-top">
@@ -905,20 +985,32 @@ function renderAdmin(){
     </div>
   </div>`;
 }
-function setAdmTab(id){admTab=id;renderAdmin()}
-function admLogout(){admAuthed=false;sessionStorage.removeItem("ahs_adm_ok");renderAdmin()}
+function setAdmTab(id){admTab=id;editTarget=null;renderAdmin()}
+let editTarget=null;
+function startEdit(type,idx){editTarget={type,idx};renderAdmin();document.getElementById("admMain")?.scrollTo({top:0,behavior:"smooth"})}
+function cancelEdit(){editTarget=null;renderAdmin()}
+async function uploadAdminMedia(fileInputId,photographer,bakeWatermark=true){
+  const el=document.getElementById(fileInputId);
+  if(!el||!el.files||!el.files[0])return null;
+  let f=el.files[0];
+  if(bakeWatermark&&f.type.startsWith("image/"))f=await watermarkUploadFile(f,photographer);
+  const fd=new FormData();fd.append("media",f);
+  return await api("upload_media",fd,true);
+}
+async function admLogout(){try{await api("logout")}catch{}admAuthed=false;renderAdmin()}
 
 function renderAdmTab(){
+  const ed=editTarget;
   if(admTab==="dashboard")return `
-    <div class="adm-card"><h3>Live Archive Summary</h3>
+    <div class="adm-card"><h3>Live Database Summary</h3>
       <div class="adm-grid">
-        <div class="adm-stat"><b>${S.places.length}</b><span>Places &amp; Gallery Items</span></div>
+        <div class="adm-stat"><b>${S.places.length}</b><span>Gallery &amp; Media Items</span></div>
+        <div class="adm-stat"><b>${(S.blogs||[]).length} / ${(S.notices||[]).length}</b><span>Blogs / Notices</span></div>
+        <div class="adm-stat"><b>${(S.members||[]).length} / ${(S.mous||[]).length}</b><span>Members / MOUs</span></div>
         <div class="adm-stat"><b>${S.reviews.filter(r=>r.status==="approved").length} / ${S.reviews.length}</b><span>Approved / Total Reviews</span></div>
-        <div class="adm-stat"><b>${S.timeline.length}</b><span>Chronology Events (${S.settings.chronologyStyle})</span></div>
-        <div class="adm-stat"><b>${S.contacts.length}</b><span>Contact Inquiries</span></div>
       </div>
     </div>
-    <div class="adm-card"><h3>Site Branding &amp; General Settings</h3>
+    <div class="adm-card"><h3>Edit Site Branding, Watermark &amp; General Settings</h3>
       <form id="admSettingsForm" style="max-width:100%">
         <div class="adm-row">
           <div class="fld"><label>Brand Title (HTML allowed)</label><input name="brandTitle" value="${esc(S.settings.brandTitle)}"></div>
@@ -929,15 +1021,23 @@ function renderAdmTab(){
           <div class="fld"><label>Tagline (BN)</label><input name="tag1" value="${esc(S.settings.tag[1])}"></div>
           <div class="fld"><label>Tagline (HI)</label><input name="tag2" value="${esc(S.settings.tag[2])}"></div>
         </div>
-        <div class="fld"><label>About Us (EN)</label><textarea name="about0" rows="2">${esc(S.settings.about[0])}</textarea></div>
+        <div class="adm-row3">
+          <div class="fld"><label>About Us (EN)</label><textarea name="about0" rows="2">${esc(S.settings.about[0])}</textarea></div>
+          <div class="fld"><label>About Us (BN)</label><textarea name="about1" rows="2">${esc(S.settings.about[1])}</textarea></div>
+          <div class="fld"><label>About Us (HI)</label><textarea name="about2" rows="2">${esc(S.settings.about[2])}</textarea></div>
+        </div>
         <div class="adm-row3">
           <div class="fld"><label>Contact Email</label><input name="contactEmail" value="${esc(S.settings.contactEmail)}"></div>
           <div class="fld"><label>Contact Phone</label><input name="contactPhone" value="${esc(S.settings.contactPhone)}"></div>
           <div class="fld"><label>Theme Mode</label><select name="theme"><option value="auto"${S.settings.theme==="auto"?" selected":""}>System Auto</option><option value="light"${S.settings.theme==="light"?" selected":""}>Light</option><option value="dark"${S.settings.theme==="dark"?" selected":""}>Dark</option></select></div>
         </div>
-        <div class="fld"><label>Contact Address</label><input name="contactAddress" value="${esc(S.settings.contactAddress)}"></div>
+        <div class="adm-row3">
+          <div class="fld"><label>Contact Address</label><input name="contactAddress" value="${esc(S.settings.contactAddress)}"></div>
+          <div class="fld"><label>Default Photographer Name (Watermark)</label><input name="defaultPhotographer" value="${esc(S.settings.defaultPhotographer||"Alipurduar Heritage Society")}"></div>
+          <div class="fld"><label>Anti-Piracy Watermark</label><label style="display:flex;gap:8px;align-items:center;padding-top:8px"><input type="checkbox" name="watermarkEnabled" ${S.settings.watermarkEnabled!==false?"checked":""}> Enable AHS Logo + Photographer Watermark</label></div>
+        </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="abtn pri" type="submit">Save Settings</button>
+          <button class="abtn pri" type="submit">Save All Settings</button>
           <button class="abtn dan" type="button" onclick="resetFactory()">Reset All to Defaults</button>
         </div>
       </form>
@@ -952,6 +1052,120 @@ function renderAdmTab(){
         <button class="abtn pri" type="submit" style="width:fit-content">Update Password</button>
       </form>
     </div>`;
+
+  if(admTab==="sections"){
+    const item=ed&&ed.type==="section"?S.customSections[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Custom Section":"Create New Custom Section"}</h3>
+      <form id="admSectionForm" style="max-width:100%">
+        <div class="adm-row">
+          <div class="fld"><label>Section Title</label><input name="title" required value="${esc(item?item.title:"")}" placeholder="e.g. Heritage Awards"></div>
+          <div class="fld"><label>Subtitle / Lead</label><input name="lead" value="${esc(item?item.lead:"")}" placeholder="Optional intro line"></div>
+        </div>
+        <div class="fld"><label>Section Content</label><textarea name="body" rows="3" required placeholder="Write section content...">${esc(item?item.body:"")}</textarea></div>
+        <div class="adm-row3">
+          <div class="fld"><label>Photo / Video URL (optional)</label><input name="media" value="${esc(item?item.media:"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Photo/Video (any format)</label><input type="file" id="secFileIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer / Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px"><input type="checkbox" name="showInNav" ${!item||item.showInNav!==false?"checked":""}> Show link in main navigation</label>
+        <div style="display:flex;gap:8px;margin-top:8px"><button class="abtn pri">${item?"Update Section":"Create Section"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Manage Custom Sections (${(S.customSections||[]).length})</h3>
+      <div class="adm-list">${(S.customSections||[]).map((cs,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(cs.title)}</b> <span style="font-size:12px;color:var(--mut)">${cs.visible===false?"[Hidden]":"[Visible]"}</span><p style="font-size:12.5px;color:var(--mut)">${esc(cs.lead||cs.body).slice(0,100)}</p></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('section',${i})">Edit</button><button class="abtn" onclick="toggleCustomSec(${i})">${cs.visible===false?"Show":"Hide"}</button><button class="abtn dan" onclick="delCustomSec(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No custom sections created yet.</p>'}</div>
+    </div>`;
+  }
+
+  if(admTab==="members"){
+    const item=ed&&ed.type==="member"?S.members[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Member":"Add Chief Patron / Distinguished Member"}</h3>
+      <form id="admMemberForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Full Name</label><input name="name" required value="${esc(item?item.name:"")}" placeholder="Name"></div>
+          <div class="fld"><label>Designation</label><input name="designation" required value="${esc(item?item.designation:"")}" placeholder="e.g. Chief Patron, President"></div>
+          <div class="fld"><label>Category</label><select name="group"><option value="chief_patron"${item&&item.group==="chief_patron"?" selected":""}>Chief Patron</option><option value="distinguished"${item&&item.group==="distinguished"?" selected":""}>Distinguished Members</option><option value="member"${item&&item.group==="member"?" selected":""}>Society Members</option></select></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Photo URL (optional)</label><input name="photo" value="${esc(item?item.photo:"")}" placeholder="https://..."></div>
+          <div class="fld"><label>Upload Member Photo</label><input type="file" id="memFileIn" accept="image/*"></div>
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="fld"><label>Short Bio / Role</label><textarea name="bio" rows="2" placeholder="Contributions or background...">${esc(item?item.bio:"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Member":"Add Member"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Member Directory (${(S.members||[]).length})</h3>
+      <div class="adm-list">${(S.members||[]).map((m,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(m.name)}</b> — <span class="mem-desig">${esc(m.designation)}</span> <span style="font-size:12px;color:var(--mut)">(${esc(m.group)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('member',${i})">Edit</button><button class="abtn dan" onclick="delMember(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>`;
+  }
+
+  if(admTab==="blogs"){
+    const item=ed&&ed.type==="blog"?S.blogs[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Blog Post":"Create New Blog Post"}</h3>
+      <form id="admBlogForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Blog Title</label><input name="title" required value="${esc(item?item.title:"")}" placeholder="Title"></div>
+          <div class="fld"><label>Author</label><input name="author" required value="${esc(item?item.author:"AHS Editorial Desk")}"></div>
+          <div class="fld"><label>Category</label><input name="category" value="${esc(item?item.category:"Heritage")}"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Date</label><input name="date" required value="${esc(item?item.date:new Date().toISOString().slice(0,10))}"></div>
+          <div class="fld"><label>Cover Photo/Video URL</label><input name="media" value="${esc(item?item.media:"")}" placeholder="Optional URL"></div>
+          <div class="fld"><label>Upload Cover Photo/Video (any format)</label><input type="file" id="blogFileIn" accept="image/*,video/*"></div>
+        </div>
+        <div class="fld"><label>Photographer / Credit (for Watermark)</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        <div class="fld"><label>Blog Content (separate paragraphs with a blank line)</label><textarea name="content" rows="4" required placeholder="Write blog post...">${esc(item?(item.content||[]).join("\n\n"):"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Blog":"Publish Blog"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Published Blogs (${(S.blogs||[]).length})</h3>
+      <div class="adm-list">${(S.blogs||[]).map((b,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(b.title)}</b> <span style="font-size:12px;color:var(--mut)">(${esc(b.author)} · ${esc(b.date)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('blog',${i})">Edit</button><button class="abtn dan" onclick="delBlog(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>`;
+  }
+
+  if(admTab==="mou"){
+    const item=ed&&ed.type==="mou"?S.mous[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit MOU / Agreement":"Add MOU / Agreement"}</h3>
+      <form id="admMouForm" style="max-width:100%">
+        <div class="adm-row">
+          <div class="fld"><label>Agreement Title</label><input name="title" required value="${esc(item?item.title:"")}"></div>
+          <div class="fld"><label>Partner Organization</label><input name="partner" required value="${esc(item?item.partner:"")}"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Date</label><input name="date" value="${esc(item?item.date:new Date().toISOString().slice(0,10))}"></div>
+          <div class="fld"><label>Status</label><input name="status" value="${esc(item?item.status:"Active MOU")}"></div>
+          <div class="fld"><label>Document / Photo Upload</label><input type="file" id="mouFileIn" accept="image/*,application/pdf"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>Document / Photo URL (optional)</label><input name="media" value="${esc(item?item.media:"")}"></div>
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="fld"><label>Summary</label><textarea name="summary" rows="2" required>${esc(item?item.summary:"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update MOU":"Add MOU"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>MOU &amp; Agreements (${(S.mous||[]).length})</h3>
+      <div class="adm-list">${(S.mous||[]).map((m,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(m.title)}</b> <span style="font-size:12px;color:var(--mut)">(${esc(m.partner)} · ${esc(m.status)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('mou',${i})">Edit</button><button class="abtn dan" onclick="delMou(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>`;
+  }
+
+  if(admTab==="publinks"){
+    const item=ed&&ed.type==="publink"?S.pubLinks[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Online Publication Link":"Add Online Publication Link (No Upload)"}</h3>
+      <form id="admPubLinkForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Publication / Article Title</label><input name="title" required value="${esc(item?item.title:"")}"></div>
+          <div class="fld"><label>Source / Journal / Portal</label><input name="source" required value="${esc(item?item.source:"")}"></div>
+          <div class="fld"><label>Online URL (https://...)</label><input type="url" name="url" required value="${esc(item?item.url:"")}" placeholder="https://..."></div>
+        </div>
+        <div class="fld"><label>Short Summary</label><textarea name="summary" rows="2">${esc(item?item.summary:"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Link":"Add Link"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Online Publication Links (${(S.pubLinks||[]).length})</h3>
+      <div class="adm-list">${(S.pubLinks||[]).map((pl,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(pl.title)}</b> <span style="font-size:12px;color:var(--mut)">(${esc(pl.source)})</span><div style="font-size:12px;color:var(--g)">${esc(pl.url)}</div></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('publink',${i})">Edit</button><button class="abtn dan" onclick="delPubLink(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>`;
+  }
 
   if(admTab==="reviews")return `
     <div class="adm-card"><h3>Visitor Reviews Moderation</h3>
@@ -983,40 +1197,45 @@ function renderAdmTab(){
       <div class="adm-list">${S.contacts.map((c,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(c.name)}</b> &lt;${esc(c.email)}&gt; <span style="font-size:12px;color:var(--mut)">${esc(c.date)}</span><p style="font-size:13px;margin-top:4px">${esc(c.msg)}</p></div><button class="abtn dan" onclick="delContact(${i})">Delete</button></div>`).join("")||'<p style="color:var(--mut)">No contact messages received yet.</p>'}</div>
     </div>`;
 
-  if(admTab==="gallery")return `
-    <div class="adm-card"><h3>Add New Gallery / Heritage Item</h3>
+  if(admTab==="gallery"){
+    const item=ed&&ed.type==="place"?S.places[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Gallery / Media Item":"Insert Photo / Video (Every Format + Watermark)"}</h3>
       <form id="admAddGalForm" style="max-width:100%">
         <div class="adm-row3">
-          <div class="fld"><label>Title (EN)</label><input name="n0" required placeholder="e.g. Buxa Watchtower"></div>
-          <div class="fld"><label>Title (BN)</label><input name="n1" placeholder="Optional"></div>
-          <div class="fld"><label>Title (HI)</label><input name="n2" placeholder="Optional"></div>
+          <div class="fld"><label>Title (EN)</label><input name="n0" required value="${esc(item?item.n[0]:"")}" placeholder="e.g. Buxa Watchtower"></div>
+          <div class="fld"><label>Title (BN)</label><input name="n1" value="${esc(item?item.n[1]:"")}" placeholder="Optional"></div>
+          <div class="fld"><label>Title (HI)</label><input name="n2" value="${esc(item?item.n[2]:"")}" placeholder="Optional"></div>
         </div>
         <div class="adm-row3">
-          <div class="fld"><label>Category</label><select name="c"><option value="h">Heritage</option><option value="n">Nature</option><option value="c">Culture</option></select></div>
-          <div class="fld"><label>District</label><select name="z"><option value="al">Alipurduar</option><option value="cb">Cooch Behar</option></select></div>
-          <div class="fld"><label>Options</label><label style="display:flex;gap:8px;align-items:center;font-weight:400;padding-top:6px"><input type="checkbox" name="hero" checked> Show in Hero</label></div>
+          <div class="fld"><label>Category</label><select name="c"><option value="h"${item&&item.c==="h"?" selected":""}>Heritage</option><option value="n"${item&&item.c==="n"?" selected":""}>Nature</option><option value="c"${item&&item.c==="c"?" selected":""}>Culture</option></select></div>
+          <div class="fld"><label>District</label><select name="z"><option value="al"${item&&item.z==="al"?" selected":""}>Alipurduar</option><option value="cb"${item&&item.z==="cb"?" selected":""}>Cooch Behar</option></select></div>
+          <div class="fld"><label>Photographer Name (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
         </div>
         <div class="adm-row">
-          <div class="fld"><label>Image URL or Wikimedia File</label><input name="url" placeholder="https://... or Wikimedia_File.jpg"></div>
-          <div class="fld"><label>Or Upload Image File (auto-compressed)</label><input type="file" id="galFileIn" accept="image/*"></div>
+          <div class="fld"><label>Media URL or Wikimedia File</label><input name="url" value="${esc(item?(item.url||item.f||""):"")}" placeholder="https://... or Wikimedia_File.jpg"></div>
+          <div class="fld"><label>Upload Photo or Video (JPG, PNG, WEBP, SVG, MP4, WEBM, MOV...)</label><input type="file" id="galFileIn" accept="image/*,video/*"></div>
         </div>
-        <div class="fld"><label>Description (EN)</label><textarea name="i0" rows="2" required placeholder="Short historical or geographical description..."></textarea></div>
-        <button class="abtn pri" style="width:fit-content">Add to Gallery</button>
+        <div class="fld"><label>Description (EN)</label><textarea name="i0" rows="2" required placeholder="Short historical or geographical description...">${esc(item?item.i[0]:"")}</textarea></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" name="hero" ${!item||item.hero!==false?"checked":""}> Show in Hero Carousel</label>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Item":"Add to Gallery"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
       </form>
     </div>
-    <div class="adm-card"><h3>Manage Gallery &amp; Places (${S.places.length})</h3>
+    <div class="adm-card"><h3>Manage Gallery &amp; Media (${S.places.length})</h3>
       <div class="adm-list">${S.places.map((p,i)=>`<div class="adm-item">
-        <div class="adm-item-info"><b>${esc(p.n[0])}</b> <span style="font-size:12px;color:var(--mut)">(${GC[p.c][0]} · ${AR[p.z][0]}) ${p.gal===false?"[Hidden from Gallery]":""} ${p.hero!==false?"[Hero]":""}</span></div>
+        <div class="adm-item-info"><b>${esc(p.n[0])}</b> <span style="font-size:12px;color:var(--mut)">(${GC[p.c][0]} · 📷 ${esc(getPhotog(p))}) ${p.gal===false?"[Hidden]":""} ${p.hero!==false?"[Hero]":""}</span></div>
         <div class="adm-item-acts">
-          <button class="abtn" onclick="togglePlaceProp(${i},'gal')">${p.gal===false?"Show in Gallery":"Hide from Gallery"}</button>
-          <button class="abtn" onclick="togglePlaceProp(${i},'hero')">${p.hero!==false?"Remove Hero":"Add to Hero"}</button>
+          <button class="abtn" onclick="startEdit('place',${i})">Edit</button>
+          <button class="abtn" onclick="togglePlaceProp(${i},'gal')">${p.gal===false?"Show":"Hide"}</button>
+          <button class="abtn" onclick="togglePlaceProp(${i},'hero')">${p.hero!==false?"Unhero":"Hero"}</button>
           <button class="abtn dan" onclick="delPlace(${i})">Delete</button>
         </div>
       </div>`).join("")}</div>
     </div>`;
+  }
 
-  if(admTab==="chronology")return `
-    <div class="adm-card"><h3>Select Chronology Display Style</h3>
+  if(admTab==="chronology"){
+    const item=ed&&ed.type==="chrono"?S.timeline[ed.idx]:null;
+    return `<div class="adm-card"><h3>Select Chronology Display Style</h3>
       <div class="style-pick">
         ${[["vertical","Classic Vertical","Left heritage rail with gold nodes and clean cards."],
            ["zigzag","Alternating Editorial","Center spine with alternating left & right cards."],
@@ -1024,135 +1243,127 @@ function renderAdmTab(){
            ["grid","Archival Grid","Structured multi-column historical ledger."]].map(([k,t,d])=>`<button type="button" class="style-opt${S.settings.chronologyStyle===k?" on":""}" onclick="setChronoStyle('${k}')"><b>${t}</b><span>${d}</span></button>`).join("")}
       </div>
     </div>
-    <div class="adm-card"><h3>Add Chronology Milestone</h3>
+    <div class="adm-card"><h3>${item?"Edit Chronology Milestone":"Add Chronology Milestone"}</h3>
       <form id="admAddChronoForm" style="max-width:100%">
         <div class="adm-row3">
-          <input name="year" required placeholder="Year / Period (e.g. 1901)">
-          <input name="era" placeholder="Era Tag (e.g. Railway, Freedom)">
-          <input name="t0" required placeholder="Milestone Title (EN)">
+          <input name="year" required value="${esc(item?item.year:"")}" placeholder="Year / Period (e.g. 1901)">
+          <input name="era" value="${esc(item?item.era:"")}" placeholder="Era Tag (e.g. Railway, Freedom)">
+          <input name="t0" required value="${esc(item&&item.t?item.t[0]:"")}" placeholder="Milestone Title (EN)">
         </div>
-        <textarea name="d0" rows="2" required placeholder="Description (EN)..."></textarea>
-        <button class="abtn pri" style="width:fit-content">Add Milestone</button>
+        <textarea name="d0" rows="2" required placeholder="Description (EN)...">${esc(item?item.d[0]:"")}</textarea>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Milestone":"Add Milestone"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
       </form>
     </div>
     <div class="adm-card"><h3>Chronology Events (${S.timeline.length})</h3>
       <div class="adm-list">${S.timeline.map((x,i)=>`<div class="adm-item">
         <div class="adm-item-info"><b>${esc(x.year)}</b> ${x.era?`<span class="ch-era">${esc(x.era)}</span>`:""} — <b>${esc(x.t?x.t[0]:"")}</b><p style="font-size:12.5px;color:var(--mut)">${esc(x.d[0])}</p></div>
         <div class="adm-item-acts">
+          <button class="abtn" onclick="startEdit('chrono',${i})">Edit</button>
           ${i>0?`<button class="abtn" onclick="moveChrono(${i},-1)">↑</button>`:""}
           ${i<S.timeline.length-1?`<button class="abtn" onclick="moveChrono(${i},1)">↓</button>`:""}
           <button class="abtn dan" onclick="delChrono(${i})">Delete</button>
         </div>
       </div>`).join("")}</div>
     </div>`;
+  }
 
-  if(admTab==="content")return `
-    <div class="adm-card"><h3>Section Visibility Control</h3>
+  if(admTab==="notices"){
+    const item=ed&&ed.type==="notice"?S.notices[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Notice":"Publish New Notice (with Picture Upload)"}</h3>
+      <form id="admAddNoticeForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Notice Title (EN)</label><input name="t0" required value="${esc(item?item.t[0]:"")}" placeholder="e.g. Archive Closed on Holiday"></div>
+          <div class="fld"><label>Date</label><input name="date" required value="${esc(item?item.date:new Date().toISOString().slice(0,10))}"></div>
+          <div class="fld"><label>Category</label><select name="category"><option value="Announcement"${item&&item.category==="Announcement"?" selected":""}>Announcement</option><option value="Event"${item&&item.category==="Event"?" selected":""}>Event</option><option value="Archive"${item&&item.category==="Archive"?" selected":""}>Archive</option><option value="Urgent"${item&&item.category==="Urgent"?" selected":""}>Urgent</option></select></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Notice Picture URL (optional)</label><input name="media" value="${esc(item?item.media:"")}" placeholder="https://..."></div>
+          <div class="fld"><label>Upload Notice Picture (any format)</label><input type="file" id="noticeFileIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="fld"><label>Notice Details (EN)</label><textarea name="b0" rows="2" required placeholder="Full notice message...">${esc(item?item.b[0]:"")}</textarea></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" name="pinned" ${item&&item.pinned?"checked":""}> Pin notice to top</label>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Notice":"Publish Notice"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Manage Notices (${(S.notices||[]).length})</h3>
+      <div class="adm-list">${(S.notices||[]).map((n,i)=>`<div class="adm-item">
+        <div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.category||"Notice")} · ${esc(n.date||"")}) ${n.pinned?"📌 PINNED":""}</span><p style="font-size:12.5px;color:var(--mut);margin-top:3px">${esc(n.b[0])}</p></div>
+        <div class="adm-item-acts">
+          <button class="abtn" onclick="startEdit('notice',${i})">Edit</button>
+          <button class="abtn gold" onclick="toggleNoticePin(${i})">${n.pinned?"Unpin":"Pin"}</button>
+          <button class="abtn dan" onclick="delNotice(${i})">Delete</button>
+        </div>
+      </div>`).join("")||'<p style="color:var(--mut)">No notices published.</p>'}</div>
+    </div>`;
+  }
+
+  if(admTab==="content"){
+    const nItem=ed&&ed.type==="news"?S.news[ed.idx]:null;
+    return `<div class="adm-card"><h3>Section Visibility Control</h3>
       <div class="adm-grid">${Object.keys(S.sections).map(k=>`<label class="adm-item" style="cursor:pointer"><span><b>${k.toUpperCase()}</b></span><input type="checkbox" ${S.sections[k]?"checked":""} onchange="toggleSection('${k}',this.checked)"></label>`).join("")}</div>
     </div>
-    <div class="adm-card"><h3>News &amp; Events (${S.news.length})</h3>
+    <div class="adm-card"><h3>${nItem?"Edit News Item":"News &amp; Events"} (${S.news.length})</h3>
       <form id="admAddNewsForm" style="max-width:100%;margin-bottom:14px">
-        <div class="adm-row"><input name="t0" required placeholder="News / Event Title (EN)"><input name="d" required placeholder="Date (e.g. 15 Feb 2027)"></div>
-        <input name="s0" placeholder="Short summary (EN)">
-        <button class="abtn pri" style="width:fit-content">Add News Item</button>
+        <div class="adm-row"><input name="t0" required value="${esc(nItem?nItem.t[0]:"")}" placeholder="News / Event Title (EN)"><input name="d" required value="${esc(nItem?nItem.d:"")}" placeholder="Date (e.g. 15 Feb 2027)"></div>
+        <input name="s0" value="${esc(nItem&&nItem.s?nItem.s[0]:"")}" placeholder="Short summary (EN)">
+        <div style="display:flex;gap:8px"><button class="abtn pri">${nItem?"Update News":"Add News Item"}</button>${nItem?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
       </form>
-      <div class="adm-list">${S.news.map((n,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.d)})</span></div><button class="abtn dan" onclick="delNews(${i})">Delete</button></div>`).join("")}</div>
-    </div>
-    <div class="adm-card"><h3>Articles &amp; Publications (${S.articles.length})</h3>
-      <form id="admAddArtForm" style="max-width:100%;margin-bottom:14px">
-        <input name="t0" required placeholder="Article Title (EN)">
-        <textarea name="p0" rows="3" required placeholder="Article paragraphs (separate paragraphs with a blank line)..."></textarea>
-        <button class="abtn pri" style="width:fit-content">Publish Article</button>
-      </form>
-      <div class="adm-list">${S.articles.map((a,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(a.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${(a.p[0]||[]).length} paragraphs)</span></div><button class="abtn dan" onclick="delArt(${i})">Delete</button></div>`).join("")}</div>
+      <div class="adm-list">${S.news.map((n,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.d)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('news',${i})">Edit</button><button class="abtn dan" onclick="delNews(${i})">Delete</button></div></div>`).join("")}</div>
     </div>`;
+  }
 
   if(admTab==="backup")return `
-    <div class="adm-card"><h3>Download Backups &amp; Standalone Export</h3>
-      <p style="font-size:13.5px;color:var(--mut);margin-bottom:14px">Export your complete site configuration, reviews, gallery, chronology, and articles. You can also download a self-contained HTML file with all your edits permanently baked in for deployment.</p>
+    <div class="adm-card"><h3>Database Backups &amp; Exports</h3>
+      <p style="font-size:13.5px;color:var(--mut);margin-bottom:14px">Download your complete database backup in JSON or SQL format, or export tables as CSV.</p>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
-        <button class="abtn pri" onclick="downloadJsonBackup()">⬇ Download JSON Backup (.json)</button>
-        <button class="abtn gold" onclick="downloadHtmlSnapshot()">⬇ Download Updated Standalone HTML (.html)</button>
+        <button class="abtn pri" onclick="downloadJsonBackup()">⬇ Download Database JSON (.json)</button>
+        <button class="abtn gold" onclick="downloadSqlBackup()">⬇ Download SQL Database Dump (.sql)</button>
         <button class="abtn" onclick="exportCsv('reviews')">⬇ Export Reviews (.csv)</button>
         <button class="abtn" onclick="exportCsv('contacts')">⬇ Export Contacts (.csv)</button>
       </div>
     </div>
-    <div class="adm-card"><h3>Restore from JSON Backup</h3>
-      <p style="font-size:13px;color:var(--mut);margin-bottom:10px">Upload a previously downloaded <code>.json</code> backup file to restore all content, reviews, chronology, and settings.</p>
+    <div class="adm-card"><h3>Restore Database from JSON Backup</h3>
+      <p style="font-size:13px;color:var(--mut);margin-bottom:10px">Upload a previously downloaded <code>.json</code> database backup to restore all content, members, blogs, MOUs, notices, and settings.</p>
       <input type="file" id="restoreFileIn" accept=".json,application/json">
     </div>`;
 }
 
-// Admin actions
-function revAction(id,act){
+async function revAction(id,act){
   const i=S.reviews.findIndex(r=>r.id===id);if(i<0)return;
   if(act==="approve")S.reviews[i].status="approved";
   else if(act==="hide")S.reviews[i].status="hidden";
   else if(act==="feat")S.reviews[i].featured=!S.reviews[i].featured;
   else if(act==="del")S.reviews.splice(i,1);
-  saveState();render();renderAdmin();toast("Reviews updated");
+  await saveState();render();renderAdmin();toast("Reviews updated");
 }
-function delContact(i){S.contacts.splice(i,1);saveState();renderAdmin();toast("Inquiry deleted")}
-function togglePlaceProp(i,prop){S.places[i][prop]=S.places[i][prop]===false?true:false;saveState();render();renderAdmin();toast("Gallery updated")}
-function delPlace(i){if(confirm("Delete this item?")){S.places.splice(i,1);saveState();render();renderAdmin();toast("Item deleted")}}
-function setChronoStyle(k){S.settings.chronologyStyle=k;saveState();render();renderAdmin();toast("Chronology style: "+k)}
-function moveChrono(i,d){const j=i+d;[S.timeline[i],S.timeline[j]]=[S.timeline[j],S.timeline[i]];saveState();render();renderAdmin()}
-function delChrono(i){S.timeline.splice(i,1);saveState();render();renderAdmin();toast("Milestone deleted")}
-function toggleSection(k,v){S.sections[k]=v;saveState();render();toast(k+" "+(v?"shown":"hidden"))}
-function delNews(i){S.news.splice(i,1);saveState();render();renderAdmin();toast("News item deleted")}
-function delArt(i){S.articles.splice(i,1);saveState();render();renderAdmin();toast("Article deleted")}
-function resetFactory(){if(confirm("Reset all content, reviews, and settings to factory defaults?")){localStorage.removeItem(STORAGE_KEY);S=clone(DEFAULT_STATE);applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}}
+async function delContact(i){S.contacts.splice(i,1);await saveState();renderAdmin();toast("Inquiry deleted")}
+async function togglePlaceProp(i,prop){S.places[i][prop]=S.places[i][prop]===false?true:false;await saveState();render();renderAdmin();toast("Gallery updated")}
+async function delPlace(i){if(confirm("Delete this item?")){S.places.splice(i,1);await saveState();render();renderAdmin();toast("Item deleted")}}
+async function setChronoStyle(k){S.settings.chronologyStyle=k;await saveState();render();renderAdmin();toast("Chronology style: "+k)}
+async function moveChrono(i,d){const j=i+d;[S.timeline[i],S.timeline[j]]=[S.timeline[j],S.timeline[i]];await saveState();render();renderAdmin()}
+async function delChrono(i){S.timeline.splice(i,1);await saveState();render();renderAdmin();toast("Milestone deleted")}
+async function toggleSection(k,v){S.sections[k]=v;await saveState();render();toast(k+" "+(v?"shown":"hidden"))}
+async function toggleNoticePin(i){S.notices[i].pinned=!S.notices[i].pinned;await saveState();render();renderAdmin();toast("Notice updated")}
+async function delNotice(i){S.notices.splice(i,1);await saveState();render();renderAdmin();toast("Notice deleted")}
+async function delNews(i){S.news.splice(i,1);await saveState();render();renderAdmin();toast("News item deleted")}
+async function toggleCustomSec(i){S.customSections[i].visible=S.customSections[i].visible===false?true:false;await saveState();render();renderAdmin();toast("Section updated")}
+async function delCustomSec(i){S.customSections.splice(i,1);await saveState();render();renderAdmin();toast("Section deleted")}
+async function delMember(i){S.members.splice(i,1);await saveState();render();renderAdmin();toast("Member removed")}
+async function delBlog(i){S.blogs.splice(i,1);await saveState();render();renderAdmin();toast("Blog deleted")}
+async function delMou(i){S.mous.splice(i,1);await saveState();render();renderAdmin();toast("MOU deleted")}
+async function delPubLink(i){S.pubLinks.splice(i,1);await saveState();render();renderAdmin();toast("Publication link deleted")}
+async function resetFactory(){
+  if(!confirm("Reset all content, reviews, and settings to factory defaults?"))return;
+  try{const res=await api("reset_factory",{});S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}
+  catch(err){toast(err.message,true)}
+}
+function downloadJsonBackup(){window.location.href="api.php?action=download_json";toast("Downloading JSON database backup...")}
+function downloadSqlBackup(){window.location.href="api.php?action=download_sql";toast("Downloading SQL database dump...")}
+function exportCsv(kind){window.location.href=`api.php?action=export_csv&kind=${encodeURIComponent(kind)}`;toast("Exporting CSV...")}
 
-function triggerDownload(filename,content,mime){
-  const blob=new Blob([content],{type:mime});
-  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;
-  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
-}
-function downloadJsonBackup(){
-  const dt=new Date().toISOString().slice(0,10);
-  triggerDownload(`ahs-backup-${dt}.json`,JSON.stringify(S,null,2),"application/json");
-  toast("JSON backup downloaded");
-}
-function downloadHtmlSnapshot(){
-  const dt=new Date().toISOString().slice(0,10);
-  const cloneDoc=document.documentElement.cloneNode(true);
-  cloneDoc.querySelector("#adminOv").innerHTML="";cloneDoc.querySelector("#adminOv").classList.remove("on");
-  cloneDoc.querySelector("#mod").classList.remove("on");
-  const bakedScript=document.createElement("script");
-  bakedScript.textContent="window.__AHS_BAKED_STATE__="+JSON.stringify(S).replace(/<\//g,"<\\/")+";";
-  const head=cloneDoc.querySelector("head");
-  head.appendChild(bakedScript);
-  triggerDownload(`alipurduar-heritage-${dt}.html`,"<!DOCTYPE html>\n"+cloneDoc.outerHTML,"text/html");
-  toast("Standalone HTML snapshot downloaded");
-}
-function exportCsv(kind){
-  const rows=kind==="reviews"
-    ?[["ID","Name","Role","Rating","Status","Featured","Date","Text"],...S.reviews.map(r=>[r.id,r.name,r.role,r.rating,r.status,!!r.featured,r.date,r.text])]
-    :[["Name","Email","Date","Message"],...S.contacts.map(c=>[c.name,c.email,c.date,c.msg])];
-  const csv=rows.map(r=>r.map(v=>'"'+String(v||"").replace(/"/g,'""')+'"').join(",")).join("\n");
-  triggerDownload(`ahs-${kind}-${new Date().toISOString().slice(0,10)}.csv`,csv,"text/csv");
-  toast("CSV exported");
-}
-
-function compressImage(file,cb){
-  const rd=new FileReader();
-  rd.onload=e=>{
-    const img=new Image();
-    img.onload=()=>{
-      const max=900,sc=Math.min(1,max/Math.max(img.width,img.height));
-      const cv=document.createElement("canvas");cv.width=img.width*sc;cv.height=img.height*sc;
-      cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
-      cb(cv.toDataURL("image/jpeg",0.78));
-    };
-    img.src=e.target.result;
-  };
-  rd.readAsDataURL(file);
-}
-
-// ---------- events ----------
 document.addEventListener("click",e=>{const q=s=>e.target.closest(s);let x;
-  if(q("#openAdminBtn"))openAdmin();
-  else if(q("#themeBtn")){const curT=S.settings.theme||"auto";S.settings.theme=curT==="dark"?"light":curT==="light"?"auto":"dark";saveState();applyTheme(S.settings.theme);if(map)useLayer(base,0);toast("Theme: "+S.settings.theme)}
+  if(q("#themeBtn")){const curT=S.settings.theme||"auto";S.settings.theme=curT==="dark"?"light":curT==="light"?"auto":"dark";applyTheme(S.settings.theme);if(map)useLayer(base,0);saveState();toast("Theme: "+S.settings.theme)}
   else if(x=q("#lang button")){L=+x.dataset.l;render();const m=document.getElementById("mod");if(m.classList.contains("on"))closeArt()}
   else if(x=q("[data-d]"))go(cur+ +x.dataset.d);
   else if(x=q("[data-g]"))go(+x.dataset.g);
@@ -1172,7 +1383,56 @@ document.addEventListener("click",e=>{const q=s=>e.target.closest(s);let x;
   else if(q("[data-x]")||e.target.id=="mod")closeArt();
   else if(q("#toggleRevForm")){const b=document.getElementById("revFormBox");b.style.display=b.style.display==="none"?"block":"none"}
   else if(x=q("[data-star]")){revRating=+x.dataset.star;document.querySelectorAll("[data-star]").forEach(b=>b.classList.toggle("on",+b.dataset.star<=revRating))}
+  else if(q("#startSlideshow"))openSlideshow(0);
+  else if(q("#ssPlayBtn"))toggleSlideshowPlay();
+  else if(q("#ssPrevBtn"))stepSlideshow(-1);
+  else if(q("#ssNextBtn"))stepSlideshow(1);
+  else if(q("#ssCloseBtn"))closeSlideshow();
 });
+
+// ---------- 1-Tap Automated Slideshow ----------
+let ssList=[],ssIdx=0,ssPlaying=true,ssDelay=4000,ssTimer=null;
+function openSlideshow(startIdx=0){
+  ssList=galleryFiltered();
+  if(!ssList.length){toast("No images in current filter",true);return}
+  ssIdx=Math.max(0,Math.min(startIdx,ssList.length-1));
+  ssPlaying=true;
+  document.getElementById("ssOv").classList.add("on");
+  document.body.style.overflow="hidden";
+  renderSlideshow();
+}
+function closeSlideshow(){
+  clearTimeout(ssTimer);ssTimer=null;
+  document.getElementById("ssOv").classList.remove("on");
+  document.body.style.overflow="";
+}
+function toggleSlideshowPlay(){ssPlaying=!ssPlaying;renderSlideshow()}
+function stepSlideshow(dir){ssIdx=(ssIdx+dir+ssList.length)%ssList.length;renderSlideshow()}
+function renderSlideshow(){
+  clearTimeout(ssTimer);
+  const ov=document.getElementById("ssOv"),p=ssList[ssIdx];if(!p)return;
+  ov.style.setProperty("--ssd",(ssDelay/1000)+"s");
+  ov.innerHTML=`<div class="ss-prog${ssPlaying?" run":""}"><i></i></div>
+    <div class="ss-top">
+      <div class="ss-cnt"><b>${String(ssIdx+1).padStart(2,"0")}</b> / ${String(ssList.length).padStart(2,"0")}</div>
+      <div class="ss-ctrls">
+        <button class="ss-btn" id="ssPlayBtn">${ssPlaying?"⏸ Pause":"▶ Play"}</button>
+        <button class="ss-btn" id="ssCloseBtn">✕ ${t("close")}</button>
+      </div>
+    </div>
+    <div class="ss-stage wm-wrap">
+      <button class="ss-nav prev" id="ssPrevBtn" aria-label="Previous">‹</button>
+      ${isVid(psrc(p,1600))||p.mediaType==="video"?`<video src="${esc(psrc(p,1600))}" controls autoplay playsinline controlsList="nodownload" oncontextmenu="return false"></video>`:`<img src="${psrc(p,1600)}" alt="${esc(palt(p))}" onload="this.classList.add('l')" draggable="false" oncontextmenu="return false">`}
+      ${wmOverlay(getPhotog(p))}
+      <button class="ss-nav next" id="ssNextBtn" aria-label="Next">›</button>
+    </div>
+    <div class="ss-cap">
+      <span class="chipa">${AR[p.z]?AR[p.z][L]:""} · ${GC[p.c]?GC[p.c][L]:""}</span>
+      <h3>${esc(p.n[L]||p.n[0])}</h3>
+      <p>${esc(p.i[L]||p.i[0])}</p>
+    </div>`;
+  if(ssPlaying)ssTimer=setTimeout(()=>stepSlideshow(1),ssDelay);
+}
 
 document.addEventListener("input",e=>{
   if(e.target.id==="galSearch"){gSearch=e.target.value;const g=document.getElementById("gal");if(g)g.innerHTML=galleryInner()}
@@ -1181,67 +1441,127 @@ document.addEventListener("input",e=>{
 document.addEventListener("change",e=>{
   if(e.target.id==="restoreFileIn"&&e.target.files[0]){
     const rd=new FileReader();
-    rd.onload=ev=>{
-      try{const d=JSON.parse(ev.target.result);if(!d.places||!d.settings)throw new Error();S={...clone(DEFAULT_STATE),...d};saveState();applyTheme(S.settings.theme);render();renderAdmin();toast("Backup restored successfully")}
-      catch{toast("Invalid backup JSON file",true)}
+    rd.onload=async ev=>{
+      try{const d=JSON.parse(ev.target.result);const res=await api("restore_backup",d);S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Backup restored successfully")}
+      catch(err){toast(err.message||"Invalid backup JSON file",true)}
     };
     rd.readAsText(e.target.files[0]);
   }
 });
 
-document.addEventListener("submit",e=>{
+document.addEventListener("submit",async e=>{
   e.preventDefault();
   const f=e.target;
-  if(f.id==="cf"){
-    S.contacts.unshift({name:f.cname.value.trim(),email:f.cemail.value.trim(),msg:f.cmsg.value.trim(),date:new Date().toISOString().slice(0,10)});
-    saveState();document.getElementById("ok").textContent=t("sent");f.reset();toast("Message sent");
-  }else if(f.id==="revForm"){
-    S.reviews.unshift({id:"r"+Date.now(),name:f.rname.value.trim(),role:f.rrole.value.trim()||"Visitor",rating:revRating,status:"pending",featured:false,date:new Date().toISOString().slice(0,10),text:f.rtext.value.trim()});
-    saveState();document.getElementById("revOk").textContent=t("revThanks");f.reset();toast("Review submitted for approval");
-  }else if(f.id==="admLoginForm"){
-    if(document.getElementById("admPassIn").value===S.settings.adminPass){admAuthed=true;sessionStorage.setItem("ahs_adm_ok","1");renderAdmin()}
-    else document.getElementById("admErr").textContent="Incorrect password";
-  }else if(f.id==="admSettingsForm"){
-    S.settings.brandTitle=f.brandTitle.value;
-    S.settings.footerMotto=f.footerMotto.value;
-    S.settings.tag=[f.tag0.value,f.tag1.value,f.tag2.value];
-    S.settings.about=[f.about0.value,S.settings.about[1],S.settings.about[2]];
-    S.settings.contactEmail=f.contactEmail.value;
-    S.settings.contactPhone=f.contactPhone.value;
-    S.settings.contactAddress=f.contactAddress.value;
-    S.settings.theme=f.theme.value;
-    saveState();applyTheme(S.settings.theme);render();renderAdmin();toast("Settings saved");
-  }else if(f.id==="admPassForm"){
-    if(f.curPass.value!==S.settings.adminPass){toast("Current password is incorrect",true);return}
-    if(f.newPass.value!==f.confPass.value){toast("New passwords do not match",true);return}
-    S.settings.adminPass=f.newPass.value.trim();
-    saveState();f.reset();toast("Admin password updated");
-  }else if(f.id==="admAddRevForm"){
-    S.reviews.unshift({id:"r"+Date.now(),name:f.name.value.trim(),role:f.role.value.trim()||"Guest",rating:+f.rating.value,status:"approved",featured:false,date:new Date().toISOString().slice(0,10),text:f.text.value.trim()});
-    saveState();render();renderAdmin();toast("Review added");
-  }else if(f.id==="admAddGalForm"){
-    const fileIn=document.getElementById("galFileIn");
-    const addIt=(imgVal)=>{
-      const isUrl=/^https?:|^data:/i.test(imgVal);
-      S.places.unshift({id:"p"+Date.now(),f:isUrl?null:(imgVal||null),url:isUrl?imgVal:null,z:f.z.value,c:f.c.value,s:0,ll:null,hero:f.hero.checked,gal:true,n:[f.n0.value.trim(),f.n1.value.trim()||f.n0.value.trim(),f.n2.value.trim()||f.n0.value.trim()],i:[f.i0.value.trim(),f.i0.value.trim(),f.i0.value.trim()]});
-      saveState();render();renderAdmin();toast("Added to gallery");
-    };
-    if(fileIn&&fileIn.files[0])compressImage(fileIn.files[0],addIt);
-    else addIt(f.url.value.trim());
-  }else if(f.id==="admAddChronoForm"){
-    S.timeline.push({year:f.year.value.trim(),era:f.era.value.trim(),t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],d:[f.d0.value.trim(),f.d0.value.trim(),f.d0.value.trim()]});
-    saveState();render();renderAdmin();toast("Milestone added");
-  }else if(f.id==="admAddNewsForm"){
-    S.news.unshift({t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],d:f.d.value.trim(),s:[f.s0.value.trim(),f.s0.value.trim(),f.s0.value.trim()]});
-    saveState();render();renderAdmin();toast("News item added");
-  }else if(f.id==="admAddArtForm"){
-    const ps=f.p0.value.trim().split(/\n\s*\n/).filter(Boolean);
-    S.articles.push({t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],p:[ps,ps,ps]});
-    saveState();render();renderAdmin();toast("Article published");
+  try{
+    if(f.id==="cf"){
+      await api("submit_contact",{name:f.cname.value.trim(),email:f.cemail.value.trim(),msg:f.cmsg.value.trim()});
+      document.getElementById("ok").textContent=t("sent");f.reset();toast("Message sent");
+    }else if(f.id==="revForm"){
+      await api("submit_review",{name:f.rname.value.trim(),role:f.rrole.value.trim()||"Visitor",rating:revRating,text:f.rtext.value.trim()});
+      document.getElementById("revOk").textContent=t("revThanks");f.reset();toast("Review submitted for approval");
+    }else if(f.id==="admLoginForm"){
+      const res=await api("login",{password:document.getElementById("admPassIn").value});
+      S=res.state;admAuthed=true;render();renderAdmin();
+    }else if(f.id==="admSettingsForm"){
+      S.settings.brandTitle=f.brandTitle.value;
+      S.settings.footerMotto=f.footerMotto.value;
+      S.settings.tag=[f.tag0.value,f.tag1.value,f.tag2.value];
+      S.settings.about=[f.about0.value,f.about1.value,f.about2.value];
+      S.settings.contactEmail=f.contactEmail.value;
+      S.settings.contactPhone=f.contactPhone.value;
+      S.settings.contactAddress=f.contactAddress.value;
+      S.settings.theme=f.theme.value;
+      S.settings.defaultPhotographer=f.defaultPhotographer.value.trim()||"Alipurduar Heritage Society";
+      S.settings.watermarkEnabled=f.watermarkEnabled.checked;
+      await saveState();applyTheme(S.settings.theme);render();renderAdmin();toast("Settings saved");
+    }else if(f.id==="admPassForm"){
+      if(f.newPass.value!==f.confPass.value){toast("New passwords do not match",true);return}
+      await api("update_password",{curPass:f.curPass.value,newPass:f.newPass.value.trim()});
+      f.reset();toast("Admin password updated");
+    }else if(f.id==="admSectionForm"){
+      if(!S.customSections)S.customSections=[];
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("secFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="section"?S.customSections[editTarget.idx]:null;
+      const obj={id:item?item.id:"cs"+Date.now(),title:f.title.value.trim(),lead:f.lead.value.trim(),body:f.body.value.trim(),media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:(isVid(f.media.value)?"video":"image"),photographer:pg,showInNav:f.showInNav.checked,visible:item?item.visible!==false:true};
+      if(item)S.customSections[editTarget.idx]=obj;else S.customSections.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Custom section saved");
+    }else if(f.id==="admMemberForm"){
+      if(!S.members)S.members=[];
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("memFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="member"?S.members[editTarget.idx]:null;
+      const obj={id:item?item.id:"m"+Date.now(),name:f.name.value.trim(),designation:f.designation.value.trim(),group:f.group.value,bio:f.bio.value.trim(),photo:up?up.url:f.photo.value.trim(),photographer:pg};
+      if(item)S.members[editTarget.idx]=obj;else S.members.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Member saved");
+    }else if(f.id==="admBlogForm"){
+      if(!S.blogs)S.blogs=[];
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("blogFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="blog"?S.blogs[editTarget.idx]:null;
+      const ps=f.content.value.trim().split(/\n\s*\n/).filter(Boolean);
+      const obj={id:item?item.id:"b"+Date.now(),title:f.title.value.trim(),author:f.author.value.trim(),category:f.category.value.trim(),date:f.date.value.trim(),media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:(isVid(f.media.value)?"video":"image"),photographer:pg,content:ps};
+      if(item)S.blogs[editTarget.idx]=obj;else S.blogs.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Blog saved");
+    }else if(f.id==="admMouForm"){
+      if(!S.mous)S.mous=[];
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("mouFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="mou"?S.mous[editTarget.idx]:null;
+      const obj={id:item?item.id:"mou"+Date.now(),title:f.title.value.trim(),partner:f.partner.value.trim(),date:f.date.value.trim(),status:f.status.value.trim(),summary:f.summary.value.trim(),media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:"image",photographer:pg};
+      if(item)S.mous[editTarget.idx]=obj;else S.mous.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("MOU saved");
+    }else if(f.id==="admPubLinkForm"){
+      if(!S.pubLinks)S.pubLinks=[];
+      const item=editTarget&&editTarget.type==="publink"?S.pubLinks[editTarget.idx]:null;
+      const obj={id:item?item.id:"pl"+Date.now(),title:f.title.value.trim(),source:f.source.value.trim(),url:f.url.value.trim(),summary:f.summary.value.trim()};
+      if(item)S.pubLinks[editTarget.idx]=obj;else S.pubLinks.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Publication link saved");
+    }else if(f.id==="admAddRevForm"){
+      S.reviews.unshift({id:"r"+Date.now(),name:f.name.value.trim(),role:f.role.value.trim()||"Guest",rating:+f.rating.value,status:"approved",featured:false,date:new Date().toISOString().slice(0,10),text:f.text.value.trim()});
+      await saveState();render();renderAdmin();toast("Review added");
+    }else if(f.id==="admAddGalForm"){
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("galFileIn",pg,true);
+      let imgVal=up?up.url:f.url.value.trim();
+      const isUrl=/^https?:|^uploads\//i.test(imgVal);
+      const item=editTarget&&editTarget.type==="place"?S.places[editTarget.idx]:null;
+      const obj={id:item?item.id:"p"+Date.now(),f:isUrl?null:(imgVal||null),url:isUrl?imgVal:null,mediaType:up?up.mediaType:(isVid(imgVal)?"video":"image"),photographer:pg,z:f.z.value,c:f.c.value,s:item?item.s:0,ll:item?item.ll:null,hero:f.hero.checked,gal:item?item.gal!==false:true,n:[f.n0.value.trim(),f.n1.value.trim()||f.n0.value.trim(),f.n2.value.trim()||f.n0.value.trim()],i:[f.i0.value.trim(),f.i0.value.trim(),f.i0.value.trim()]};
+      if(item)S.places[editTarget.idx]=obj;else S.places.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Gallery item saved");
+    }else if(f.id==="admAddChronoForm"){
+      const item=editTarget&&editTarget.type==="chrono"?S.timeline[editTarget.idx]:null;
+      const obj={year:f.year.value.trim(),era:f.era.value.trim(),t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],d:[f.d0.value.trim(),f.d0.value.trim(),f.d0.value.trim()]};
+      if(item)S.timeline[editTarget.idx]=obj;else S.timeline.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Milestone saved");
+    }else if(f.id==="admAddNoticeForm"){
+      if(!S.notices)S.notices=[];
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("noticeFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="notice"?S.notices[editTarget.idx]:null;
+      const obj={id:item?item.id:"n"+Date.now(),date:f.date.value.trim(),category:f.category.value,pinned:f.pinned.checked,media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:(isVid(f.media.value)?"video":"image"),photographer:pg,t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],b:[f.b0.value.trim(),f.b0.value.trim(),f.b0.value.trim()]};
+      if(item)S.notices[editTarget.idx]=obj;else S.notices.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Notice saved");
+    }else if(f.id==="admAddNewsForm"){
+      const item=editTarget&&editTarget.type==="news"?S.news[editTarget.idx]:null;
+      const obj={t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],d:f.d.value.trim(),s:[f.s0.value.trim(),f.s0.value.trim(),f.s0.value.trim()]};
+      if(item)S.news[editTarget.idx]=obj;else S.news.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("News saved");
+    }
+  }catch(err){
+    if(f.id==="admLoginForm")document.getElementById("admErr").textContent=err.message;
+    else toast(err.message||"Action failed",true);
   }
 });
 
 document.addEventListener("keydown",e=>{
+  if(document.getElementById("ssOv").classList.contains("on")){
+    if(e.key=="Escape")closeSlideshow();
+    else if(e.key=="ArrowRight")stepSlideshow(1);
+    else if(e.key=="ArrowLeft")stepSlideshow(-1);
+    else if(e.key==" "){e.preventDefault();toggleSlideshowPlay()}
+    return;
+  }
   if(e.key=="Escape"){closeArt();exitFs();closeAdmin()}
   if(e.ctrlKey&&e.shiftKey&&(e.key==="A"||e.key==="a")){e.preventDefault();openAdmin()}
 });
@@ -1253,11 +1573,15 @@ function spy(){
   io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)document.querySelectorAll("#sub a").forEach(a=>{const on=a.dataset.s===en.target.id;a.classList.toggle("on",on);if(on&&sub)sub.scrollTo({left:Math.max(0,a.offsetLeft-sub.clientWidth/2+a.offsetWidth/2),behavior:"smooth"})})}),{rootMargin:"-45% 0px -50% 0px"});
   MS.forEach(m=>{const el=document.getElementById(m[0]);if(el)io.observe(el)});
   mio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id=MS.some(m=>m[0]==en.target.id)?"museum":en.target.id;document.querySelectorAll("#mnav a").forEach(a=>a.classList.toggle("on",a.dataset.m===id))}}),{rootMargin:"-45% 0px -50% 0px"});
-  ["home","about","work","museum","photos","docs","sites","oral","comm","pers","maps","research","news","pubs","gallery","reviews","contact"].forEach(i=>{const n=document.getElementById(i);if(n)mio.observe(n)});
+  ["home","about","work","museum","photos","docs","sites","oral","comm","pers","maps","research","notices","blogs","members","mou","news","pubs","gallery","reviews","contact"].forEach(i=>{const n=document.getElementById(i);if(n)mio.observe(n)});
 }
 document.addEventListener("click",e=>{const m=document.getElementById("mnav");if(e.target.closest("#menu")){const o=m.classList.toggle("open");document.getElementById("menu").setAttribute("aria-expanded",o)}else if(e.target.closest("#mnav a"))m.classList.remove("open")});
-let tx0=null;document.addEventListener("touchstart",e=>{tx0=e.target.closest(".hero")?e.touches[0].clientX:null},{passive:true});
-document.addEventListener("touchend",e=>{if(tx0===null)return;const d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>50)go(cur+(d<0?1:-1));tx0=null},{passive:true});
+let tx0=null,ssx0=null;
+document.addEventListener("touchstart",e=>{tx0=e.target.closest(".hero")?e.touches[0].clientX:null;ssx0=e.target.closest("#ssOv")?e.touches[0].clientX:null},{passive:true});
+document.addEventListener("touchend",e=>{
+  if(tx0!==null){const d=e.changedTouches[0].clientX-tx0;if(Math.abs(d)>50)go(cur+(d<0?1:-1));tx0=null}
+  if(ssx0!==null){const d=e.changedTouches[0].clientX-ssx0;if(Math.abs(d)>50)stepSlideshow(d<0?1:-1);ssx0=null}
+},{passive:true});
 
 render();go(0);
 if(location.hash==="#admin")openAdmin();
