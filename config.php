@@ -93,11 +93,6 @@ function get_default_state(): array {
                 'i' => ['Forest gateway to Buxa, with a railway station, nature centre and butterfly park.', 'বক্সার বনপ্রবেশদ্বার; রেল স্টেশন, প্রকৃতি কেন্দ্র ও প্রজাপতি উদ্যান আছে।', 'बक्सा का वन प्रवेशद्वार; रेलवे स्टेशन, प्रकृति केंद्र और तितली उद्यान।'],
             ],
             [
-                'id' => 'rasikbil', 'f' => 'Rasikbil_bird_Sanctuary_in_Cooch_Behar_District_1.jpg', 'z' => 'cb', 'c' => 'n', 's' => 4, 'll' => [26.30, 89.68], 'hero' => true, 'gal' => true,
-                'n' => ['Rasikbil Bird Sanctuary', 'রসিকবিল পাখিরালয়', 'रसिकबिल पक्षी अभयारण्य'],
-                'i' => ['Wetland bird sanctuary in Cooch Behar district, a refuge for migratory birds.', 'কোচবিহার জেলার জলাভূমির পাখিরালয়; পরিযায়ী পাখির আশ্রয়।', 'कूचबिहार ज़िले का आर्द्रभूमि पक्षी अभयारण्य; प्रवासी पक्षियों का आश्रय।'],
-            ],
-            [
                 'id' => 'khayerbari', 'f' => 'Leopard_Khayerbari_Dooars.jpg', 'z' => 'al', 'c' => 'n', 's' => 2, 'll' => [26.70, 89.26], 'hero' => true, 'gal' => true,
                 'n' => ['South Khayerbari Leopard Rescue Centre', 'দক্ষিণ খয়েরবাড়ি লেপার্ড রেসকিউ সেন্টার', 'दक्षिण खैरबाड़ी तेंदुआ बचाव केंद्र'],
                 'i' => ['Wildlife rescue centre in the Dooars that cares for rescued leopards.', 'ডুয়ার্সের বন্যপ্রাণ উদ্ধারকেন্দ্র, যেখানে উদ্ধার করা লেপার্ডদের যত্ন নেওয়া হয়।', 'डुआर्स का वन्यजीव बचाव केंद्र, जहाँ बचाए गए तेंदुओं की देखभाल होती है।'],
@@ -106,16 +101,6 @@ function get_default_state(): array {
                 'id' => 'totopara', 'f' => 'Hut_used_for_living_by_the_TOTO_aboriginals.jpg', 'z' => 'al', 'c' => 'c', 's' => 6, 'll' => [26.82, 89.29], 'a' => 4, 'hero' => true, 'gal' => true,
                 'n' => ['Toto Para', 'টোটোপাড়া', 'तोतोपाड़ा'],
                 'i' => ['Home of the Toto, one of India’s smallest tribal communities.', 'টোটো জনগোষ্ঠীর বাস, ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায়।', 'भारत के सबसे छोटे जनजातीय समुदायों में से एक, तोतो का घर।'],
-            ],
-            [
-                'id' => 'madanmohan', 'f' => 'Madan_Mohan_Bari_Cooch_Behar.jpg', 'z' => 'cb', 'c' => 'h', 's' => 6, 'll' => [26.3246, 89.4452], 'hero' => true, 'gal' => true,
-                'n' => ['Madan Mohan Temple, Cooch Behar', 'মদনমোহন মন্দির, কোচবিহার', 'मदनमोहन मंदिर, कूचबिहार'],
-                'i' => ['Temple of Madan Mohan (Krishna) in Cooch Behar town, part of the old royal tradition.', 'কোচবিহার শহরের মদনমোহন (কৃষ্ণ) মন্দির, প্রাচীন রাজ-ঐতিহ্যের অংশ।', 'कूचबिहार नगर का मदनमोहन (कृष्ण) मंदिर, पुरानी राजसी परंपरा का हिस्सा।'],
-            ],
-            [
-                'id' => 'baneswar', 'f' => 'Baneswar_Shiva_Temple%2C_Baneswar%2C_Cooch_Behar%2C_WB%2C_In_14.JPG', 'z' => 'cb', 'c' => 'c', 's' => 6, 'll' => [26.3355, 89.516], 'hero' => true, 'gal' => true,
-                'n' => ['Baneswar Shiva Temple', 'বানেশ্বর শিব মন্দির', 'बानेश्वर शिव मंदिर'],
-                'i' => ['Old Shiva temple at Baneswar near Cooch Behar town, a centre of local worship.', 'কোচবিহার শহরের কাছে বানেশ্বরের প্রাচীন শিবমন্দির, স্থানীয় পূজার কেন্দ্র।', 'कूचबिहार नगर के पास बानेश्वर का पुराना शिव मंदिर, स्थानीय पूजा का केंद्र।'],
             ],
             [
                 'id' => 'junction', 'f' => null, 'z' => 'al', 'c' => 'h', 's' => 1, 'll' => [26.4873, 89.527], 'a' => 1, 'hero' => false, 'gal' => false,

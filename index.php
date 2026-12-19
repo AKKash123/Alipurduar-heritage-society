@@ -3,21 +3,53 @@ require_once __DIR__ . '/config.php';
 $siteState = load_site_data();
 $publicState = public_site_data($siteState);
 $isAdmin = is_admin();
+
+// Build canonical URL & dynamic SEO / Open Graph values
+$scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$basePath = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+$siteUrl  = $scheme . '://' . $host . ($basePath ? $basePath . '/' : '/');
+$ogImage  = $siteUrl . 'assets/logo.jpg';
+$seoTitle = 'Alipurduar Heritage Society – Digital Museum';
+$seoDesc  = 'Preserving the history, heritage, forts, railways, forests, tea gardens, and collective memory of Alipurduar and the Dooars. Multilingual Digital Museum in English, Bengali, and Hindi.';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alipurduar Heritage Society – Digital Museum</title>
+<title><?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?></title>
+<meta name="description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="keywords" content="Alipurduar Heritage Society, Dooars Digital Museum, Buxa Fort, Jaldapara, Chilapata, North Bengal Heritage, Toto community, West Bengal History">
+<meta name="author" content="Alipurduar Heritage Society">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="<?= htmlspecialchars($siteUrl, ENT_QUOTES, 'UTF-8') ?>">
 <meta name="theme-color" content="#144336">
+
+<!-- Open Graph / Facebook / WhatsApp Meta Tags -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alipurduar Heritage Society">
+<meta property="og:title" content="<?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:url" content="<?= htmlspecialchars($siteUrl, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:image:alt" content="Alipurduar Heritage Society Logo">
+<meta property="og:locale" content="en_IN">
+<meta property="og:locale:alternate" content="bn_IN">
+<meta property="og:locale:alternate" content="hi_IN">
+
+<!-- Twitter Card Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="twitter:description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="twitter:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
 <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://commons.wikimedia.org">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Display:wght@600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --g:#144336;--g2:#0d2d24;--g3:#1d5a4a;--gold:#e5a73b;--gold2:#c88a22;
@@ -38,7 +70,7 @@ $isAdmin = is_admin();
 }
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.65 'Plus Jakarta Sans','Noto Serif Bengali','Noto Sans Devanagari',sans-serif;transition:background .25s,color .25s}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.65 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;transition:background .25s,color .25s}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--g);z-index:60}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
@@ -48,10 +80,10 @@ button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .brand{display:flex;gap:14px;align-items:center}
 .brand-logo{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.15);flex:none;background:#fff}
-.brand h1{font:700 18px/1.1 Cinzel,serif;color:var(--g);letter-spacing:.03em}
+.brand h1{font:700 18px/1.1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g);letter-spacing:.03em}
 :root[data-theme="dark"] .brand h1{color:var(--gold)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand h1{color:var(--gold)}}
-.brand p{font:italic 12px Lora,serif;color:var(--mut);margin-top:3px;max-width:46ch}
+.brand p{font:italic 12px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:var(--mut);margin-top:3px;max-width:46ch}
 .mnav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;font-weight:500;align-items:center}
 .mnav a{padding:6px 4px;border-radius:6px;transition:color .2s}
 .mnav a:hover{color:var(--gold)}
@@ -65,7 +97,7 @@ button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
 :root[data-theme="dark"] .icon-btn:hover{border-color:var(--gold);color:var(--gold)}
 
 .sub{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--g);color:#d1ded9;display:flex;align-items:center;gap:20px;padding:0 28px;height:48px;box-shadow:0 3px 14px rgba(0,0,0,.18);overflow-x:auto;scrollbar-width:none}
-.sub b{font:600 16px Lora,serif;color:#fff;white-space:nowrap;margin-right:8px}
+.sub b{font:600 16px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:#fff;white-space:nowrap;margin-right:8px}
 .sub a{font-size:12.5px;font-weight:500;white-space:nowrap;padding:14px 2px;border-bottom:2px solid transparent;transition:.2s}
 .sub a:hover{color:#fff}
 .sub a.on{color:var(--gold);border-color:var(--gold)}
@@ -83,7 +115,7 @@ section{scroll-margin-top:60px}
 .sl .tx{position:absolute;z-index:3;left:max(28px,6vw);right:20px;top:clamp(40px,14vh,120px);max-width:540px;opacity:0;transform:translateY(24px);transition:.8s .35s}
 .sl.on .tx{opacity:1;transform:none}
 .chipa{display:inline-block;padding:4px 12px;border:1px solid rgba(229,167,59,.65);border-radius:20px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;background:rgba(8,20,15,.4)}
-.tx h2{font:700 clamp(32px,5.4vw,54px)/1.1 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;color:#fff;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+.tx h2{font:700 clamp(32px,5.4vw,54px)/1.1 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:#fff;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
 .tx p{max-width:46ch;color:#e5ece8;margin-bottom:24px}
 .cta{display:inline-block;background:var(--gold);color:#11271f;padding:11px 24px;border-radius:26px;font-weight:700;font-size:13.5px;border:0;transition:.2s}
 button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1px)}
@@ -94,21 +126,21 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .dots button{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden;position:relative;min-height:0}
 .dots button.on::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:pg 6s linear forwards}
 @keyframes pg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.cnt{position:absolute;z-index:6;right:max(28px,4vw);bottom:16px;color:#e5ece8;font:600 13px Lora,serif;letter-spacing:.12em}
+.cnt{position:absolute;z-index:6;right:max(28px,4vw);bottom:16px;color:#e5ece8;font:600 13px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;letter-spacing:.12em}
 .cnt b{color:var(--gold);font-size:18px}
 
 /* Heritage Stats Strip */
 .stats-bar{background:var(--card);border-bottom:1px solid var(--line)}
 .stats-in{max-width:1280px;margin:0 auto;padding:16px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stat-it{display:flex;align-items:center;gap:12px;padding:6px 10px}
-.stat-num{font:700 24px/1 Cinzel,serif;color:var(--g)}
+.stat-num{font:700 24px/1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g)}
 :root[data-theme="dark"] .stat-num{color:var(--gold)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat-num{color:var(--gold)}}
 .stat-lbl{font-size:12.5px;color:var(--mut);line-height:1.3}
 
 /* Layout & Cards */
 .wrap{max-width:1280px;margin:0 auto;padding:56px 24px 10px}
-.st{font:700 28px/1.2 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.st{font:700 28px/1.2 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .st::after{content:"";display:block;width:48px;height:3px;background:linear-gradient(90deg,var(--g),var(--gold));margin:8px 0 16px;border-radius:2px}
 .lead{max-width:70ch;color:var(--mut);margin-bottom:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
@@ -116,7 +148,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .c:hover{transform:translateY(-4px);box-shadow:var(--sh)}
 .k{display:block;width:100%;text-align:left}
 .c .im{height:150px}.c .bd{padding:15px}
-.c h4{font:700 15.5px/1.35 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.c h4{font:700 15.5px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .c p{font-size:13px;color:var(--mut);margin-top:5px}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--bg2);color:var(--mut);margin-bottom:6px}
 
@@ -146,7 +178,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .mk i{position:absolute;inset:0;display:grid;place-items:center}
 .mk svg{width:16px;height:16px;fill:#fff}
 .mleg{position:absolute;left:10px;bottom:34px;z-index:500;background:var(--card);opacity:.96;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:grid;gap:6px;max-width:230px}
-.mleg b{font:700 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.mleg b{font:700 11px 'Noto Sans',system-ui,-apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .mleg .r{display:flex;align-items:center;gap:7px}.mleg .d{width:11px;height:11px;border-radius:50%;flex:none}.mleg .al{background:var(--g)}.mleg .cb{background:var(--cb)}
 .mleg svg{width:13px;height:13px;fill:var(--g);flex:none}.mleg .ap{color:var(--mut);font-size:11px;border-top:1px solid var(--line);padding-top:6px}
 .mnote{display:none;position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--mut);box-shadow:0 3px 10px rgba(0,0,0,.2);text-align:center;max-width:80%}
@@ -154,14 +186,14 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 #lmap.notiles{background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(20,67,54,.09) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(20,67,54,.09) 39px 40px),var(--sand)}
 @media(min-width:641px){.legend{display:none}}
 @media(max-width:640px){.mleg{display:none}}
-.leaflet-tooltip.mtip{opacity:0!important;transition:opacity .2s;pointer-events:none;font:600 12px 'Plus Jakarta Sans','Noto Serif Bengali','Noto Sans Devanagari',sans-serif;background:var(--card);color:var(--ink);border:0;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:3px 8px;letter-spacing:.01em}
+.leaflet-tooltip.mtip{opacity:0!important;transition:opacity .2s;pointer-events:none;font:600 12px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;background:var(--card);color:var(--ink);border:0;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:3px 8px;letter-spacing:.01em}
 .zl .leaflet-tooltip.mtip,.leaflet-tooltip.mtip.hv{opacity:1!important}
 .leaflet-tooltip-top.mtip::before{border-top-color:var(--card)}
 .leaflet-popup-content-wrapper{border-radius:12px;padding:0;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .leaflet-popup-content{margin:0!important;width:240px!important;font:inherit}.leaflet-popup-tip{background:var(--card)}
 .leaflet-container a.leaflet-popup-close-button{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);z-index:3}
 .pthumb{position:relative;height:120px;overflow:hidden}.pthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.pthumb img.l{opacity:1}
-.pop .pb{padding:12px 14px 14px}.pop b{display:block;font:700 15px/1.3 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}.pop span{font-size:12px;color:var(--mut)}
+.pop .pb{padding:12px 14px 14px}.pop b{display:block;font:700 15px/1.3 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}.pop span{font-size:12px;color:var(--mut)}
 .pa{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pbtn{background:var(--g);color:#fff;border-radius:16px;padding:6px 14px;font-size:12px;font-weight:600;min-height:0}.pbtn.g{background:transparent;color:var(--ink);border:1px solid var(--mut)}
 .leaflet-bar{border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(0,0,0,.2)!important;border-radius:8px!important;overflow:hidden}
@@ -171,7 +203,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 :root[data-theme="dark"] .leaflet-control-attribution a{color:var(--gold)}
 .legend{font-size:12.5px;color:var(--mut);margin-top:10px}
 .info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:var(--sh)}
-.info h3{font:700 20px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin-bottom:6px}
+.info h3{font:700 20px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-bottom:6px}
 .dthumb{height:130px;position:relative;border-radius:8px;overflow:hidden;margin-bottom:12px}
 .plist{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;max-height:260px;overflow:auto}
 .plist h5{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
@@ -185,14 +217,14 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 /* Chronology Styles (4 Admin-Selectable Modes) */
 .chrono-wrap{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
 .chrono-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
-.chrono-head h3{font:700 22px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.chrono-head h3{font:700 22px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .chrono-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gold2);background:rgba(229,167,59,.15);padding:3px 10px;border-radius:12px}
 .chrono-vertical{position:relative;border-left:3px solid var(--g);margin:10px 0 0 12px;padding-left:26px;display:grid;gap:18px}
 .chrono-vertical .ch-item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .chrono-vertical .ch-item::before{content:"";position:absolute;left:-35px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--g)}
-.ch-yr{font:700 15px Cinzel,serif;color:var(--gold2);letter-spacing:.04em}
+.ch-yr{font:700 15px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold2);letter-spacing:.04em}
 :root[data-theme="dark"] .ch-yr{color:var(--gold)}
-.ch-title{font:700 16px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin:4px 0}
+.ch-title{font:700 16px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:4px 0}
 .ch-desc{font-size:13.5px;color:var(--mut)}
 .ch-era{display:inline-block;margin-left:8px;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg2);color:var(--mut);font-weight:600}
 .chrono-zigzag{position:relative;display:grid;gap:22px;padding:10px 0}
@@ -218,14 +250,14 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 /* Reviews & Testimonials */
 .rev-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:22px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .rev-score{display:flex;align-items:center;gap:14px}
-.rev-big{font:700 36px/1 Cinzel,serif;color:var(--g)}
+.rev-big{font:700 36px/1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g)}
 :root[data-theme="dark"] .rev-big{color:var(--gold)}
 .stars{color:#e5a73b;letter-spacing:2px;font-size:16px}
 .rev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px}
 .rev-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .rev-card.feat{border-color:var(--gold);box-shadow:0 6px 20px rgba(229,167,59,.12)}
 .rev-feat{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:rgba(229,167,59,.18);color:var(--gold2);padding:2px 8px;border-radius:10px}
-.rev-text{font:400 14.5px/1.65 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;color:var(--ink)}
+.rev-text{font:400 14.5px/1.65 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:var(--ink)}
 .rev-meta{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
 .rev-author{font-weight:700}.rev-role{color:var(--mut);font-size:12px}
 .rev-form-box{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:640px}
@@ -249,22 +281,140 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .notice-cat.urgent{background:rgba(185,56,44,.15);color:var(--err)}
 .notice-pin{font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;background:rgba(229,167,59,.2);color:var(--gold2)}
 :root[data-theme="dark"] .notice-pin{color:var(--gold)}
-.notice-card h4{font:700 17px/1.35 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.notice-card h4{font:700 17px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .notice-card p{font-size:14px;color:var(--mut);line-height:1.6}
 .notice-media{position:relative;height:200px;border-radius:8px;overflow:hidden;margin-top:6px;background:var(--sand)}
+.notice-pdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.notice-pdf .btn{margin:0;padding:7px 14px;font-size:12.5px}
+
+/* Running Notice Panel */
+.nt-panel{border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--sh);overflow:hidden}
+.nt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--g);color:#fff;font:700 13px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.nt-head .live{display:inline-flex;align-items:center;gap:8px}
+.nt-head .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);animation:ntp 1.4s infinite}
+@keyframes ntp{50%{opacity:.25}}
+.nt-head button{border:1px solid rgba(255,255,255,.45);border-radius:14px;padding:3px 12px;font:600 12px 'Noto Sans',system-ui,-apple-system,sans-serif;color:#fff;min-height:0}
+.nt-head button:hover{background:rgba(255,255,255,.15)}
+.nt-view{height:clamp(300px,52vh,460px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px}
+.nt-list{display:grid;gap:14px}
+.nt-list+.nt-list{margin-top:14px}
 
 /* Watermark & Anti-Piracy Shield (Shutterstock-style) */
 .wm-wrap{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
 .wm-wrap img,.wm-wrap video{user-select:none;-webkit-user-drag:none}
 .wm-layer{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-evenly;overflow:hidden;padding:4px 6px}
 .wm-grid{display:flex;align-items:center;justify-content:space-around;gap:14px;opacity:.13;width:100%;white-space:nowrap}
-.wm-cell{display:inline-flex;align-items:center;gap:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font:600 8px/1 Cinzel,serif;letter-spacing:.04em;white-space:nowrap}
+.wm-cell{display:inline-flex;align-items:center;gap:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font:600 8px/1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap}
 .wm-cell img{width:11px;height:11px;border-radius:50%;object-fit:cover;opacity:.85!important;position:static!important;border:1px solid rgba(255,255,255,.6)}
 .wm-badge{position:absolute;right:6px;bottom:6px;z-index:3;pointer-events:none;background:rgba(10,24,19,.62);color:#f3efe4;border:1px solid rgba(229,167,59,.35);border-radius:12px;padding:2px 7px;font-size:9.5px;font-weight:600;backdrop-filter:blur(2px);max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 
+/* Blog data table + pagination */
+.bl-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bl-tools .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bl-tools select{padding:7px 10px;font-size:13px}
+.bl-tw{border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--card);box-shadow:var(--sh)}
+.bl-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:720px}
+.bl-t th{position:sticky;top:0;background:var(--g);color:#fff;text-align:left;padding:11px 14px;font:700 12px 'Noto Sans',system-ui,-apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.bl-t th button{color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;min-height:0;display:inline-flex;gap:5px;align-items:center}
+.bl-t th button:hover{color:var(--gold)}
+.bl-t td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
+.bl-t tbody tr:nth-child(even){background:var(--bg)}
+.bl-t tbody tr:hover{background:rgba(229,167,59,.10)}
+.bl-th{width:64px;height:44px;border-radius:6px;overflow:hidden;background:var(--sand);display:grid;place-items:center;font-size:18px}
+.bl-th img{width:100%;height:100%;object-fit:cover}
+.bl-ti{font:700 14.5px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
+.bl-ex{font-size:12px;color:var(--mut);margin-top:2px;max-width:48ch}
+.bl-t .btn{margin:0;padding:6px 14px;font-size:12px;min-height:0;white-space:nowrap}
+.pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
+.pager-info{font-size:12.5px;color:var(--mut)}
+.pager-btns{display:flex;flex-wrap:wrap;gap:6px}
+.pager-btns button{min-width:36px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:13px;font-weight:600;min-height:0}
+.pager-btns button:hover:not(:disabled){border-color:var(--g)}
+.pager-btns button[aria-current=page]{background:var(--g);color:#fff;border-color:var(--g)}
+.pager-btns button:disabled{opacity:.4;cursor:not-allowed}
+.pager-btns span{display:grid;place-items:center;min-width:24px;color:var(--mut)}
+@media(max-width:640px){
+  .bl-t{min-width:0}
+  .bl-t thead{display:none}
+  .bl-t,.bl-t tbody,.bl-t tr,.bl-t td{display:block;width:100%}
+  .bl-t tr{padding:12px 14px;border-top:1px solid var(--line)}
+  .bl-t td{border:0;padding:3px 0;display:flex;gap:10px;justify-content:space-between;align-items:center}
+  .bl-t td::before{content:attr(data-l);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)}
+  .bl-t td.bl-c0{display:none}
+  .pager{justify-content:center}
+}
+/* ===== Blog: professional responsive layout ===== */
+.bl-top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bl-top .search-in{flex:1 1 260px;max-width:420px}
+.bl-ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bl-ctl select{padding:8px 10px;font-size:13px;border-radius:20px}
+.bl-ctl label{font-size:12.5px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.bl-cats{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin-bottom:10px;scrollbar-width:none}
+.bl-cats::-webkit-scrollbar{display:none}
+.bl-cats button{flex:none;padding:7px 16px;border:1px solid var(--line);background:var(--card);border-radius:20px;font-size:13px;font-weight:600;min-height:0;transition:.2s}
+.bl-cats button:hover{border-color:var(--g)}
+.bl-cats button[aria-pressed=true]{background:var(--g);color:#fff;border-color:var(--g)}
+.bl-cats button em{font-style:normal;opacity:.65;margin-left:6px;font-size:11.5px}
+
+.bl-feat{position:relative;display:grid;grid-template-columns:1.15fr 1fr;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--sh);margin-bottom:24px}
+.bl-fm{position:relative;min-height:300px;height:100%;overflow:hidden}
+.bl-fm.media-box{height:auto}
+.bl-fb{padding:30px 32px;display:flex;flex-direction:column;gap:12px;justify-content:center}
+.bl-fb h3{font:700 clamp(22px,2.4vw,30px)/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
+.bl-fb p{color:var(--mut);font-size:14.5px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.bl-ftag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#11271f;padding:3px 11px;border-radius:12px}
+
+.bl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:22px}
+.bl-card{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:transform .25s,box-shadow .25s,border-color .25s}
+.bl-card:hover{transform:translateY(-4px);box-shadow:var(--sh);border-color:var(--gold)}
+.bl-cm{position:relative;aspect-ratio:16/10;overflow:hidden;background:var(--sand)}
+.bl-cm.media-box{height:auto}
+.bl-cm img,.bl-cm video{transition:transform .5s}
+.bl-card:hover .bl-cm img{transform:scale(1.05)}
+.bl-cb{display:flex;flex-direction:column;gap:8px;padding:18px 20px 18px;flex:1}
+.bl-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mut)}
+.bl-meta .badge{margin:0;background:rgba(229,167,59,.18);color:var(--gold2)}
+.bl-cb h4,.bl-fb h3{overflow-wrap:anywhere}
+.bl-cb h4{font:700 17.5px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bl-cb p{font-size:13.5px;color:var(--mut);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.bl-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bl-au{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;min-width:0}
+.bl-au span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bl-au i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 12px 'Noto Sans',system-ui,-apple-system,sans-serif;font-style:normal}
+.bl-more{flex:none;font-size:12.5px;font-weight:700;color:var(--g);min-height:0}
+:root[data-theme="dark"] .bl-more{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .bl-more{color:var(--gold)}}
+.bl-more::after{content:"";position:absolute;inset:0;z-index:4}          /* whole card clickable */
+.bl-feat .bl-more::after{inset:0}
+.bl-feat{cursor:pointer}.bl-feat:hover .bl-fm img{transform:scale(1.04)}
+.bl-fm img{transition:transform .5s}
+.bl-empty{padding:40px 16px;text-align:center;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+
+/* article modal polish */
+.art .bl-hero{border-radius:12px}
+.art .bl-by{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mut);font-size:13px;margin:6px 0 4px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.art .bl-by i{width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 13px 'Noto Sans',system-ui,-apple-system,sans-serif;font-style:normal}
+.art .body p:first-child::first-letter{font:700 2.6em/1 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;float:left;margin:4px 8px 0 0;color:var(--g)}
+
+@media(max-width:860px){
+  .bl-feat{grid-template-columns:1fr}
+  .bl-fm{min-height:0;aspect-ratio:16/9}
+  .bl-fb{padding:20px}
+}
+@media(max-width:640px){
+  .bl-top{flex-direction:column;align-items:stretch}
+  .bl-top .search-in{max-width:none;width:100%}
+  .bl-ctl{justify-content:space-between}
+  .bl-ctl .seg{display:none}                 /* cards only on phones */
+  .bl-grid{grid-template-columns:1fr;gap:16px}
+  .bl-cb{padding:16px}
+  .art .body p:first-child::first-letter{font-size:2.2em}
+}
+
 /* Patrons & Members, Blogs, MOU, Official Footer Links */
-.mem-group{margin-bottom:26px}
-.mem-group h3{font:700 19px Lora,serif;color:var(--g);margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;align-items:start}
+.mem-group{margin-bottom:0}
+.mem-group h3{font:700 19px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:var(--g);margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
 :root[data-theme="dark"] .mem-group h3{color:var(--gold)}
 .mem-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .mem-card.chief{border:2px solid var(--gold);box-shadow:0 6px 22px rgba(229,167,59,.14)}
@@ -277,7 +427,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .media-box{position:relative;height:165px;overflow:hidden;background:#0c1b15}
 .media-box img,.media-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ft-gov{max-width:1280px;margin:18px auto 0;padding:14px 18px;background:rgba(0,0,0,.22);border:1px solid rgba(229,167,59,.35);border-radius:10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.ft-gov b{color:var(--gold);font:700 12.5px Cinzel,serif;letter-spacing:.05em}
+.ft-gov b{color:var(--gold);font:700 12.5px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;letter-spacing:.05em}
 .ft-gov-links{display:flex;flex-wrap:wrap;gap:12px}
 .ft-gov-links a{color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:18px;font-size:12px;font-weight:600;transition:.15s}
 .ft-gov-links a:hover{background:var(--gold);color:#11271f;border-color:var(--gold)}
@@ -291,7 +441,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .ft-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.12)}
 .ft-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .ft-brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#fff}
-.ft-grid h4{font:700 14px Cinzel,serif;color:var(--gold);margin-bottom:10px;letter-spacing:.05em}
+.ft-grid h4{font:700 14px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold);margin-bottom:10px;letter-spacing:.05em}
 .ft-brand h4{margin-bottom:0}
 .ft-grid p,.ft-grid li{color:#b7cdc4;line-height:1.7;list-style:none}
 .ft-grid a:hover{color:#fff;text-decoration:underline}
@@ -299,18 +449,22 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 @media(max-width:860px){.ft-grid{grid-template-columns:1fr 1fr}.stats-in{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:540px){.ft-grid{grid-template-columns:1fr}}
 
+.vis{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.vis b{color:var(--gold);font-weight:700}
+.vis i{font-style:normal;opacity:.5}
+
 /* Modal (Place & Article) */
 .mod{position:fixed;inset:0;z-index:100;background:rgba(5,15,11,.78);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:30px 14px}
 .mod.on{display:flex}
 .art{background:var(--card);width:100%;max-width:740px;border-radius:14px;padding:30px clamp(18px,5vw,48px) 40px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.art h2{font:700 30px/1.25 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin:6px 0 4px}
-.art .body p{font:400 var(--fs,18px)/1.85 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin-top:16px;max-width:62ch}
+.art h2{font:700 30px/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:6px 0 4px}
+.art .body p{font:400 var(--fs,18px)/1.85 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-top:16px;max-width:62ch}
 .art .bar{display:flex;gap:6px;justify-content:space-between;align-items:center;color:var(--mut);font-size:13px}
 .art .bar button{border:1px solid var(--line);border-radius:6px;padding:4px 10px}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.chips button{padding:6px 16px;border:1px solid var(--g);border-radius:20px;font-size:13px}.chips button[aria-pressed=true]{background:var(--g);color:#fff}
 .gi{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.25s}.gi:hover{transform:translateY(-4px);box-shadow:var(--sh)}
-.ph{position:relative;height:160px;overflow:hidden}.ph img,.big img,.dthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gi span{display:block;padding:11px 13px;font:700 14.5px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.ph{position:relative;height:160px;overflow:hidden}.ph img,.big img,.dthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gi span{display:block;padding:11px 13px;font:700 14.5px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .big{position:relative;height:320px;border-radius:10px;overflow:hidden;margin:14px 0}
 .pl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 4px;padding:12px;background:var(--bg);border-radius:10px;font-size:13px}.pl .btn{margin:0}.pl select{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}#vn{color:#b0562b;flex-basis:100%}.rd{background:rgba(229,167,59,.28);border-radius:6px;box-shadow:0 0 0 6px rgba(229,167,59,.28)}
 
@@ -329,7 +483,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .adm-ov.on{display:flex}
 .adm-shell{width:100%;max-width:1240px;height:min(92vh,880px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .adm-top{background:var(--g2);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)}
-.adm-top h2{font:700 17px Cinzel,serif;color:var(--gold);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.adm-top h2{font:700 17px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
 .adm-body{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr}
 .adm-nav{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
 .adm-nav button{text-align:left;padding:10px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s}
@@ -339,10 +493,10 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .adm-nav button.on .pill{background:var(--gold);color:#11271f}
 .adm-main{padding:22px 26px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .adm-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
-.adm-card h3{font:700 17px Lora,serif;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adm-card h3{font:700 17px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .adm-stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
-.adm-stat b{display:block;font:700 24px Cinzel,serif;color:var(--g)}
+.adm-stat b{display:block;font:700 24px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g)}
 :root[data-theme="dark"] .adm-stat b{color:var(--gold)}
 .adm-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
 .adm-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
@@ -366,7 +520,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .style-opt span{font-size:12px;color:var(--mut)}
 .adm-login{max-width:400px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .adm-login img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin:0 auto 10px;display:block;background:#fff}
-.adm-login h3{font:700 22px Cinzel,serif;color:var(--g);margin-bottom:6px}
+.adm-login h3{font:700 22px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g);margin-bottom:6px}
 :root[data-theme="dark"] .adm-login h3{color:var(--gold)}
 .toast{position:fixed;bottom:22px;right:22px;z-index:300;background:var(--g2);color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
 .toast.on{opacity:1;transform:none}
@@ -379,7 +533,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .ss-prog.run i{animation:ssprog var(--ssd,4s) linear forwards}
 @keyframes ssprog{from{width:0}to{width:100%}}
 .ss-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);z-index:2}
-.ss-cnt{font:600 13px Lora,serif;letter-spacing:.1em;color:#d6e3dd}
+.ss-cnt{font:600 13px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;letter-spacing:.1em;color:#d6e3dd}
 .ss-cnt b{color:var(--gold);font-size:16px}
 .ss-ctrls{display:flex;gap:8px;align-items:center}
 .ss-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:6px 14px;font-size:12.5px;font-weight:600;backdrop-filter:blur(4px);transition:.15s}
@@ -391,7 +545,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .ss-nav:hover{border-color:var(--gold);color:var(--gold)}
 .ss-nav.prev{left:12px}.ss-nav.next{right:12px}
 .ss-cap{padding:16px 24px 22px;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.45) 75%,transparent);text-align:center}
-.ss-cap h3{font:700 clamp(18px,3vw,26px)/1.25 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;color:#fff;margin:4px 0}
+.ss-cap h3{font:700 clamp(18px,3vw,26px)/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:#fff;margin:4px 0}
 .ss-cap p{font-size:13.5px;color:#d8e3de;max-width:62ch;margin:0 auto}
 @media(max-width:640px){.ss-stage{padding:8px 10px}.ss-nav{width:36px;height:36px;font-size:18px}.ss-cap{padding:12px 14px 18px}}
 
@@ -440,6 +594,16 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 @media(max-width:340px){.grid{grid-template-columns:1fr}.stats-in{grid-template-columns:1fr}.top-tools{justify-content:center}}
 @media(max-height:480px) and (orientation:landscape){.hero{height:auto;min-height:100vh}.sl .tx{top:20px;bottom:auto}.tx h2{font-size:28px;margin:2px 0 8px}.tx p{display:none}.sub{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Social Links & Floating WhatsApp Button */
+.social-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.social-links a{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;transition:.2s}
+.social-links a:hover{background:var(--gold);color:#11271f;border-color:var(--gold);transform:translateY(-2px)}
+.social-links svg{width:17px;height:17px;fill:currentColor}
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:180;width:54px;height:54px;border-radius:50%;background:#25D366;color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);border:2px solid #fff;transition:transform .2s,box-shadow .2s}
+.wa-float:hover{transform:scale(1.08);box-shadow:0 10px 26px rgba(37,211,102,.45)}
+.wa-float svg{width:28px;height:28px;fill:#fff}
+@media(max-width:640px){.wa-float{right:14px;bottom:14px;width:48px;height:48px}.wa-float svg{width:24px;height:24px}}
 </style>
 </head>
 <body>
@@ -464,6 +628,7 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 <div class="adm-ov" id="adminOv" role="dialog" aria-modal="true" aria-label="Admin Panel"></div>
 <div class="ss-ov" id="ssOv" role="dialog" aria-modal="true" aria-label="Automated Slideshow"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<a id="waFloat" class="wa-float" href="#" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp" style="display:none"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 29l8.2-1.5c1.7.9 3.6 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.9.9.9-4.7-.2-.4c-1-1.5-1.5-3.2-1.5-5 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.8-.9-2.1-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1c-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6c.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.8 1.2 3c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg></a>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.LF=window.L&&window.L.noConflict?window.L.noConflict():null;</script>
@@ -508,15 +673,31 @@ const T={
   mouLead:["Official Memoranda of Understanding and institutional partnerships.","প্রাতিষ্ঠানিক সমঝোতা স্মারক ও অংশীদারিত্ব।","आधिकारिक समझौता ज्ञापन एवं संस्थागत साझेदारी।"],
   pubsLead:["Curated online publications, government portals, and research links.","নির্বাচিত অনলাইন প্রকাশনা, সরকারি পোর্টাল ও গবেষণার লিংক।","चयनित ऑनलाइन प्रकाशन, सरकारी पोर्टल और शोध लिंक।"],
   searchGal:["Search gallery...","গ্যালারি খুঁজুন...","गैलरी खोजें..."],
-  slideshow:["▶ Automated Slideshow","▶ স্বয়ংক্রিয় স্লাইডশো","▶ स्वचालित स्लाइडशो"]
+  slideshow:["▶ Automated Slideshow","▶ স্বয়ংক্রিয় স্লাইডশো","▶ स्वचालित स्लाइडशो"],
+  blogs:["Blogs","ব্লগ","ब्लॉग"],members:["Members","সদস্যবৃন্দ","सदस्य"],mou:["MOU","সমঝোতা স্মারক","समझौता ज्ञापन"]
 };
-const AR={al:["Alipurduar district","আলিপুরদুয়ার জেলা","अलीपुरद्वार ज़िला"],cb:["Cooch Behar district","কোচবিহার জেলা","कूचबिहार ज़िला"]};
+const AR={al:["Alipurduar district","আলিপুরদুয়ার জেলা","अलीपुरद्वार ज़िला"]};
 const GC={all:["All","সব","सभी"],h:["Heritage","ঐতিহ্য","विरासत"],n:["Nature","প্রকৃতি","प्रकृति"],c:["Culture","সংস্কৃতি","संस्कृति"]};
 
 let S = window.__AHS_STATE__;
 let admAuthed = !!window.__AHS_AUTHED__, admTab = "dashboard";
 let L = S.settings.defaultLang || 0, cur = 0, sel = null, timer, gf = "all", gSearch = "";
 const t = k => (k === "tag" ? S.settings.tag[L] : k === "aboutT" ? S.settings.about[L] : (T[k] ? T[k][L] : k));
+
+
+// ---------- visitor counter ----------
+const VT={v:["Visitors","দর্শনার্থী","आगंतुक"],td:["Today","আজ","आज"],pv:["Page views","পৃষ্ঠা দর্শন","पृष्ठ दर्शन"]};
+let VIS=null;
+const vnum=n=>Number(n).toLocaleString(["en-IN","bn-IN","hi-IN"][L]);
+function paintVisitors(){
+  const el=document.getElementById("visStat");
+  if(!el||!VIS)return;
+  el.innerHTML=`👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b><i>|</i>${VT.pv[L]}: <b>${vnum(VIS.views)}</b>`;
+}
+fetch("visitors.php?action=hit",{method:"POST",credentials:"same-origin"})
+  .then(r=>r.json())
+  .then(d=>{if(d&&d.ok){VIS=d;paintVisitors()}else console.warn("Visitor counter:",d&&d.error)})
+  .catch(err=>console.warn("Visitor counter unavailable:",err));
 
 async function api(action, body = null, isForm = false) {
   const opts = { method: body ? "POST" : "GET", credentials: "same-origin" };
@@ -577,6 +758,15 @@ const GT=["#2d6353,#e5a73b","#4a3b2a,#d9a45b","#8fb8a6,#144336","#34506b,#e5a73b
 const CM="https://commons.wikimedia.org/wiki/Special:FilePath/";
 function getPM(){return Object.fromEntries(S.places.map(p=>[p.id,p]))}
 function getHP(){return S.places.filter(p=>(p.f||p.url)&&p.gal!==false)}
+const DEFAULT_RESEARCH=[
+  {id:"res1",t:["How to cite the archive","সংগ্রহ উদ্ধৃতি পদ্ধতি","अभिलेखागार का संदर्भ कैसे दें"],desc:["","",""],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:""},
+  {id:"res2",t:["Bibliography","গ্রন্থপঞ্জি","ग्रंथसूची"],desc:["","",""],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:""},
+  {id:"res3",t:["Request a scan","স্ক্যানের অনুরোধ","स्कैन का अनुरोध"],desc:["","",""],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:""}
+];
+function getResearchItems(){
+  if(!Array.isArray(S.research))S.research=JSON.parse(JSON.stringify(DEFAULT_RESEARCH));
+  return S.research;
+}
 function getHeroPlaces(){const h=S.places.filter(p=>(p.f||p.url)&&p.hero!==false);return h.length?h:getHP()}
 
 const psrc=(p,w)=>p.url?p.url:(CM+p.f+"?width="+w);
@@ -701,20 +891,204 @@ function chronologyHtml(){
   return `<div class="chrono-wrap" id="chronology"><div class="chrono-head"><h3>${t("chronoTitle")}</h3><span class="chrono-tag">${styleNames[st]||st}</span></div><div class="chrono-${st}">${items}</div></div>`;
 }
 
+// function noticesHtml(){
+//   const list=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+//   if(!list.length)return `<p class="lead">No active notices at this time.</p>`;
+//   return `<div class="notice-board">${list.map(n=>{
+//     const isUrg=/urgent/i.test(n.category||"");
+//     return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${n.media?`<div class="notice-media wm-wrap">${mediaHtml(n.media,n.mediaType,n.t[0],n.photographer)}</div>`:""}</article>`;
+//   }).join("")}</div>`;
+// }
+
 function noticesHtml(){
   const list=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
   if(!list.length)return `<p class="lead">No active notices at this time.</p>`;
-  return `<div class="notice-board">${list.map(n=>{
+  const card=n=>{
     const isUrg=/urgent/i.test(n.category||"");
-    return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${n.media?`<div class="notice-media wm-wrap">${mediaHtml(n.media,n.mediaType,n.t[0],n.photographer)}</div>`:""}</article>`;
-  }).join("")}</div>`;
+    const pdfUrl=n.pdf||(n.media&&/\.pdf(\?|$)/i.test(n.media)?n.media:"");
+    return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${pdfUrl?`<div class="notice-pdf"><a class="btn" href="${esc(pdfUrl)}" target="_blank" rel="noopener">📄 View PDF</a><a class="btn" href="${esc(pdfUrl)}" download>⬇ Download PDF</a></div>`:""}</article>`;
+  };
+  const items=list.map(card).join("");
+  return `<div class="nt-panel"><div class="nt-head"><span class="live">${t("notices")}</span><button type="button" id="ntToggle"></button></div><div class="nt-view" id="ntView" tabindex="0" aria-label="${t("notices")}"><div class="nt-list">${items}</div><div class="nt-list" id="ntClone" aria-hidden="true">${items}</div></div></div>`;
 }
 
-function blogsHtml(){
-  const list=S.blogs||[];
-  if(!list.length)return `<p class="lead">No blog posts published yet.</p>`;
-  return `<div class="cols">${list.map((b,i)=>`<article class="c">${b.media?`<div class="media-box wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:tile(i+3)}<div class="bd"><span class="badge">${esc(b.category||"Blog")} · ${esc(b.date||"")}</span><h4>${esc(b.title)}</h4><p style="font-size:12px">By ${esc(b.author||"AHS")}</p><p>${esc((b.content&&b.content[0])||"").slice(0,130)}...</p><button class="btn" onclick="openBlog('${esc(b.id)}')">${t("read")}</button></div></article>`).join("")}</div>`;
+let ntRaf=0,ntPaused=false;
+function initNoticeTicker(){
+  cancelAnimationFrame(ntRaf);
+  const v=document.getElementById("ntView");if(!v)return;
+  const first=v.querySelector(".nt-list"),clone=document.getElementById("ntClone"),btn=document.getElementById("ntToggle"),gap=14;
+  if(first.offsetHeight<=v.clientHeight){if(clone)clone.remove();if(btn)btn.remove();return}
+  ntPaused=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let pos=v.scrollTop,last=0,hold=false,idle=0;
+  const label=()=>{btn.textContent=ntPaused?"▶ "+t("resume"):"⏸ "+t("pause")};
+  label();btn.onclick=()=>{ntPaused=!ntPaused;label()};
+  const touch=()=>{hold=true;clearTimeout(idle);idle=setTimeout(()=>{pos=v.scrollTop;hold=false},2500)};
+  ["wheel","touchstart","touchmove","pointerdown","keydown"].forEach(ev=>v.addEventListener(ev,touch,{passive:true}));
+  v.addEventListener("mouseenter",()=>{hold=true;clearTimeout(idle)});
+  v.addEventListener("mouseleave",()=>{pos=v.scrollTop;hold=false});
+  const step=ts=>{
+    const dt=last?Math.min(ts-last,50):16;last=ts;
+    const half=first.offsetHeight+gap;
+    if(!ntPaused&&!hold){pos+=dt*0.03;if(pos>=half)pos-=half;v.scrollTop=pos}
+    else if(v.scrollTop>=half){v.scrollTop-=half;pos=v.scrollTop}
+    ntRaf=requestAnimationFrame(step);
+  };
+  ntRaf=requestAnimationFrame(step);
 }
+
+// function blogsHtml(){
+//   const list=S.blogs||[];
+//   if(!list.length)return `<p class="lead">No blog posts published yet.</p>`;
+//   return `<div class="cols">${list.map((b,i)=>`<article class="c">${b.media?`<div class="media-box wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:tile(i+3)}<div class="bd"><span class="badge">${esc(b.category||"Blog")} · ${esc(b.date||"")}</span><h4>${esc(b.title)}</h4><p style="font-size:12px">By ${esc(b.author||"AHS")}</p><p>${esc((b.content&&b.content[0])||"").slice(0,130)}...</p><button class="btn" onclick="openBlog('${esc(b.id)}')">${t("read")}</button></div></article>`).join("")}</div>`;
+// }
+
+
+// ---------- Blogs: data table + pagination ----------
+// ---------- Blogs: featured + card grid / table + filters + pagination ----------
+const BT={
+  search:["Search blogs...","ব্লগ খুঁজুন...","ब्लॉग खोजें..."],
+  tbl:["Table","টেবিল","तालिका"],crd:["Cards","কার্ড","कार्ड"],
+  title:["Title","শিরোনাম","शीर्षक"],author:["Author","লেখক","लेखक"],cat:["Category","বিভাগ","श्रेणी"],date:["Date","তারিখ","तिथि"],
+  act:["Action","কার্যক্রম","कार्रवाई"],per:["Per page","প্রতি পৃষ্ঠায়","प्रति पृष्ठ"],
+  prev:["Prev","আগে","पिछला"],nxt:["Next","পরে","अगला"],
+  show:["Showing","দেখাচ্ছে","दिखा रहे हैं"],of:["of","মোট","कुल"],
+  none:["No matching blog posts.","কোনো ব্লগ পাওয়া যায়নি।","कोई ब्लॉग नहीं मिला।"],
+  all:["All","সব","सभी"],sort:["Sort","সাজান","क्रम"],
+  newest:["Newest first","নতুন আগে","नए पहले"],oldest:["Oldest first","পুরনো আগে","पुराने पहले"],az:["Title A–Z","শিরোনাম A–Z","शीर्षक A–Z"],
+  mins:["min read","মিনিটের পাঠ","मिनट पढ़ें"],feat:["Featured","বিশেষ","विशेष"]
+};
+const bt=k=>BT[k][L];
+let blogPage=1,blogPer=6,blogView="cards",blogQ="",blogCat="all",blogSortK="date",blogSortD=-1;
+const isMobile=()=>window.matchMedia&&matchMedia("(max-width:640px)").matches;
+const blogMins=b=>Math.max(1,Math.round((b.content||[]).join(" ").split(/\s+/).filter(Boolean).length/200));
+const blogExcerpt=(b,n)=>{const s=(b.content&&b.content[0])||"";return s.length>n?s.slice(0,n).replace(/\s+\S*$/,"")+"…":s};
+const blogInit=b=>esc((b.author||"A").trim().charAt(0).toUpperCase());
+
+function blogFiltered(){
+  const q=blogQ.trim().toLowerCase();
+  const list=(S.blogs||[]).filter(b=>(blogCat==="all"||(b.category||"Blog")===blogCat)&&(!q||[b.title,b.author,b.category,(b.content||[]).join(" ")].join(" ").toLowerCase().includes(q)));
+  return list.sort((a,b)=>blogSortD*String(a[blogSortK]||"").localeCompare(String(b[blogSortK]||""),undefined,{numeric:true,sensitivity:"base"}));
+}
+function blogMedia(b,i,cls){
+  return b.media
+    ?`<div class="${cls} media-box wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`
+    :`<div class="${cls}" style="background:linear-gradient(135deg,${GT[i%6]})">${scene(i+3)}</div>`;
+}
+function blogCard(b,i){
+  return `<article class="bl-card">${blogMedia(b,i,"bl-cm")}<div class="bl-cb">
+    <div class="bl-meta"><span class="badge">${esc(b.category||"Blog")}</span><span>${esc(b.date||"")}</span><span>· ${blogMins(b)} ${bt("mins")}</span></div>
+    <h4>${esc(b.title)}</h4><p>${esc(blogExcerpt(b,160))}</p>
+    <div class="bl-foot"><span class="bl-au"><i>${blogInit(b)}</i><span>${esc(b.author||"AHS")}</span></span>
+    <button class="bl-more" onclick="openBlog('${esc(b.id)}')" aria-label="${t("read")}: ${esc(b.title)}">${t("read")} →</button></div></div></article>`;
+}
+function blogFeatured(b){
+  return `<article class="bl-feat">${blogMedia(b,0,"bl-fm")}<div class="bl-fb">
+    <span class="bl-ftag">★ ${bt("feat")}</span>
+    <div class="bl-meta"><span class="badge">${esc(b.category||"Blog")}</span><span>${esc(b.date||"")}</span><span>· ${blogMins(b)} ${bt("mins")}</span></div>
+    <h3>${esc(b.title)}</h3><p>${esc(blogExcerpt(b,260))}</p>
+    <div class="bl-foot" style="border:0;padding-top:4px"><span class="bl-au"><i>${blogInit(b)}</i><span>${esc(b.author||"AHS")}</span></span>
+    <button class="bl-more" onclick="openBlog('${esc(b.id)}')">${t("read")} →</button></div></div></article>`;
+}
+function pagerHtml(total,pages){
+  const from=total?(blogPage-1)*blogPer+1:0,to=Math.min(total,blogPage*blogPer);
+  const nums=[];
+  for(let i=1;i<=pages;i++){
+    if(i===1||i===pages||Math.abs(i-blogPage)<=1)nums.push(i);
+    else if(nums[nums.length-1]!=="…")nums.push("…");
+  }
+  return `<div class="pager"><span class="pager-info">${bt("show")} ${from}–${to} ${bt("of")} ${total}</span>
+    <div class="pager-btns" role="navigation" aria-label="Blog pages">
+      <button data-bp="${blogPage-1}" ${blogPage<=1?"disabled":""}>‹ ${bt("prev")}</button>
+      ${nums.map(n=>n==="…"?`<span>…</span>`:`<button data-bp="${n}" ${n===blogPage?'aria-current="page"':""}>${n}</button>`).join("")}
+      <button data-bp="${blogPage+1}" ${blogPage>=pages?"disabled":""}>${bt("nxt")} ›</button>
+    </div></div>`;
+}
+function blogBodyHtml(){
+  const view=isMobile()?"cards":blogView;
+  let all=blogFiltered(),feat=null;
+  const plain=view==="cards"&&!blogQ.trim()&&blogCat==="all"&&blogSortK==="date"&&blogSortD===-1;
+  if(plain&&all.length>2){feat=all[0];all=all.slice(1)}
+  const total=all.length,pages=Math.max(1,Math.ceil(total/blogPer));
+  if(blogPage>pages)blogPage=pages;
+  if(!(S.blogs||[]).length)return `<div class="bl-empty">No blog posts published yet.</div>`;
+  if(!total&&!feat)return `<div class="bl-empty">${bt("none")}</div>`;
+  const start=(blogPage-1)*blogPer,rows=all.slice(start,start+blogPer);
+  let body;
+  if(view==="cards"){
+    body=(feat&&blogPage===1?blogFeatured(feat):"")+`<div class="bl-grid">${rows.map((b,i)=>blogCard(b,start+i)).join("")}</div>`;
+  }else{
+    const th=(k,l)=>`<th scope="col" aria-sort="${blogSortK===k?(blogSortD>0?"ascending":"descending"):"none"}"><button data-bsort="${k}">${l}${blogSortK===k?(blogSortD>0?" ▲":" ▼"):""}</button></th>`;
+    body=`<div class="bl-tw"><table class="bl-t"><thead><tr><th>#</th><th>📷</th>${th("title",bt("title"))}${th("author",bt("author"))}${th("category",bt("cat"))}${th("date",bt("date"))}<th>${bt("act")}</th></tr></thead><tbody>${rows.map((b,i)=>{
+      const thumb=b.media&&!(b.mediaType==="video"||isVid(b.media))?`<img src="${esc(b.media)}" alt="" loading="lazy" draggable="false" oncontextmenu="return false">`:(b.media?"🎬":"📝");
+      return `<tr><td class="bl-c0">${start+i+1}</td><td class="bl-c0"><div class="bl-th">${thumb}</div></td>
+      <td data-l="${bt("title")}"><div class="bl-ti">${esc(b.title)}</div><div class="bl-ex">${esc(blogExcerpt(b,90))}</div></td>
+      <td data-l="${bt("author")}">${esc(b.author||"AHS")}</td>
+      <td data-l="${bt("cat")}"><span class="badge" style="margin:0">${esc(b.category||"Blog")}</span></td>
+      <td data-l="${bt("date")}">${esc(b.date||"")}</td>
+      <td><button class="btn" onclick="openBlog('${esc(b.id)}')">${t("read")}</button></td></tr>`}).join("")}</tbody></table></div>`;
+  }
+  return body+(pages>1||total>blogPer?pagerHtml(total,pages):"");
+}
+function blogsHtml(){
+  const blogs=S.blogs||[];
+  if(!blogs.length)return `<div class="bl-empty">No blog posts published yet.</div>`;
+  const cats=[...new Set(blogs.map(b=>b.category||"Blog"))];
+  const cnt=c=>blogs.filter(b=>(b.category||"Blog")===c).length;
+  const sv=blogSortK==="title"?"az":(blogSortD>0?"oldest":"newest");
+  return `<div class="bl-top"><input type="search" class="search-in" id="blogSearch" placeholder="${bt("search")}" value="${esc(blogQ)}" aria-label="${bt("search")}">
+    <div class="bl-ctl">
+      <label>${bt("sort")} <select data-bsel>${[["newest","newest"],["oldest","oldest"],["az","az"]].map(([v,k])=>`<option value="${v}"${sv===v?" selected":""}>${bt(k)}</option>`).join("")}</select></label>
+      <label>${bt("per")} <select data-bper>${[3,6,9,12].map(n=>`<option value="${n}"${n===blogPer?" selected":""}>${n}</option>`).join("")}</select></label>
+      <div class="seg" role="group"><button data-bview="cards" aria-pressed="${blogView==="cards"}">${bt("crd")}</button><button data-bview="table" aria-pressed="${blogView==="table"}">${bt("tbl")}</button></div>
+    </div></div>
+    <div class="bl-cats" role="group" aria-label="${bt("cat")}"><button data-bcat="all" aria-pressed="${blogCat==="all"}">${bt("all")}<em>${blogs.length}</em></button>${cats.map(c=>`<button data-bcat="${esc(c)}" aria-pressed="${blogCat===c}">${esc(c)}<em>${cnt(c)}</em></button>`).join("")}</div>
+    <div id="blogBody">${blogBodyHtml()}</div>`;
+}
+const repaintBlogs=()=>{const b=document.getElementById("blogBody");if(b)b.innerHTML=blogBodyHtml()};
+if(window.matchMedia)matchMedia("(max-width:640px)").addEventListener("change",repaintBlogs);
+
+document.addEventListener("click",e=>{
+  let x;
+  if(x=e.target.closest("[data-bp]")){
+    if(x.disabled)return;
+    blogPage=+x.dataset.bp;repaintBlogs();
+    document.getElementById("blogs")?.scrollIntoView({behavior:"smooth"});
+  }else if(x=e.target.closest("[data-bsort]")){
+    const k=x.dataset.bsort;
+    if(blogSortK===k)blogSortD*=-1;else{blogSortK=k;blogSortD=1}
+    blogPage=1;repaintBlogs();
+  }else if(x=e.target.closest("[data-bview]")){
+    blogView=x.dataset.bview;
+    document.querySelectorAll("[data-bview]").forEach(b=>b.setAttribute("aria-pressed",b===x));
+    blogPage=1;repaintBlogs();
+  }else if(x=e.target.closest("[data-bcat]")){
+    blogCat=x.dataset.bcat;
+    document.querySelectorAll("[data-bcat]").forEach(b=>b.setAttribute("aria-pressed",b===x));
+    blogPage=1;repaintBlogs();
+  }
+});
+document.addEventListener("input",e=>{
+  if(e.target.id==="blogSearch"){blogQ=e.target.value;blogPage=1;repaintBlogs()}
+});
+document.addEventListener("change",e=>{
+  if(e.target.matches("[data-bper]")){blogPer=+e.target.value;blogPage=1;repaintBlogs()}
+  else if(e.target.matches("[data-bsel]")){
+    const v=e.target.value;
+    if(v==="az"){blogSortK="title";blogSortD=1}else{blogSortK="date";blogSortD=v==="oldest"?1:-1}
+    blogPage=1;repaintBlogs();
+  }
+});
+
+function openBlog(id){
+  const b=(S.blogs||[]).find(x=>x.id===id);if(!b)return;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${esc(b.category||"Blog")}</span><button data-x>${t("close")}</button></div>
+    ${b.media?`<div class="big bl-hero wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:""}
+    <h2>${esc(b.title)}</h2>
+    <div class="bl-by"><i>${blogInit(b)}</i><b style="color:var(--ink)">${esc(b.author||"AHS")}</b><span>· ${esc(b.date||"")}</span><span>· ${blogMins(b)} ${bt("mins")}</span></div>
+    <div class="body">${(b.content||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</div>`;
+  document.getElementById("mod").classList.add("on");
+}
+
 function openBlog(id){
   const b=(S.blogs||[]).find(x=>x.id===id);if(!b)return;
   document.getElementById("art").innerHTML=`<div class="bar"><span>${esc(b.category||"Blog")} · ${esc(b.date||"")}</span><button data-x>${t("close")}</button></div>${b.media?`<div class="big wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:""}<h2>${esc(b.title)}</h2><p style="color:var(--mut);font-size:13px;margin-bottom:8px">By ${esc(b.author||"AHS")}</p><div class="body">${(b.content||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</div>`;
@@ -724,11 +1098,12 @@ function openBlog(id){
 function membersHtml(){
   const list=S.members||[];
   const groups=[["chief_patron","Chief Patron"],["distinguished","Distinguished Members"],["member","Society Members"]];
-  return groups.map(([gk,label])=>{
+  const html=groups.map(([gk,label])=>{
     const items=list.filter(m=>(m.group||"member")===gk);
     if(!items.length)return "";
     return `<div class="mem-group"><h3>${label}</h3><div class="cols">${items.map(m=>`<article class="mem-card${gk==="chief_patron"?" chief":""}"><div class="mem-ph wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="width:90px;height:90px;border-radius:50%;position:static;opacity:.85">`}</div><div class="mem-bd"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p style="font-size:13px;color:var(--mut);margin-top:6px">${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`;
-  }).join("")||`<p class="lead">Member directory is being updated.</p>`;
+  }).join("");
+  return html?`<div class="mem-grid">${html}</div>`:`<p class="lead">Member directory is being updated.</p>`;
 }
 
 function mouHtml(){
@@ -749,7 +1124,7 @@ function reviewsHtml(){
   const cards=approved.map(r=>`<article class="rev-card${r.featured?" feat":""}">${r.featured?'<span class="rev-feat">Featured</span>':""}<div class="stars" aria-label="${r.rating} out of 5 stars">${stars(r.rating)}</div><p class="rev-text">“${esc(r.text)}”</p><div class="rev-meta"><div><div class="rev-author">${esc(r.name)}</div><div class="rev-role">${esc(r.role||"Visitor")}</div></div><span class="rev-role">${esc(r.date||"")}</span></div></article>`).join("");
   return `<div class="rev-summary"><div class="rev-score"><span class="rev-big">${avg}</span><div><div class="stars">${stars(Math.round(Number(avg)))}</div><span style="font-size:13px;color:var(--mut)">${approved.length} verified review${approved.length===1?"":"s"}</span></div></div><button class="btn" style="margin:0" id="toggleRevForm">✍ ${t("revWrite")}</button></div>
   <div class="rev-grid">${cards||'<p class="lead">No reviews yet. Be the first to share your thoughts.</p>'}</div>
-  <div class="rev-form-box" id="revFormBox" style="display:none"><h4 style="font:700 17px Lora,serif;margin-bottom:10px">${t("revWrite")}</h4><form id="revForm"><input name="rname" required placeholder="${t("nm")}"><input name="rrole" placeholder="Role / City (e.g. Researcher, Siliguri)"><div class="star-pick" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=revRating?"on":""}">★</button>`).join("")}</div><textarea name="rtext" rows="3" required placeholder="Share your experience with the archive..."></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="revOk" style="color:var(--ok);font-weight:600;font-size:13px"></p></form></div>`;
+  <div class="rev-form-box" id="revFormBox" style="display:none"><h4 style="font:700 17px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-bottom:10px">${t("revWrite")}</h4><form id="revForm"><input name="rname" required placeholder="${t("nm")}"><input name="rrole" placeholder="Role / City (e.g. Researcher, Siliguri)"><div class="star-pick" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=revRating?"on":""}">★</button>`).join("")}</div><textarea name="rtext" rows="3" required placeholder="Share your experience with the archive..."></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="revOk" style="color:var(--ok);font-weight:600;font-size:13px"></p></form></div>`;
 }
 
 function openPlace(id){
@@ -770,9 +1145,9 @@ const GLY={
  n:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.9 14.9 21 5.5 21 5.5S11.6 6.6 6.05 8.05z"/></svg>',
  c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9L22 10l-5.5 4.7L18.2 22 12 18.3 5.8 22l1.7-7.3L2 10l7.1-1.1z"/></svg>'};
 const pinIcon=(p,on)=>LF.divIcon({className:"mkw",html:`<div class="mkd"><div class="mk ${p.z}${on?" on":""}"><i>${GLY[p.c]||GLY.h}</i></div></div>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-22],tooltipAnchor:[0,-22]});
-const legendHtml=()=>`<div class="mleg"><b>${t("locs")}</b><div class="r"><span class="d al"></span>${AR.al[L]}</div><div class="r"><span class="d cb"></span>${AR.cb[L]}</div>${["h","n","c"].map(k=>`<div class="r">${GLY[k]}${GC[k][L]}</div>`).join("")}<div class="ap">${t("approx")}</div></div>`;
+const legendHtml=()=>`<div class="mleg"><b>${t("locs")}</b><div class="r"><span class="d al"></span>${AR.al[L]}</div>${["h","n","c"].map(k=>`<div class="r">${GLY[k]}${GC[k][L]}</div>`).join("")}<div class="ap">${t("approx")}</div></div>`;
 const noTiles=on=>{const e=document.getElementById("lmap");if(e)e.classList.toggle("notiles",on)};
-const popHtml=p=>`<div class="pop">${(p.f||p.url)?`<div class="pthumb sk">${pimg(p,"260px")}</div>`:""}<div class="pb"><b>${esc(p.n[L]||p.n[0])}</b><span>${GC[p.c][L]} · ${AR[p.z][L]}</span><div class="pa"><button class="pbtn" data-p="${esc(p.id)}">${t("more")}</button>${p.a!==undefined&&S.articles[p.a]?`<button class="pbtn g" data-art="${p.a}">${t("read")}</button>`:""}</div></div></div>`;
+const popHtml=p=>`<div class="pop">${(p.f||p.url)?`<div class="pthumb sk">${pimg(p,"260px")}</div>`:""}<div class="pb"><b>${esc(p.n[L]||p.n[0])}</b><span>${GC[p.c][L]}${AR[p.z]?` · ${AR[p.z][L]}`:""}</span><div class="pa"><button class="pbtn" data-p="${esc(p.id)}">${t("more")}</button>${p.a!==undefined&&S.articles[p.a]?`<button class="pbtn g" data-art="${p.a}">${t("read")}</button>`:""}</div></div></div>`;
 const TP={
  street:()=>["https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png","https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","https://tile.openstreetmap.de/{z}/{x}/{y}.png","https://tile.openstreetmap.org/{z}/{x}/{y}.png",isDark()?"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png":"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"],
  terrain:()=>["https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png","https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}","https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"],
@@ -846,6 +1221,36 @@ function initMap(){
 }
 
 // ---------- render ----------
+
+function getSocialLinks(){
+  const s=S.settings||{};
+  return {
+    facebook: s.socialFacebook || "https://facebook.com/",
+    instagram: s.socialInstagram || "https://instagram.com/",
+    youtube: s.socialYoutube || "https://youtube.com/",
+    twitter: s.socialTwitter || "https://x.com/",
+    whatsapp: s.whatsappNumber || (s.contactPhone||"").replace(/\D/g,"")
+  };
+}
+function socialLinksHtml(){
+  const sl=getSocialLinks();
+  const icons={
+    facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22h3.4z"/></svg>',
+    instagram:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-3.2 1.7-4.8 4.9-4.9 1.2-.1 1.6-.1 4.8-.1zm0 1.8c-3.1 0-3.5 0-4.7.1-2.3.1-3.4 1.2-3.5 3.5-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c.1 2.3 1.2 3.4 3.5 3.5 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c2.3-.1 3.4-1.2 3.5-3.5.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c-.1-2.3-1.2-3.4-3.5-3.5-1.2-.1-1.6-.1-4.7-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm5.1-2a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3z"/></svg>',
+    youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
+    twitter:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
+  };
+  const items=[["facebook","Facebook"],["instagram","Instagram"],["youtube","YouTube"],["twitter","X (Twitter)"]].filter(([k])=>sl[k]).map(([k,lbl])=>`<a href="${esc(sl[k])}" target="_blank" rel="noopener noreferrer" aria-label="${lbl}" title="${lbl}">${icons[k]}</a>`).join("");
+  return items?`<div class="social-links">${items}</div>`:"";
+}
+function updateWaFloat(){
+  const wa=document.getElementById("waFloat");if(!wa)return;
+  const num=getSocialLinks().whatsapp;
+  if(!num){wa.style.display="none";return}
+  const msg=encodeURIComponent("Hello Alipurduar Heritage Society, I would like to connect regarding the Digital Museum.");
+  wa.href=`https://wa.me/${encodeURIComponent(num)}?text=${msg}`;
+  wa.style.display="inline-flex";
+}
 function render(){
   const PM=getPM(),HP=getHP(),HERO=getHeroPlaces();
   if(cur>=HERO.length)cur=0;
@@ -872,7 +1277,18 @@ function render(){
   const sec=(id,ti,body,lead)=>`<section id="${id}"><div class="wrap"><h2 class="st">${ti}</h2>${lead?`<p class="lead">${lead}</p>`:""}${body}</div></section>`;
 
   const ms=S.sections.museum!==false?MS.map((m,mi)=>{
-    if(m[0]=="maps")return sec("maps",t("maps"),`<div class="mapbox"><div id="mapwrap" class="mwrap"><div class="mtools"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-mf="${k}" aria-pressed="${mfilter==k}">${GC[k][L]}</button>`).join("")}</div><div class="seg" role="group">${[["street","mst"],["terrain","mte"],["sat","msa"]].map(([k,l])=>`<button data-mb="${k}" aria-pressed="${base==k}">${t(l)}</button>`).join("")}</div></div><div class="map"><div id="lmap" role="region" aria-label="${t("maps")}"></div><div class="mctl"><button data-reset aria-label="${t("reset")}" title="${t("reset")}">⌖</button><button data-fs aria-label="${t("fs")}" title="${t("fs")}">⛶</button></div>${legendHtml()}<div class="mnote">${t("mapnotile")}</div></div><p class="legend"><span style="color:var(--g)">●</span> ${AR.al[L]} &nbsp; <span style="color:var(--cb)">●</span> ${AR.cb[L]} · ${t("approx")}</p></div><aside class="info" id="info" aria-live="polite">${info()}</aside></div>${chronologyHtml()}`);
+    if(m[0]=="maps")return sec("maps",t("maps"),`<div class="mapbox"><div id="mapwrap" class="mwrap"><div class="mtools"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-mf="${k}" aria-pressed="${mfilter==k}">${GC[k][L]}</button>`).join("")}</div><div class="seg" role="group">${[["street","mst"],["terrain","mte"],["sat","msa"]].map(([k,l])=>`<button data-mb="${k}" aria-pressed="${base==k}">${t(l)}</button>`).join("")}</div></div><div class="map"><div id="lmap" role="region" aria-label="${t("maps")}"></div><div class="mctl"><button data-reset aria-label="${t("reset")}" title="${t("reset")}">⌖</button><button data-fs aria-label="${t("fs")}" title="${t("fs")}">⛶</button></div>${legendHtml()}<div class="mnote">${t("mapnotile")}</div></div><p class="legend"><span style="color:var(--g)">●</span> ${AR.al[L]} · ${t("approx")}</p></div><aside class="info" id="info" aria-live="polite">${info()}</aside></div>${chronologyHtml()}`);
+    if(m[0]=="research"){
+      const rItems=getResearchItems();
+      const rCards=rItems.map((r,i)=>{
+        const title=r.t[L]||r.t[0];
+        const desc=r.desc?(r.desc[L]||r.desc[0]):"";
+        const med=r.media?`<div class="im wm-wrap">${mediaHtml(r.media,r.mediaType,title,r.photographer)}</div>`:tile(i+mi);
+        const pdfBtns=r.pdf?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><a class="btn" style="margin:0" href="${esc(r.pdf)}" target="_blank" rel="noopener">📄 View PDF</a><a class="btn" style="margin:0" href="${esc(r.pdf)}" download>⬇ Download</a></div>`:"";
+        return `<div class="c">${med}<div class="bd"><h4>${esc(title)}</h4>${desc?`<p>${esc(desc)}</p>`:""}${pdfBtns}</div></div>`;
+      }).join("");
+      return sec(m[0],t(m[0]),rCards?`<div class="grid">${rCards}</div>`:`<p class="lead">No research archive items yet.</p>`,m[1][L]);
+    }
     const items=m[2].length?m[2].map((x,i)=>({name:x[L],p:PM[m[3][i]]})):m[3].map(id=>PM[id]).filter(Boolean).map(p=>({name:p.n[L]||p.n[0],p}));
     return sec(m[0],t(m[0]),`<div class="grid">${items.map((x,i)=>card(x.name,i+mi,"",x.p)).join("")}</div>`,m[1][L]);
   }).join(""):"";
@@ -887,21 +1303,22 @@ function render(){
    (S.sections.mou!==false?sec("mou",t("mou"),mouHtml(),t("mouLead")):"")+
    customSectionsHtml()+
    (S.sections.news!==false?sec("news",t("news"),`<div class="cols">${S.news.map((x,i)=>`<div class="c">${tile(i+2)}<div class="bd"><span class="badge">${esc(x.d)}</span><h4>${esc(x.t[L]||x.t[0])}</h4>${x.s?`<p>${esc(x.s[L]||x.s[0])}</p>`:""}<a class="btn" href="#contact">${t("contact")}</a></div></div>`).join("")}</div>`):"")+
-   (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="cols">${(S.pubLinks||[]).map(pl=>`<div class="c"><div class="bd"><span class="badge">${esc(pl.source||"Online Publication")}</span><h4>${esc(pl.title)}</h4>${pl.summary?`<p>${esc(pl.summary)}</p>`:""}<a class="btn" href="${esc(pl.url)}" target="_blank" rel="noopener">↗ Open Online Link</a></div></div>`).join("")}</div><h3 style="font:700 20px Lora,serif;margin:24px 0 12px">Archival Reading &amp; Audio</h3><div class="grid">${S.articles.map((a,i)=>`<div class="c"><div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><button class="btn" data-art="${i}">${t("read")}</button> <button class="btn" data-art="${i}" data-play="1">▶ ${t("listen")}</button></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`,t("pubsLead")):"")+
+   (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="cols">${(S.pubLinks||[]).map(pl=>`<div class="c"><div class="bd"><span class="badge">${esc(pl.source||"Online Publication")}</span><h4>${esc(pl.title)}</h4>${pl.summary?`<p>${esc(pl.summary)}</p>`:""}<a class="btn" href="${esc(pl.url)}" target="_blank" rel="noopener">↗ Open Online Link</a></div></div>`).join("")}</div><h3 style="font:700 20px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:24px 0 12px">Archival Reading &amp; Audio</h3><div class="grid">${S.articles.map((a,i)=>`<div class="c">${a.media?`<div class="im wm-wrap">${mediaHtml(a.media,a.mediaType,a.t[L]||a.t[0],a.photographer)}</div>`:""}<div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn" style="margin:0" data-art="${i}">${t("read")}</button><button class="btn" style="margin:0" data-art="${i}" data-play="1">▶ ${t("listen")}</button>${a.pdf?`<a class="btn" style="margin:0" href="${esc(a.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn" style="margin:0" href="${esc(a.pdf)}" download>⬇ Download</a>`:""}</div></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`,t("pubsLead")):"")+
    (S.sections.gallery!==false?sec("gallery",t("gallery"),galleryHtml()):"")+
    (S.sections.reviews!==false?sec("reviews",t("reviews"),reviewsHtml(),t("revLead")):"")+
    (S.sections.contact!==false?sec("contact",t("contact"),`<div class="cols"><div><form id="cf"><input name="cname" required placeholder="${t("nm")}" aria-label="${t("nm")}"><input name="cemail" type="email" required placeholder="${t("em")}" aria-label="${t("em")}"><textarea name="cmsg" rows="4" required placeholder="${t("ms")}" aria-label="${t("ms")}"></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="ok" style="color:var(--ok);font-weight:600"></p></form></div><div class="adm-card" style="height:fit-content"><h3>Society Office</h3><p style="font-size:13.5px;color:var(--mut);margin-bottom:8px">${esc(S.settings.contactAddress)}</p><p style="font-size:13.5px"><b>Email:</b> ${esc(S.settings.contactEmail)}</p><p style="font-size:13.5px"><b>Phone:</b> ${esc(S.settings.contactPhone)}</p></div></div>`):"");
 
   document.getElementById("siteFooter").innerHTML=`<div class="ft-grid">
-    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p></div>
+    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p>${socialLinksHtml()}</div>
     <div><h4>NAVIGATION</h4><ul>${navKeys.map(k=>`<li><a href="#${k}">${t(k)}</a></li>`).join("")}</ul></div>
     <div><h4>DIGITAL MUSEUM</h4><ul>${MS.slice(0,5).map(m=>`<li><a href="#${m[0]}">${t(m[0])}</a></li>`).join("")}</ul></div>
     <div><h4>ADMIN &amp; ARCHIVE</h4><p>${esc(S.settings.contactEmail)}</p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
   </div>
   <div class="ft-gov"><b>OFFICIAL HERITAGE &amp; GOVERNMENT PORTALS</b><div class="ft-gov-links"><a href="https://icad.wb.gov.in/directorates/archaeology.php" target="_blank" rel="noopener">↗ Directorate of Archaeology &amp; Museums, WB</a><a href="https://wbhc.in/" target="_blank" rel="noopener">↗ West Bengal Heritage Commission</a></div></div>
-  <div class="ft-bot"><span>${t("cred")}</span><span>${esc(S.settings.copyright)}</span></div>`;
+    <div class="ft-bot"><span>${t("cred")}</span><span class="vis" id="visStat" aria-live="polite"></span><span>${esc(S.settings.copyright)}</span></div>`;
+  
 
-  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();
+  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();updateWaFloat();
 }
 
 function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const im=s[(i+s.length)%s.length].querySelector("img[data-src]");if(im){im.srcset=im.dataset.srcset||"";im.src=im.dataset.src;im.removeAttribute("data-src")}}
@@ -912,7 +1329,7 @@ let fs=18,shown=null;
 function openArt(i,play){showArt(i);if(play)speak([i]);else stopSpeak()}
 function showArt(i){shown=i;const a=S.articles[i];if(!a)return;document.getElementById("art").style.setProperty("--fs",fs+"px");
   const paras=a.p[L]||a.p[0]||[];
-  document.getElementById("art").innerHTML=`<div class="bar"><span>${t("museum")}</span><span><button data-f="-1" aria-label="Smaller text">A−</button> <button data-f="1" aria-label="Larger text">A+</button> <button data-x>${t("close")}</button></span></div><h2>${esc(a.t[L]||a.t[0])}</h2><div class="pl"><button class="btn" id="ppb" data-pp></button><button class="btn" data-st>■ ${t("stop")}</button><label>${t("spd")} <select data-sp>${[0.8,1,1.25,1.5].map(r=>`<option value="${r}"${r==rate?" selected":""}>${r}×</option>`).join("")}</select></label>${vsHtml()}<span id="vn"></span></div><div class="body">${paras.map((x,k)=>`<p id="p${k}">${esc(x)}</p>`).join("")}</div>`;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${t("museum")}</span><span><button data-f="-1" aria-label="Smaller text">A−</button> <button data-f="1" aria-label="Larger text">A+</button> <button data-x>${t("close")}</button></span></div><h2>${esc(a.t[L]||a.t[0])}</h2><div class="pl"><button class="btn" id="ppb" data-pp></button><button class="btn" data-st>■ ${t("stop")}</button><label>${t("spd")} <select data-sp>${[0.8,1,1.25,1.5].map(r=>`<option value="${r}"${r==rate?" selected":""}>${r}×</option>`).join("")}</select></label>${vsHtml()}<span id="vn"></span>${a.pdf?`<a class="btn" style="margin:0" href="${esc(a.pdf)}" target="_blank" rel="noopener">📄 View PDF</a><a class="btn" style="margin:0" href="${esc(a.pdf)}" download>⬇ Download PDF</a>`:""}</div>${a.media?`<div class="wm-wrap" style="margin:12px 0;border-radius:10px;overflow:hidden;max-height:360px">${mediaHtml(a.media,a.mediaType,a.t[L]||a.t[0],a.photographer)}</div>`:""}<div class="body">${paras.map((x,k)=>`<p id="p${k}">${esc(x)}</p>`).join("")}</div>`;
   document.getElementById("mod").classList.add("on");setBtn()}
 const closeArt=()=>{stopSpeak();document.getElementById("mod").classList.remove("on")};
 const SS=window.speechSynthesis,LC=["en-IN","bn-IN","hi-IN"];let Q=[],qi=0,pi=0,paused=false,rate=1,tok=0;
@@ -964,6 +1381,7 @@ function renderAdmin(){
     ["notices","📢 Notices",(S.notices||[]).length],
     ["mou","🤝 MOU / Agreements",(S.mous||[]).length],
     ["publinks","📚 Publications (Links)",(S.pubLinks||[]).length],
+    ["archives","📖 Research & Archives",(S.articles||[]).length],
     ["gallery","🖼️ Gallery & Media",S.places.length],
     ["chronology","🕰️ Chronology & Style",S.timeline.length],
     ["reviews","⭐ Reviews & Inquiries",pendCount?pendCount:null],
@@ -1035,6 +1453,15 @@ function renderAdmTab(){
           <div class="fld"><label>Contact Address</label><input name="contactAddress" value="${esc(S.settings.contactAddress)}"></div>
           <div class="fld"><label>Default Photographer Name (Watermark)</label><input name="defaultPhotographer" value="${esc(S.settings.defaultPhotographer||"Alipurduar Heritage Society")}"></div>
           <div class="fld"><label>Anti-Piracy Watermark</label><label style="display:flex;gap:8px;align-items:center;padding-top:8px"><input type="checkbox" name="watermarkEnabled" ${S.settings.watermarkEnabled!==false?"checked":""}> Enable AHS Logo + Photographer Watermark</label></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>WhatsApp Number (with country code)</label><input name="whatsappNumber" value="${esc(S.settings.whatsappNumber||"")}" placeholder="e.g. 913564250100"></div>
+          <div class="fld"><label>Facebook URL</label><input name="socialFacebook" value="${esc(S.settings.socialFacebook||"")}" placeholder="https://facebook.com/..."></div>
+          <div class="fld"><label>Instagram URL</label><input name="socialInstagram" value="${esc(S.settings.socialInstagram||"")}" placeholder="https://instagram.com/..."></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>YouTube URL</label><input name="socialYoutube" value="${esc(S.settings.socialYoutube||"")}" placeholder="https://youtube.com/..."></div>
+          <div class="fld"><label>X (Twitter) URL</label><input name="socialTwitter" value="${esc(S.settings.socialTwitter||"")}" placeholder="https://x.com/..."></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="abtn pri" type="submit">Save All Settings</button>
@@ -1167,6 +1594,62 @@ function renderAdmTab(){
     </div>`;
   }
 
+  if(admTab==="archives"){
+    const rList=getResearchItems();
+    const rItem=ed&&ed.type==="research"?rList[ed.idx]:null;
+    const item=ed&&ed.type==="archive"?S.articles[ed.idx]:null;
+    return `<div class="adm-card"><h3>${rItem?"Edit Research Archive Card":"Research Archive (#research) — Add / Edit Card (Image, Video & PDF)"}</h3>
+      <form id="admResearchForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Title (EN)</label><input name="t0" required value="${esc(rItem?(rItem.t[0]||""):"")}" placeholder="e.g. How to cite the archive"></div>
+          <div class="fld"><label>Title (BN)</label><input name="t1" value="${esc(rItem?(rItem.t[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Title (HI)</label><input name="t2" value="${esc(rItem?(rItem.t[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Image / Video URL (optional)</label><input name="media" value="${esc(rItem?(rItem.media||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Image or Video</label><input type="file" id="resMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer / Credit (Watermark)</label><input name="photographer" value="${esc(rItem&&rItem.photographer?rItem.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>PDF Document URL (optional)</label><input name="pdf" value="${esc(rItem?(rItem.pdf||""):"")}" placeholder="https://... or uploads/guide.pdf"></div>
+          <div class="fld"><label>Upload PDF Document (.pdf)</label><input type="file" id="resPdfIn" accept=".pdf,application/pdf"></div>
+        </div>
+        <div class="fld"><label>Short Description (EN — optional)</label><textarea name="d0" rows="2" placeholder="Short description shown on the card...">${esc(rItem&&rItem.desc?(rItem.desc[0]||""):"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${rItem?"Update Research Card":"Add Research Card"}</button>${rItem?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Research Archive Cards (${rList.length})</h3>
+      <div class="adm-list">${rList.map((r,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(r.t[0])}</b> <span style="font-size:12px;color:var(--mut)">${r.media?(r.mediaType==="video"?"🎬 Video":"🖼️ Image"):"🎨 Gradient"} ${r.pdf?"📄 PDF":""}</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('research',${i})">Edit</button><button class="abtn dan" onclick="delResearch(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No research archive cards yet.</p>'}</div>
+    </div>
+    <div class="adm-card"><h3>${item?"Edit Archival Reading Article":"Add Archival Reading &amp; Audio Article (Image, Video & PDF)"}</h3>
+      <form id="admArchiveForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Title (EN)</label><input name="t0" required value="${esc(item?(item.t[0]||""):"")}" placeholder="e.g. Buxa Fort: Gateway, Garrison, Prison"></div>
+          <div class="fld"><label>Title (BN)</label><input name="t1" value="${esc(item?(item.t[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Title (HI)</label><input name="t2" value="${esc(item?(item.t[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Image / Video URL (optional)</label><input name="media" value="${esc(item?(item.media||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Image or Video</label><input type="file" id="archMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer / Credit (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>PDF Document URL (optional)</label><input name="pdf" value="${esc(item?(item.pdf||""):"")}" placeholder="https://... or uploads/archive.pdf"></div>
+          <div class="fld"><label>Upload PDF Document (.pdf)</label><input type="file" id="archPdfIn" accept=".pdf,application/pdf"></div>
+        </div>
+        <div class="fld"><label>Archive / Research Content (EN — separate paragraphs with a blank line)</label><textarea name="p0" rows="4" required placeholder="Write archival article or research notes...">${esc(item&&item.p&&item.p[0]?item.p[0].join("\n\n"):"")}</textarea></div>
+        <div class="adm-row">
+          <div class="fld"><label>Content (BN — optional)</label><textarea name="p1" rows="3" placeholder="Optional Bengali paragraphs...">${esc(item&&item.p&&item.p[1]?item.p[1].join("\n\n"):"")}</textarea></div>
+          <div class="fld"><label>Content (HI — optional)</label><textarea name="p2" rows="3" placeholder="Optional Hindi paragraphs...">${esc(item&&item.p&&item.p[2]?item.p[2].join("\n\n"):"")}</textarea></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Entry":"Save Archive Entry"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Research &amp; Archive Entries (${(S.articles||[]).length})</h3>
+      <div class="adm-list">${(S.articles||[]).map((a,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(a.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${(a.p&&a.p[0]?a.p[0].length:0)} paragraphs) ${a.media?(a.mediaType==="video"?"🎬 Video":"🖼️ Image"):""} ${a.pdf?"📄 PDF":""}</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('archive',${i})">Edit</button><button class="abtn dan" onclick="delArchive(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No archive entries yet.</p>'}</div>
+    </div>`;
+  }
+
   if(admTab==="reviews")return `
     <div class="adm-card"><h3>Visitor Reviews Moderation</h3>
       <div class="adm-list">${S.reviews.map(r=>`<div class="adm-item">
@@ -1208,7 +1691,7 @@ function renderAdmTab(){
         </div>
         <div class="adm-row3">
           <div class="fld"><label>Category</label><select name="c"><option value="h"${item&&item.c==="h"?" selected":""}>Heritage</option><option value="n"${item&&item.c==="n"?" selected":""}>Nature</option><option value="c"${item&&item.c==="c"?" selected":""}>Culture</option></select></div>
-          <div class="fld"><label>District</label><select name="z"><option value="al"${item&&item.z==="al"?" selected":""}>Alipurduar</option><option value="cb"${item&&item.z==="cb"?" selected":""}>Cooch Behar</option></select></div>
+          <div class="fld"><label>District</label><select name="z"><option value="al"${!item||item.z==="al"?" selected":""}>Alipurduar</option></select></div>
           <div class="fld"><label>Photographer Name (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
         </div>
         <div class="adm-row">
@@ -1269,17 +1752,17 @@ function renderAdmTab(){
 
   if(admTab==="notices"){
     const item=ed&&ed.type==="notice"?S.notices[ed.idx]:null;
-    return `<div class="adm-card"><h3>${item?"Edit Notice":"Publish New Notice (with Picture Upload)"}</h3>
+    const itemPdf=item?(item.pdf||(item.media&&/\.pdf(\?|$)/i.test(item.media)?item.media:"")):"";
+    return `<div class="adm-card"><h3>${item?"Edit Notice":"Publish New Notice (with PDF Attachment)"}</h3>
       <form id="admAddNoticeForm" style="max-width:100%">
         <div class="adm-row3">
           <div class="fld"><label>Notice Title (EN)</label><input name="t0" required value="${esc(item?item.t[0]:"")}" placeholder="e.g. Archive Closed on Holiday"></div>
           <div class="fld"><label>Date</label><input name="date" required value="${esc(item?item.date:new Date().toISOString().slice(0,10))}"></div>
           <div class="fld"><label>Category</label><select name="category"><option value="Announcement"${item&&item.category==="Announcement"?" selected":""}>Announcement</option><option value="Event"${item&&item.category==="Event"?" selected":""}>Event</option><option value="Archive"${item&&item.category==="Archive"?" selected":""}>Archive</option><option value="Urgent"${item&&item.category==="Urgent"?" selected":""}>Urgent</option></select></div>
         </div>
-        <div class="adm-row3">
-          <div class="fld"><label>Notice Picture URL (optional)</label><input name="media" value="${esc(item?item.media:"")}" placeholder="https://..."></div>
-          <div class="fld"><label>Upload Notice Picture (any format)</label><input type="file" id="noticeFileIn" accept="image/*,video/*"></div>
-          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        <div class="adm-row">
+          <div class="fld"><label>Notice PDF URL (optional)</label><input name="pdf" value="${esc(itemPdf)}" placeholder="https://... or uploads/notice.pdf"></div>
+          <div class="fld"><label>Upload Notice PDF (.pdf)</label><input type="file" id="noticeFileIn" accept=".pdf,application/pdf"></div>
         </div>
         <div class="fld"><label>Notice Details (EN)</label><textarea name="b0" rows="2" required placeholder="Full notice message...">${esc(item?item.b[0]:"")}</textarea></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" name="pinned" ${item&&item.pinned?"checked":""}> Pin notice to top</label>
@@ -1288,7 +1771,7 @@ function renderAdmTab(){
     </div>
     <div class="adm-card"><h3>Manage Notices (${(S.notices||[]).length})</h3>
       <div class="adm-list">${(S.notices||[]).map((n,i)=>`<div class="adm-item">
-        <div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.category||"Notice")} · ${esc(n.date||"")}) ${n.pinned?"📌 PINNED":""}</span><p style="font-size:12.5px;color:var(--mut);margin-top:3px">${esc(n.b[0])}</p></div>
+        <div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.category||"Notice")} · ${esc(n.date||"")}) ${n.pinned?"📌 PINNED":""} ${(n.pdf||(n.media&&/\.pdf(\?|$)/i.test(n.media)))?"📄 PDF":""}</span><p style="font-size:12.5px;color:var(--mut);margin-top:3px">${esc(n.b[0])}</p></div>
         <div class="adm-item-acts">
           <button class="abtn" onclick="startEdit('notice',${i})">Edit</button>
           <button class="abtn gold" onclick="toggleNoticePin(${i})">${n.pinned?"Unpin":"Pin"}</button>
@@ -1353,6 +1836,8 @@ async function delMember(i){S.members.splice(i,1);await saveState();render();ren
 async function delBlog(i){S.blogs.splice(i,1);await saveState();render();renderAdmin();toast("Blog deleted")}
 async function delMou(i){S.mous.splice(i,1);await saveState();render();renderAdmin();toast("MOU deleted")}
 async function delPubLink(i){S.pubLinks.splice(i,1);await saveState();render();renderAdmin();toast("Publication link deleted")}
+async function delArchive(i){S.articles.splice(i,1);await saveState();render();renderAdmin();toast("Archive entry deleted")}
+async function delResearch(i){getResearchItems().splice(i,1);await saveState();render();renderAdmin();toast("Research archive card deleted")}
 async function resetFactory(){
   if(!confirm("Reset all content, reviews, and settings to factory defaults?"))return;
   try{const res=await api("reset_factory",{});S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}
@@ -1473,6 +1958,11 @@ document.addEventListener("submit",async e=>{
       S.settings.theme=f.theme.value;
       S.settings.defaultPhotographer=f.defaultPhotographer.value.trim()||"Alipurduar Heritage Society";
       S.settings.watermarkEnabled=f.watermarkEnabled.checked;
+      S.settings.whatsappNumber=f.whatsappNumber.value.replace(/\D/g,"");
+      S.settings.socialFacebook=f.socialFacebook.value.trim();
+      S.settings.socialInstagram=f.socialInstagram.value.trim();
+      S.settings.socialYoutube=f.socialYoutube.value.trim();
+      S.settings.socialTwitter=f.socialTwitter.value.trim();
       await saveState();applyTheme(S.settings.theme);render();renderAdmin();toast("Settings saved");
     }else if(f.id==="admPassForm"){
       if(f.newPass.value!==f.confPass.value){toast("New passwords do not match",true);return}
@@ -1517,6 +2007,35 @@ document.addEventListener("submit",async e=>{
       const obj={id:item?item.id:"pl"+Date.now(),title:f.title.value.trim(),source:f.source.value.trim(),url:f.url.value.trim(),summary:f.summary.value.trim()};
       if(item)S.pubLinks[editTarget.idx]=obj;else S.pubLinks.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Publication link saved");
+    }else if(f.id==="admArchiveForm"){
+      if(!S.articles)S.articles=[];
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("archMediaIn",pg,true);
+      const upPdf=await uploadAdminMedia("archPdfIn","",false);
+      const item=editTarget&&editTarget.type==="archive"?S.articles[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const splitP=v=>v.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+      const p0=splitP(f.p0.value);
+      const p1=splitP(f.p1.value);
+      const p2=splitP(f.p2.value);
+      const t0=f.t0.value.trim();
+      const obj={t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],p:[p0,p1.length?p1:p0,p2.length?p2:p0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
+      if(item)S.articles[editTarget.idx]=obj;else S.articles.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Archive entry saved");
+    }else if(f.id==="admResearchForm"){
+      const list=getResearchItems();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("resMediaIn",pg,true);
+      const upPdf=await uploadAdminMedia("resPdfIn","",false);
+      const item=editTarget&&editTarget.type==="research"?list[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const t0=f.t0.value.trim();
+      const d0=f.d0.value.trim();
+      const obj={id:item?item.id:"res"+Date.now(),t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],desc:[d0,item&&item.desc&&item.desc[1]?item.desc[1]:d0,item&&item.desc&&item.desc[2]?item.desc[2]:d0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
+      if(item)list[editTarget.idx]=obj;else list.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Research archive card saved");
     }else if(f.id==="admAddRevForm"){
       S.reviews.unshift({id:"r"+Date.now(),name:f.name.value.trim(),role:f.role.value.trim()||"Guest",rating:+f.rating.value,status:"approved",featured:false,date:new Date().toISOString().slice(0,10),text:f.text.value.trim()});
       await saveState();render();renderAdmin();toast("Review added");
@@ -1536,10 +2055,10 @@ document.addEventListener("submit",async e=>{
       editTarget=null;await saveState();render();renderAdmin();toast("Milestone saved");
     }else if(f.id==="admAddNoticeForm"){
       if(!S.notices)S.notices=[];
-      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
-      const up=await uploadAdminMedia("noticeFileIn",pg,true);
+      const up=await uploadAdminMedia("noticeFileIn","",false);
       const item=editTarget&&editTarget.type==="notice"?S.notices[editTarget.idx]:null;
-      const obj={id:item?item.id:"n"+Date.now(),date:f.date.value.trim(),category:f.category.value,pinned:f.pinned.checked,media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:(isVid(f.media.value)?"video":"image"),photographer:pg,t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],b:[f.b0.value.trim(),f.b0.value.trim(),f.b0.value.trim()]};
+      const pdfUrl=up?up.url:f.pdf.value.trim();
+      const obj={id:item?item.id:"n"+Date.now(),date:f.date.value.trim(),category:f.category.value,pinned:f.pinned.checked,pdf:pdfUrl,media:"",mediaType:pdfUrl?"doc":"",t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],b:[f.b0.value.trim(),f.b0.value.trim(),f.b0.value.trim()]};
       if(item)S.notices[editTarget.idx]=obj;else S.notices.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Notice saved");
     }else if(f.id==="admAddNewsForm"){
@@ -1584,6 +2103,7 @@ document.addEventListener("touchend",e=>{
 },{passive:true});
 
 render();go(0);
+
 if(location.hash==="#admin")openAdmin();
 </script>
 </body>

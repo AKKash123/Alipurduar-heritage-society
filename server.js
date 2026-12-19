@@ -56,11 +56,8 @@ function getDefaultState() {
       { id: 'jayanti', f: 'Jayanti_river_Alipurduar.jpg', z: 'al', c: 'n', s: 4, ll: [26.711, 89.578], hero: true, gal: true, n: ['Jayanti River', 'জয়ন্তী নদী', 'जयंती नदी'], i: ['Riverside forest village on the Jayanti river in Buxa.', 'বক্সার জয়ন্তী নদীর তীরে বনগ্রাম।', 'बक्सा में जयंती नदी के किनारे वन ग्राम।'] },
       { id: 'mahakal', f: 'Mahakal_cave_entrance_WLB_DSC_8653.jpg', z: 'al', c: 'c', s: 3, ll: [26.775, 89.605], hero: true, gal: true, n: ['Mahakal Cave, Buxa', 'মহাকাল গুহা, বক্সা', 'महाकाल गुफ़ा, बक्सा'], i: ['Cave shrine in the Buxa hills, visited by pilgrims and trekkers.', 'বক্সার পাহাড়ে গুহা-মন্দির; তীর্থযাত্রী ও ট্রেকাররা আসেন।', 'बक्सा की पहाड़ियों में गुफा-मंदिर, जहाँ तीर्थयात्री और ट्रेकर आते हैं।'] },
       { id: 'rajabhat', f: 'Rajabhatkhawa_Railway_Station.jpg', z: 'al', c: 'h', s: 1, ll: [26.529, 89.559], hero: true, gal: true, n: ['Rajabhatkhawa', 'রাজাভাতখাওয়া', 'राजाभातखावा'], i: ['Forest gateway to Buxa, with a railway station, nature centre and butterfly park.', 'বক্সার বনপ্রবেশদ্বার; রেল স্টেশন, প্রকৃতি কেন্দ্র ও প্রজাপতি উদ্যান আছে।', 'बक्सा का वन प्रवेशद्वार; रेलवे स्टेशन, प्रकृति केंद्र और तितली उद्यान।'] },
-      { id: 'rasikbil', f: 'Rasikbil_bird_Sanctuary_in_Cooch_Behar_District_1.jpg', z: 'cb', c: 'n', s: 4, ll: [26.30, 89.68], hero: true, gal: true, n: ['Rasikbil Bird Sanctuary', 'রসিকবিল পাখিরালয়', 'रसिकबिल पक्षी अभयारण्य'], i: ['Wetland bird sanctuary in Cooch Behar district, a refuge for migratory birds.', 'কোচবিহার জেলার জলাভূমির পাখিরালয়; পরিযায়ী পাখির আশ্রয়।', 'कूचबिहार ज़िले का आर्द्रभूमि पक्षी अभयारण्य; प्रवासी पक्षियों का आश्रय।'] },
       { id: 'khayerbari', f: 'Leopard_Khayerbari_Dooars.jpg', z: 'al', c: 'n', s: 2, ll: [26.70, 89.26], hero: true, gal: true, n: ['South Khayerbari Leopard Rescue Centre', 'দক্ষিণ খয়েরবাড়ি লেপার্ড রেসকিউ সেন্টার', 'दक्षिण खैरबाड़ी तेंदुआ बचाव केंद्र'], i: ['Wildlife rescue centre in the Dooars that cares for rescued leopards.', 'ডুয়ার্সের বন্যপ্রাণ উদ্ধারকেন্দ্র, যেখানে উদ্ধার করা লেপার্ডদের যত্ন নেওয়া হয়।', 'डुआर्स का वन्यजीव बचाव केंद्र, जहाँ बचाए गए तेंदुओं की देखभाल होती है।'] },
       { id: 'totopara', f: 'Hut_used_for_living_by_the_TOTO_aboriginals.jpg', z: 'al', c: 'c', s: 6, ll: [26.82, 89.29], a: 4, hero: true, gal: true, n: ['Toto Para', 'টোটোপাড়া', 'तोतोपाड़ा'], i: ['Home of the Toto, one of India’s smallest tribal communities.', 'টোটো জনগোষ্ঠীর বাস, ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায়।', 'भारत के सबसे छोटे जनजातीय समुदायों में से एक, तोतो का घर।'] },
-      { id: 'madanmohan', f: 'Madan_Mohan_Bari_Cooch_Behar.jpg', z: 'cb', c: 'h', s: 6, ll: [26.3246, 89.4452], hero: true, gal: true, n: ['Madan Mohan Temple, Cooch Behar', 'মদনমোহন মন্দির, কোচবিহার', 'मदनमोहन मंदिर, कूचबिहार'], i: ['Temple of Madan Mohan (Krishna) in Cooch Behar town, part of the old royal tradition.', 'কোচবিহার শহরের মদনমোহন (কৃষ্ণ) মন্দির, প্রাচীন রাজ-ঐতিহ্যের অংশ।', 'कूचबिहार नगर का मदनमोहन (कृष्ण) मंदिर, पुरानी राजसी परंपरा का हिस्सा।'] },
-      { id: 'baneswar', f: 'Baneswar_Shiva_Temple%2C_Baneswar%2C_Cooch_Behar%2C_WB%2C_In_14.JPG', z: 'cb', c: 'c', s: 6, ll: [26.3355, 89.516], hero: true, gal: true, n: ['Baneswar Shiva Temple', 'বানেশ্বর শিব মন্দির', 'बानेश्वर शिव मंदिर'], i: ['Old Shiva temple at Baneswar near Cooch Behar town, a centre of local worship.', 'কোচবিহার শহরের কাছে বানেশ্বরের প্রাচীন শিবমন্দির, স্থানীয় পূজার কেন্দ্র।', 'कूचबिहार नगर के पास बानेश्वर का पुराना शिव मंदिर, स्थानीय पूजा का केंद्र।'] },
       { id: 'junction', f: null, z: 'al', c: 'h', s: 1, ll: [26.4873, 89.527], a: 1, hero: false, gal: false, n: ['Alipurduar Junction', 'আলিপুরদুয়ার জংশন', 'अलीपुरद्वार जंक्शन'], i: ['Rail hub of the Dooars and gateway to the Northeast.', 'ডুয়ার্সের রেল-কেন্দ্র ও উত্তর-পূর্বের প্রবেশপথ।', 'डुआर्स का रेल केंद्र और पूर्वोत्तर का प्रवेशद्वार।'] },
       { id: 'jaigaon', f: null, z: 'al', c: 'h', s: 6, ll: [26.857, 89.379], hero: false, gal: false, n: ['Jaigaon', 'জয়গাঁও', 'जयगाँव'], i: ['Border town facing Phuentsholing in Bhutan.', 'ভুটানের ফুন্টশোলিং-এর মুখোমুখি সীমান্ত শহর।', 'भूटान के फुन्टशोलिंग के सामने स्थित सीमावर्ती नगर।'] },
     ],
@@ -177,7 +174,7 @@ const MIME = {
   '.png': 'image/png', '.webp': 'image/webp',
   '.gif': 'image/gif', '.svg': 'image/svg+xml',
   '.css': 'text/css', '.js': 'application/javascript',
-  '.json': 'application/json',
+  '.json': 'application/json', '.pdf': 'application/pdf',
 };
 
 const server = http.createServer(async (req, res) => {
@@ -336,13 +333,43 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 404, { ok: false, error: 'Unknown action' });
   }
 
+  if (p === '/visitors.php') {
+    ensureDirs();
+    const vFile = path.join(DATA_DIR, 'visitors.json');
+    let v = { total: 1, today: 1, views: 1, date: new Date().toISOString().slice(0, 10) };
+    try {
+      if (fs.existsSync(vFile)) v = { ...v, ...JSON.parse(fs.readFileSync(vFile, 'utf8')) };
+    } catch {}
+    const todayStr = new Date().toISOString().slice(0, 10);
+    if (v.date !== todayStr) { v.date = todayStr; v.today = 0; }
+    if (u.searchParams.get('action') === 'hit' || req.method === 'POST') {
+      v.views = (Number(v.views) || 0) + 1;
+      v.today = (Number(v.today) || 0) + 1;
+      if (!parseCookies(req).ahs_v) v.total = (Number(v.total) || 0) + 1;
+      fs.writeFileSync(vFile, JSON.stringify(v, null, 2), 'utf8');
+      return sendJson(res, 200, { total: v.total, today: v.today, views: v.views }, {
+        'Set-Cookie': 'ahs_v=1; Max-Age=86400; Path=/; SameSite=Lax',
+      });
+    }
+    return sendJson(res, 200, { total: v.total, today: v.today, views: v.views });
+  }
+
   if (p === '/' || p === '/index.php') {
     const state = loadData();
     const pub = publicData(state);
     const authed = isAuthed(req);
+    const escAttr = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const seoTitle = escAttr('Alipurduar Heritage Society – Digital Museum');
+    const seoDesc = escAttr((pub.settings.about && pub.settings.about[0]) || 'Preserving the History, Heritage and Collective Memory of Alipurduar');
+    const siteUrl = escAttr(`http://127.0.0.1:${PORT}`);
+    const ogImage = escAttr(`http://127.0.0.1:${PORT}/assets/logo.jpg`);
     let html = fs.readFileSync(path.join(ROOT, 'index.php'), 'utf8');
     html = html.replace(/^<\?php[\s\S]*?\?>\s*/i, '');
     html = html.replace("<?= $publicState['settings']['brandTitle'] ?>", pub.settings.brandTitle);
+    html = html.replace(/<\?=\s*htmlspecialchars\(\$seoTitle[^)]*\)\s*\?>/g, seoTitle);
+    html = html.replace(/<\?=\s*htmlspecialchars\(\$seoDesc[^)]*\)\s*\?>/g, seoDesc);
+    html = html.replace(/<\?=\s*htmlspecialchars\(\$siteUrl[^)]*\)\s*\?>/g, siteUrl);
+    html = html.replace(/<\?=\s*htmlspecialchars\(\$ogImage[^)]*\)\s*\?>/g, ogImage);
     html = html.replace(/<\?=\s*json_encode\(\$publicState.*?\)\s*\?>/, JSON.stringify(pub));
     html = html.replace(/<\?=\s*\$isAdmin\s*\?\s*'true'\s*:\s*'false'\s*\?>/, authed ? 'true' : 'false');
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -350,12 +377,19 @@ const server = http.createServer(async (req, res) => {
   }
 
   const safePath = path.normalize(path.join(ROOT, decodeURIComponent(p)));
+  const ext = path.extname(safePath).toLowerCase();
+  if (ext === '.php') {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    return res.end('Forbidden');
+  }
   if (!safePath.startsWith(ROOT) || !fs.existsSync(safePath) || fs.statSync(safePath).isDirectory()) {
     const errFile = path.join(ROOT, 'error.php');
     if (fs.existsSync(errFile)) {
       let errHtml = fs.readFileSync(errFile, 'utf8')
         .replace(/^<\?php[\s\S]*?\?>\s*/i, '')
         .replace(/<\?=\s*\$code\s*\?>/g, '404')
+        .replace(/<\?=\s*htmlspecialchars\(\$assetBase\)\s*\?>/g, '')
+        .replace(/<\?=\s*htmlspecialchars\(\$homeUrl\)\s*\?>/g, '/')
         .replace(/<\?=\s*htmlspecialchars\(\$info\['title'\]\)\s*\?>/g, 'Page Not Found')
         .replace(/<\?=\s*htmlspecialchars\(\$info\['desc'\]\)\s*\?>/g, 'The heritage record or page you requested could not be found. It may have been moved or archived.');
       res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -364,7 +398,6 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(404);
     return res.end('Not found');
   }
-  const ext = path.extname(safePath).toLowerCase();
   res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
   fs.createReadStream(safePath).pipe(res);
 });
