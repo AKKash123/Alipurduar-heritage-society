@@ -3,14 +3,46 @@ require_once __DIR__ . '/config.php';
 $siteState = load_site_data();
 $publicState = public_site_data($siteState);
 $isAdmin = is_admin();
+
+// Build canonical URL & dynamic SEO / Open Graph values
+$scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+$host     = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$basePath = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+$siteUrl  = $scheme . '://' . $host . ($basePath ? $basePath . '/' : '/');
+$ogImage  = $siteUrl . 'assets/logo.jpg';
+$seoTitle = 'Alipurduar Heritage Society – Digital Museum';
+$seoDesc  = 'Preserving the history, heritage, forts, railways, forests, tea gardens, and collective memory of Alipurduar and the Dooars. Multilingual Digital Museum in English, Bengali, and Hindi.';
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Alipurduar Heritage Society – Digital Museum</title>
+<title><?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?></title>
+<meta name="description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="keywords" content="Alipurduar Heritage Society, Dooars Digital Museum, Buxa Fort, Jaldapara, Chilapata, North Bengal Heritage, Toto community, West Bengal History">
+<meta name="author" content="Alipurduar Heritage Society">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="<?= htmlspecialchars($siteUrl, ENT_QUOTES, 'UTF-8') ?>">
 <meta name="theme-color" content="#144336">
+
+<!-- Open Graph / Facebook / WhatsApp Meta Tags -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Alipurduar Heritage Society">
+<meta property="og:title" content="<?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:url" content="<?= htmlspecialchars($siteUrl, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
+<meta property="og:image:alt" content="Alipurduar Heritage Society Logo">
+<meta property="og:locale" content="en_IN">
+<meta property="og:locale:alternate" content="bn_IN">
+<meta property="og:locale:alternate" content="hi_IN">
+
+<!-- Twitter Card Meta Tags -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="<?= htmlspecialchars($seoTitle, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="twitter:description" content="<?= htmlspecialchars($seoDesc, ENT_QUOTES, 'UTF-8') ?>">
+<meta name="twitter:image" content="<?= htmlspecialchars($ogImage, ENT_QUOTES, 'UTF-8') ?>">
 <link rel="icon" type="image/jpeg" href="assets/logo.jpg">
 <link rel="apple-touch-icon" href="assets/logo.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -559,6 +591,16 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 @media(max-width:340px){.grid{grid-template-columns:1fr}.stats-in{grid-template-columns:1fr}.top-tools{justify-content:center}}
 @media(max-height:480px) and (orientation:landscape){.hero{height:auto;min-height:100vh}.sl .tx{top:20px;bottom:auto}.tx h2{font-size:28px;margin:2px 0 8px}.tx p{display:none}.sub{position:static}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+/* Social Links & Floating WhatsApp Button */
+.social-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.social-links a{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);color:#fff;transition:.2s}
+.social-links a:hover{background:var(--gold);color:#11271f;border-color:var(--gold);transform:translateY(-2px)}
+.social-links svg{width:17px;height:17px;fill:currentColor}
+.wa-float{position:fixed;right:20px;bottom:20px;z-index:180;width:54px;height:54px;border-radius:50%;background:#25D366;color:#fff;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(0,0,0,.3);border:2px solid #fff;transition:transform .2s,box-shadow .2s}
+.wa-float:hover{transform:scale(1.08);box-shadow:0 10px 26px rgba(37,211,102,.45)}
+.wa-float svg{width:28px;height:28px;fill:#fff}
+@media(max-width:640px){.wa-float{right:14px;bottom:14px;width:48px;height:48px}.wa-float svg{width:24px;height:24px}}
 </style>
 </head>
 <body>
@@ -583,6 +625,7 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 <div class="adm-ov" id="adminOv" role="dialog" aria-modal="true" aria-label="Admin Panel"></div>
 <div class="ss-ov" id="ssOv" role="dialog" aria-modal="true" aria-label="Automated Slideshow"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<a id="waFloat" class="wa-float" href="#" target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" title="Chat on WhatsApp" style="display:none"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.4 4 15c0 2.1.6 4.2 1.6 6L4 29l8.2-1.5c1.7.9 3.6 1.4 5.8 1.4 6.6 0 12-5.4 12-12S22.6 3 16 3zm0 21.8c-1.8 0-3.5-.5-5-1.4l-.4-.2-4.9.9.9-4.7-.2-.4c-1-1.5-1.5-3.2-1.5-5 0-5.4 4.4-9.8 9.8-9.8s9.8 4.4 9.8 9.8-4.4 9.8-9.8 9.8zm5.4-7.3c-.3-.1-1.8-.9-2.1-1s-.5-.1-.7.1-.8 1-1 1.2-.4.2-.7.1c-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1s0-.5.1-.6c.1-.1.3-.4.4-.5.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5s-.7-1.7-1-2.3c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.4 1 2.8 1.2 3c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3z"/></svg></a>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.LF=window.L&&window.L.noConflict?window.L.noConflict():null;</script>
@@ -1164,6 +1207,36 @@ function initMap(){
 }
 
 // ---------- render ----------
+
+function getSocialLinks(){
+  const s=S.settings||{};
+  return {
+    facebook: s.socialFacebook || "https://facebook.com/",
+    instagram: s.socialInstagram || "https://instagram.com/",
+    youtube: s.socialYoutube || "https://youtube.com/",
+    twitter: s.socialTwitter || "https://x.com/",
+    whatsapp: s.whatsappNumber || (s.contactPhone||"").replace(/\D/g,"")
+  };
+}
+function socialLinksHtml(){
+  const sl=getSocialLinks();
+  const icons={
+    facebook:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8.2h2.8l.4-3.2h-3.2V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.3v3.2h2.8V22h3.4z"/></svg>',
+    instagram:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2c3.2 0 3.6 0 4.8.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.8.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9C2.2 15.6 2.2 15.2 2.2 12s0-3.6.1-4.8c.1-3.2 1.7-4.8 4.9-4.9 1.2-.1 1.6-.1 4.8-.1zm0 1.8c-3.1 0-3.5 0-4.7.1-2.3.1-3.4 1.2-3.5 3.5-.1 1.2-.1 1.6-.1 4.7s0 3.5.1 4.7c.1 2.3 1.2 3.4 3.5 3.5 1.2.1 1.6.1 4.7.1s3.5 0 4.7-.1c2.3-.1 3.4-1.2 3.5-3.5.1-1.2.1-1.6.1-4.7s0-3.5-.1-4.7c-.1-2.3-1.2-3.4-3.5-3.5-1.2-.1-1.6-.1-4.7-.1zm0 3.1a4.9 4.9 0 1 1 0 9.8 4.9 4.9 0 0 1 0-9.8zm0 1.8a3.1 3.1 0 1 0 0 6.2 3.1 3.1 0 0 0 0-6.2zm5.1-2a1.15 1.15 0 1 1 0 2.3 1.15 1.15 0 0 1 0-2.3z"/></svg>',
+    youtube:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/></svg>',
+    twitter:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>'
+  };
+  const items=[["facebook","Facebook"],["instagram","Instagram"],["youtube","YouTube"],["twitter","X (Twitter)"]].filter(([k])=>sl[k]).map(([k,lbl])=>`<a href="${esc(sl[k])}" target="_blank" rel="noopener noreferrer" aria-label="${lbl}" title="${lbl}">${icons[k]}</a>`).join("");
+  return items?`<div class="social-links">${items}</div>`:"";
+}
+function updateWaFloat(){
+  const wa=document.getElementById("waFloat");if(!wa)return;
+  const num=getSocialLinks().whatsapp;
+  if(!num){wa.style.display="none";return}
+  const msg=encodeURIComponent("Hello Alipurduar Heritage Society, I would like to connect regarding the Digital Museum.");
+  wa.href=`https://wa.me/${encodeURIComponent(num)}?text=${msg}`;
+  wa.style.display="inline-flex";
+}
 function render(){
   const PM=getPM(),HP=getHP(),HERO=getHeroPlaces();
   if(cur>=HERO.length)cur=0;
@@ -1211,7 +1284,7 @@ function render(){
    (S.sections.contact!==false?sec("contact",t("contact"),`<div class="cols"><div><form id="cf"><input name="cname" required placeholder="${t("nm")}" aria-label="${t("nm")}"><input name="cemail" type="email" required placeholder="${t("em")}" aria-label="${t("em")}"><textarea name="cmsg" rows="4" required placeholder="${t("ms")}" aria-label="${t("ms")}"></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="ok" style="color:var(--ok);font-weight:600"></p></form></div><div class="adm-card" style="height:fit-content"><h3>Society Office</h3><p style="font-size:13.5px;color:var(--mut);margin-bottom:8px">${esc(S.settings.contactAddress)}</p><p style="font-size:13.5px"><b>Email:</b> ${esc(S.settings.contactEmail)}</p><p style="font-size:13.5px"><b>Phone:</b> ${esc(S.settings.contactPhone)}</p></div></div>`):"");
 
   document.getElementById("siteFooter").innerHTML=`<div class="ft-grid">
-    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p></div>
+    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p>${socialLinksHtml()}</div>
     <div><h4>NAVIGATION</h4><ul>${navKeys.map(k=>`<li><a href="#${k}">${t(k)}</a></li>`).join("")}</ul></div>
     <div><h4>DIGITAL MUSEUM</h4><ul>${MS.slice(0,5).map(m=>`<li><a href="#${m[0]}">${t(m[0])}</a></li>`).join("")}</ul></div>
     <div><h4>ADMIN &amp; ARCHIVE</h4><p>${esc(S.settings.contactEmail)}</p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
@@ -1220,7 +1293,7 @@ function render(){
     <div class="ft-bot"><span>${t("cred")}</span><span class="vis" id="visStat" aria-live="polite"></span><span>${esc(S.settings.copyright)}</span></div>`;
   
 
-  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();
+  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();updateWaFloat();
 }
 
 function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const im=s[(i+s.length)%s.length].querySelector("img[data-src]");if(im){im.srcset=im.dataset.srcset||"";im.src=im.dataset.src;im.removeAttribute("data-src")}}
@@ -1354,6 +1427,15 @@ function renderAdmTab(){
           <div class="fld"><label>Contact Address</label><input name="contactAddress" value="${esc(S.settings.contactAddress)}"></div>
           <div class="fld"><label>Default Photographer Name (Watermark)</label><input name="defaultPhotographer" value="${esc(S.settings.defaultPhotographer||"Alipurduar Heritage Society")}"></div>
           <div class="fld"><label>Anti-Piracy Watermark</label><label style="display:flex;gap:8px;align-items:center;padding-top:8px"><input type="checkbox" name="watermarkEnabled" ${S.settings.watermarkEnabled!==false?"checked":""}> Enable AHS Logo + Photographer Watermark</label></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>WhatsApp Number (with country code)</label><input name="whatsappNumber" value="${esc(S.settings.whatsappNumber||"")}" placeholder="e.g. 913564250100"></div>
+          <div class="fld"><label>Facebook URL</label><input name="socialFacebook" value="${esc(S.settings.socialFacebook||"")}" placeholder="https://facebook.com/..."></div>
+          <div class="fld"><label>Instagram URL</label><input name="socialInstagram" value="${esc(S.settings.socialInstagram||"")}" placeholder="https://instagram.com/..."></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>YouTube URL</label><input name="socialYoutube" value="${esc(S.settings.socialYoutube||"")}" placeholder="https://youtube.com/..."></div>
+          <div class="fld"><label>X (Twitter) URL</label><input name="socialTwitter" value="${esc(S.settings.socialTwitter||"")}" placeholder="https://x.com/..."></div>
         </div>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <button class="abtn pri" type="submit">Save All Settings</button>
@@ -1792,6 +1874,11 @@ document.addEventListener("submit",async e=>{
       S.settings.theme=f.theme.value;
       S.settings.defaultPhotographer=f.defaultPhotographer.value.trim()||"Alipurduar Heritage Society";
       S.settings.watermarkEnabled=f.watermarkEnabled.checked;
+      S.settings.whatsappNumber=f.whatsappNumber.value.replace(/\D/g,"");
+      S.settings.socialFacebook=f.socialFacebook.value.trim();
+      S.settings.socialInstagram=f.socialInstagram.value.trim();
+      S.settings.socialYoutube=f.socialYoutube.value.trim();
+      S.settings.socialTwitter=f.socialTwitter.value.trim();
       await saveState();applyTheme(S.settings.theme);render();renderAdmin();toast("Settings saved");
     }else if(f.id==="admPassForm"){
       if(f.newPass.value!==f.confPass.value){toast("New passwords do not match",true);return}
