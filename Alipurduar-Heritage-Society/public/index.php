@@ -107,11 +107,11 @@ section{scroll-margin-top:60px}
 .hero{position:relative;height:clamp(440px,68vh,620px);overflow:hidden;background:#0b1a15;color:#fff;touch-action:pan-y}
 .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;visibility:hidden}
 .sl.on{opacity:1;visibility:visible}
-.bg{position:absolute;inset:0;transform:scale(1.02)}
+.sl .bg{position:absolute;inset:0;z-index:0;transform:scale(1.02)}
 .sl.on .bg{animation:kb 9s ease-out forwards}
 @keyframes kb{to{transform:scale(1.12) translateX(-1.2%)}}
 .bg svg{position:absolute;bottom:0;width:100%;height:60%}
-.sl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,20,15,.9),rgba(8,20,15,.35) 62%,rgba(8,20,15,.08)),linear-gradient(0deg,rgba(8,20,15,.6),transparent 42%)}
+.sl::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(8,20,15,.9),rgba(8,20,15,.35) 62%,rgba(8,20,15,.08)),linear-gradient(0deg,rgba(8,20,15,.6),transparent 42%)}
 .sl .tx{position:absolute;z-index:3;left:max(28px,6vw);right:20px;top:clamp(40px,14vh,120px);max-width:540px;opacity:0;transform:translateY(24px);transition:.8s .35s}
 .sl.on .tx{opacity:1;transform:none}
 .chipa{display:inline-block;padding:4px 12px;border:1px solid rgba(229,167,59,.65);border-radius:20px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;background:rgba(8,20,15,.4)}
@@ -475,7 +475,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 @keyframes shim{to{transform:translateX(100%)}}
 .ph img,.big img,.im img,.dthumb img{opacity:0;transition:opacity .5s}
 .ph img.l,.big img.l,.im img.l,.dthumb img.l{opacity:1}
-.bg img{opacity:.8}
+.bg img{opacity:.8;z-index:1}
 .im{position:relative;overflow:hidden}
 .im img,.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
@@ -1274,7 +1274,7 @@ function render(){
   document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${t(k)}</a>`).join("")+customNav;
   document.getElementById("sub").innerHTML=`<b>${t("museum")}</b>`+MS.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
   const n=HERO.length;
-  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap sk" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img ${i===cur?`src="${psrc(p,1600)}" ${pset(p)?`srcset="${pset(p)}"`:""}`:`data-src="${psrc(p,1600)}" ${pset(p)?`data-srcset="${pset(p)}"`:""}`} sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${esc(p.badge||(AR[p.z]?AR[p.z][L]:AR.al[L]))}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p>${p.ctaUrl?`<a class="cta" href="${esc(p.ctaUrl)}">${esc(p.ctaLabel||t("more"))}</a>`:(PM[p.id]?`<button class="cta" data-p="${esc(p.id)}">${esc(p.ctaLabel||t("more"))}</button>`:"")}<a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
+  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img ${i===cur?`src="${psrc(p,1600)}" ${pset(p)?`srcset="${pset(p)}"`:""}`:`data-src="${psrc(p,1600)}" ${pset(p)?`data-srcset="${pset(p)}"`:""}`} sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${esc(p.badge||(AR[p.z]?AR[p.z][L]:AR.al[L]))}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p>${p.ctaUrl?`<a class="cta" href="${esc(p.ctaUrl)}">${esc(p.ctaLabel||t("more"))}</a>`:(PM[p.id]?`<button class="cta" data-p="${esc(p.id)}">${esc(p.ctaLabel||t("more"))}</button>`:"")}<a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
   <button class="arr" style="left:16px" data-d="-1" aria-label="Previous">‹</button><button class="arr" style="right:16px" data-d="1" aria-label="Next">›</button>
   <div class="dots">${HERO.map((p,i)=>`<button class="${i===cur?"on":""}" data-g="${i}" aria-label="${esc(p.n[L]||p.n[0])}"></button>`).join("")}</div><div class="cnt"><b id="cn">${String(cur+1).padStart(2,"0")}</b> / ${String(n).padStart(2,"0")}</div></section>`:"";
 
