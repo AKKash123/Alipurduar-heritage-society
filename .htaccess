@@ -1,33 +1,29 @@
 Options -Indexes
-DirectoryIndex index.php index.html
 
-ErrorDocument 403 /error.php?code=403
-ErrorDocument 404 /error.php?code=404
-ErrorDocument 500 /error.php?code=500
-ErrorDocument 503 /error.php?code=503
+ErrorDocument 403 /Alipurduar-Heritage-Society/public/error.php?code=403
+ErrorDocument 404 /Alipurduar-Heritage-Society/public/error.php?code=404
+ErrorDocument 500 /Alipurduar-Heritage-Society/public/error.php?code=500
+ErrorDocument 503 /Alipurduar-Heritage-Society/public/error.php?code=503
 
 <IfModule mod_rewrite.c>
-  RewriteEngine On
-  RewriteRule ^(data|sql)(/|$) - [F,L]
+    RewriteEngine On
 
-  # Route missing files/directories to error.php (works in both root and subfolder)
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^ error.php?code=404 [L,QSA]
+    # Block direct access to sensitive directories and files
+    RewriteRule ^Alipurduar-Heritage-Society/(app|config|database|storage|legacy)(/|$) - [F,L]
+    RewriteRule ^(\.git|\.env|Alipurduar-Heritage-Society/(\.env|\.env\.example|composer\.json)) - [F,L]
+
+    # Route requests into Alipurduar-Heritage-Society/public/
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteCond %{REQUEST_URI} !/Alipurduar-Heritage-Society/public/
+    RewriteRule ^(.*)$ Alipurduar-Heritage-Society/public/$1 [L]
 </IfModule>
 
-<IfModule mod_headers.c>
-  Header always set X-Content-Type-Options "nosniff"
-  Header always set X-Frame-Options "SAMEORIGIN"
-  Header always set Referrer-Policy "strict-origin-when-cross-origin"
-</IfModule>
-
-<FilesMatch "\.(json|sql|log)$">
-  <IfModule mod_authz_core.c>
-    Require all denied
-  </IfModule>
-  <IfModule !mod_authz_core.c>
-    Order allow,deny
-    Deny from all
-  </IfModule>
+<FilesMatch "\.(json|sql|log|env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
