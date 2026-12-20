@@ -695,8 +695,8 @@ function paintVisitors(){
   el.innerHTML=`👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b><i>|</i>${VT.pv[L]}: <b>${vnum(VIS.views)}</b>`;
 }
 fetch("visitors.php?action=hit",{method:"POST",credentials:"same-origin"})
-  .then(r=>r.json())
-  .then(d=>{if(d&&d.ok){VIS=d;paintVisitors()}else console.warn("Visitor counter:",d&&d.error)})
+  .then(async r=>{const txt=await r.text();try{return JSON.parse(txt)}catch{return null}})
+  .then(d=>{if(d&&d.ok){VIS=d;paintVisitors()}else if(d)console.warn("Visitor counter:",d.error)})
   .catch(err=>console.warn("Visitor counter unavailable:",err));
 
 async function api(action, body = null, isForm = false) {
@@ -706,7 +706,13 @@ async function api(action, body = null, isForm = false) {
     else { opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
   }
   const res = await fetch(`api.php?action=${encodeURIComponent(action)}`, opts);
-  const data = await res.json();
+  const text = await res.text();
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw new Error(`Server returned HTML instead of JSON (HTTP ${res.status}). Check that api.php exists in the right folder and has no PHP errors.`);
+  }
   if (!res.ok || !data.ok) throw new Error(data.error || "Request failed");
   return data;
 }
@@ -1089,11 +1095,6 @@ function openBlog(id){
   document.getElementById("mod").classList.add("on");
 }
 
-function openBlog(id){
-  const b=(S.blogs||[]).find(x=>x.id===id);if(!b)return;
-  document.getElementById("art").innerHTML=`<div class="bar"><span>${esc(b.category||"Blog")} · ${esc(b.date||"")}</span><button data-x>${t("close")}</button></div>${b.media?`<div class="big wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:""}<h2>${esc(b.title)}</h2><p style="color:var(--mut);font-size:13px;margin-bottom:8px">By ${esc(b.author||"AHS")}</p><div class="body">${(b.content||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</div>`;
-  document.getElementById("mod").classList.add("on");
-}
 
 function membersHtml(){
   const list=S.members||[];
