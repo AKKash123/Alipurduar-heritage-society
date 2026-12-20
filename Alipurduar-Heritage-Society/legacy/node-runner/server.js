@@ -3,7 +3,9 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ROOT = __dirname;
+const ROOT = fs.existsSync(path.join(__dirname, 'index.php'))
+  ? __dirname
+  : path.resolve(__dirname, '../../public');
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'site_data.json');
 const UPLOAD_DIR = path.join(ROOT, 'uploads');

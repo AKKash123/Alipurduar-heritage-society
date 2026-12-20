@@ -767,7 +767,17 @@ function getResearchItems(){
   if(!Array.isArray(S.research))S.research=JSON.parse(JSON.stringify(DEFAULT_RESEARCH));
   return S.research;
 }
-function getHeroPlaces(){const h=S.places.filter(p=>(p.f||p.url)&&p.hero!==false);return h.length?h:getHP()}
+function getHeroSlides(){
+  if(!Array.isArray(S.heroSlides)){
+    S.heroSlides=S.places.filter(p=>(p.f||p.url)&&p.hero!==false).map(p=>({
+      id:p.id,f:p.f||null,url:p.url||null,z:p.z||"al",
+      badge:"",photographer:p.photographer||S.settings.defaultPhotographer||"Alipurduar Heritage Society",
+      n:[...(p.n||[])],i:[...(p.i||[])],ctaLabel:"",ctaUrl:""
+    }));
+  }
+  return S.heroSlides;
+}
+function getHeroPlaces(){const hs=getHeroSlides().filter(p=>p.f||p.url);return hs.length?hs:getHP()}
 
 const psrc=(p,w)=>p.url?p.url:(CM+p.f+"?width="+w);
 const pset=(p)=>p.url?"":([640,1024,1600].map(w=>psrc(p,w)+" "+w+"w").join(", "));
@@ -1263,7 +1273,7 @@ function render(){
   document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${t(k)}</a>`).join("")+customNav;
   document.getElementById("sub").innerHTML=`<b>${t("museum")}</b>`+MS.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
   const n=HERO.length;
-  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap sk" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img data-src="${psrc(p,1600)}" data-srcset="${pset(p)}" sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${AR[p.z][L]}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p><button class="cta" data-p="${esc(p.id)}">${t("more")}</button><a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
+  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap sk" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img data-src="${psrc(p,1600)}" data-srcset="${pset(p)}" sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${esc(p.badge||(AR[p.z]?AR[p.z][L]:AR.al[L]))}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p>${p.ctaUrl?`<a class="cta" href="${esc(p.ctaUrl)}">${esc(p.ctaLabel||t("more"))}</a>`:(PM[p.id]?`<button class="cta" data-p="${esc(p.id)}">${esc(p.ctaLabel||t("more"))}</button>`:"")}<a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
   <button class="arr" style="left:16px" data-d="-1" aria-label="Previous">‹</button><button class="arr" style="right:16px" data-d="1" aria-label="Next">›</button>
   <div class="dots">${HERO.map((p,i)=>`<button class="${i===cur?"on":""}" data-g="${i}" aria-label="${esc(p.n[L]||p.n[0])}"></button>`).join("")}</div><div class="cnt"><b id="cn">${String(cur+1).padStart(2,"0")}</b> / ${String(n).padStart(2,"0")}</div></section>`:"";
 
@@ -1375,6 +1385,7 @@ function renderAdmin(){
   const pendCount=S.reviews.filter(r=>r.status==="pending").length;
   const tabs=[
     ["dashboard","📊 Overview & Settings"],
+    ["hero","🎞️ Hero Section",getHeroSlides().length],
     ["sections","🧩 Custom Sections",(S.customSections||[]).length],
     ["members","👥 Patrons & Members",(S.members||[]).length],
     ["blogs","✍ Blogs",(S.blogs||[]).length],
@@ -1479,6 +1490,44 @@ function renderAdmTab(){
         <button class="abtn pri" type="submit" style="width:fit-content">Update Password</button>
       </form>
     </div>`;
+
+  if(admTab==="hero"){
+    const hList=getHeroSlides();
+    const item=ed&&ed.type==="hero"?hList[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Hero Slide":"Add Hero Banner Slide (with Picture Upload)"}</h3>
+      <form id="admHeroForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Slide Title (EN)</label><input name="n0" required value="${esc(item?(item.n[0]||""):"")}" placeholder="e.g. Buxa Fort, Alipurduar"></div>
+          <div class="fld"><label>Slide Title (BN)</label><input name="n1" value="${esc(item?(item.n[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Slide Title (HI)</label><input name="n2" value="${esc(item?(item.n[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Badge / Eyebrow (optional)</label><input name="badge" value="${esc(item?(item.badge||""):"")}" placeholder="e.g. Alipurduar district"></div>
+          <div class="fld"><label>Picture URL or Wikimedia File</label><input name="url" value="${esc(item?(item.url||item.f||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Hero Picture (JPG, PNG, WEBP...)</label><input type="file" id="heroFileIn" accept="image/*"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Photographer Credit (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+          <div class="fld"><label>Button Label (optional)</label><input name="ctaLabel" value="${esc(item?(item.ctaLabel||""):"")}" placeholder="Default: Read more"></div>
+          <div class="fld"><label>Button Link URL (optional)</label><input name="ctaUrl" value="${esc(item?(item.ctaUrl||""):"")}" placeholder="e.g. #museum or #notices"></div>
+        </div>
+        <div class="fld"><label>Slide Caption / Description (EN)</label><textarea name="i0" rows="2" required placeholder="Short caption displayed over the hero banner...">${esc(item?(item.i[0]||""):"")}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="abtn pri">${item?"Update Hero Slide":"Add Hero Slide"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:`<button type="button" class="abtn" onclick="resetHeroFromGallery()">↻ Sync from Gallery</button>`}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Active Hero Slides (${hList.length})</h3>
+      <div class="adm-list">${hList.map((p,i)=>`<div class="adm-item">
+        <img src="${esc(psrc(p,320))}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none">
+        <div class="adm-item-info"><b>${esc(p.n[0])}</b> <span style="font-size:12px;color:var(--mut)">${esc(p.badge||"Alipurduar district")} · 📷 ${esc(p.photographer||S.settings.defaultPhotographer)}</span><p style="font-size:12px;color:var(--mut);margin-top:2px">${esc(p.i[0]||"")}</p></div>
+        <div class="adm-item-acts">
+          ${i>0?`<button class="abtn" onclick="moveHero(${i},-1)">▲</button>`:""}
+          ${i<hList.length-1?`<button class="abtn" onclick="moveHero(${i},1)">▼</button>`:""}
+          <button class="abtn" onclick="startEdit('hero',${i})">Edit</button>
+          <button class="abtn dan" onclick="delHero(${i})">Delete</button>
+        </div>
+      </div>`).join("")||'<p style="color:var(--mut)">No hero slides configured.</p>'}</div>
+    </div>`;
+  }
 
   if(admTab==="sections"){
     const item=ed&&ed.type==="section"?S.customSections[ed.idx]:null;
@@ -1838,6 +1887,9 @@ async function delMou(i){S.mous.splice(i,1);await saveState();render();renderAdm
 async function delPubLink(i){S.pubLinks.splice(i,1);await saveState();render();renderAdmin();toast("Publication link deleted")}
 async function delArchive(i){S.articles.splice(i,1);await saveState();render();renderAdmin();toast("Archive entry deleted")}
 async function delResearch(i){getResearchItems().splice(i,1);await saveState();render();renderAdmin();toast("Research archive card deleted")}
+async function moveHero(i,d){const h=getHeroSlides(),j=i+d;[h[i],h[j]]=[h[j],h[i]];await saveState();render();renderAdmin()}
+async function delHero(i){getHeroSlides().splice(i,1);await saveState();render();renderAdmin();toast("Hero slide removed")}
+async function resetHeroFromGallery(){delete S.heroSlides;getHeroSlides();await saveState();render();renderAdmin();toast("Hero slides synced from Gallery")}
 async function resetFactory(){
   if(!confirm("Reset all content, reviews, and settings to factory defaults?"))return;
   try{const res=await api("reset_factory",{});S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}
@@ -2036,6 +2088,19 @@ document.addEventListener("submit",async e=>{
       const obj={id:item?item.id:"res"+Date.now(),t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],desc:[d0,item&&item.desc&&item.desc[1]?item.desc[1]:d0,item&&item.desc&&item.desc[2]?item.desc[2]:d0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
       if(item)list[editTarget.idx]=obj;else list.push(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Research archive card saved");
+    }else if(f.id==="admHeroForm"){
+      const list=getHeroSlides();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("heroFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="hero"?list[editTarget.idx]:null;
+      const imgVal=up?up.url:f.url.value.trim();
+      if(!imgVal){toast("Please provide a picture URL or upload an image",true);return;}
+      const isUrl=/^https?:|^uploads\//i.test(imgVal);
+      const n0=f.n0.value.trim();
+      const i0=f.i0.value.trim();
+      const obj={id:item?item.id:"hero"+Date.now(),f:isUrl?null:imgVal,url:isUrl?imgVal:null,z:item?item.z:"al",badge:f.badge.value.trim(),photographer:pg,ctaLabel:f.ctaLabel.value.trim(),ctaUrl:f.ctaUrl.value.trim(),n:[n0,f.n1.value.trim()||(item&&item.n[1])||n0,f.n2.value.trim()||(item&&item.n[2])||n0],i:[i0,(item&&item.i[1])||i0,(item&&item.i[2])||i0]};
+      if(item)list[editTarget.idx]=obj;else list.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Hero slide saved");
     }else if(f.id==="admAddRevForm"){
       S.reviews.unshift({id:"r"+Date.now(),name:f.name.value.trim(),role:f.role.value.trim()||"Guest",rating:+f.rating.value,status:"approved",featured:false,date:new Date().toISOString().slice(0,10),text:f.text.value.trim()});
       await saveState();render();renderAdmin();toast("Review added");

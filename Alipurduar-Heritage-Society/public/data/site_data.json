@@ -47,6 +47,29 @@
   },
   "places": [
     {
+      "id": "p1797790516343",
+      "f": null,
+      "url": "uploads/med_1797790516341_f767fe.jpg",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "z": "al",
+      "c": "h",
+      "s": 0,
+      "ll": null,
+      "hero": true,
+      "gal": true,
+      "n": [
+        "anime village",
+        "anime village",
+        "anime village"
+      ],
+      "i": [
+        "a old village near apd",
+        "a old village near apd",
+        "a old village near apd"
+      ]
+    },
+    {
       "id": "buxatr",
       "f": "Buxa_Tiger_Reserve_forest_2014.jpg",
       "z": "al",
@@ -693,5 +716,58 @@
       "summary": "State heritage registry, notifications, and conservation guidelines."
     }
   ],
-  "contacts": []
+  "contacts": [],
+  "research": [
+    {
+      "id": "res1",
+      "t": [
+        "How to cite the archive",
+        "সংগ্রহ উদ্ধৃতি পদ্ধতি",
+        "अभिलेखागार का संदर्भ कैसे दें"
+      ],
+      "desc": [
+        "",
+        "",
+        ""
+      ],
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "pdf": ""
+    },
+    {
+      "id": "res2",
+      "t": [
+        "Bibliography",
+        "গ্রন্থপঞ্জি",
+        "ग्रंथसूची"
+      ],
+      "desc": [
+        "",
+        "",
+        ""
+      ],
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "pdf": ""
+    },
+    {
+      "id": "res3",
+      "t": [
+        "Request a scan",
+        "স্ক্যানের অনুরোধ",
+        "स्कैन का अनुरोध"
+      ],
+      "desc": [
+        "",
+        "",
+        ""
+      ],
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "pdf": ""
+    }
+  ]
 }
