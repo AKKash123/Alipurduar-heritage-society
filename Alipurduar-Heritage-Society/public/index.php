@@ -475,7 +475,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 @keyframes shim{to{transform:translateX(100%)}}
 .ph img,.big img,.im img,.dthumb img{opacity:0;transition:opacity .5s}
 .ph img.l,.big img.l,.im img.l,.dthumb img.l{opacity:1}
-.bg img{opacity:1}
+.bg img{opacity:.8}
 .im{position:relative;overflow:hidden}
 .im img,.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
