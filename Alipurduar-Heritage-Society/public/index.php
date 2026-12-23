@@ -449,9 +449,9 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 @media(max-width:860px){.ft-grid{grid-template-columns:1fr 1fr}.stats-in{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:540px){.ft-grid{grid-template-columns:1fr}}
 
-.vis{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.vis{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:5px 12px;border-radius:8px;background:rgba(0,0,0,.22);border:1px solid rgba(229,167,59,.35);font-size:11.5px;color:#d6e5de}
 .vis b{color:var(--gold);font-weight:700}
-.vis i{font-style:normal;opacity:.5}
+.vis i{font-style:normal;opacity:.45}
 
 /* Modal (Place & Article) */
 .mod{position:fixed;inset:0;z-index:100;background:rgba(5,15,11,.78);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:30px 14px}
@@ -692,8 +692,9 @@ let VIS=null;
 const vnum=n=>Number(n).toLocaleString(["en-IN","bn-IN","hi-IN"][L]);
 function paintVisitors(){
   const el=document.getElementById("visStat");
-  if(!el||!VIS)return;
-  el.innerHTML=`👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b><i>|</i>${VT.pv[L]}: <b>${vnum(VIS.views)}</b>`;
+  if(!el)return;
+  if(!VIS){el.innerHTML=`👁 ${VT.pv[L]}: <b>—</b>`;return;}
+  el.innerHTML=`👁 ${VT.pv[L]}: <b>${vnum(VIS.views)}</b><i>|</i>👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b>`;
 }
 fetch("visitors.php?action=hit",{method:"POST",credentials:"same-origin"})
   .then(r=>r.json())

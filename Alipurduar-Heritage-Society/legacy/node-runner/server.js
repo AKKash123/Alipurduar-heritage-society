@@ -338,22 +338,29 @@ const server = http.createServer(async (req, res) => {
   if (p === '/visitors.php') {
     ensureDirs();
     const vFile = path.join(DATA_DIR, 'visitors.json');
-    let v = { total: 1, today: 1, views: 1, date: new Date().toISOString().slice(0, 10) };
+    let v = { total: 0, today: 0, views: 0, date: new Date().toISOString().slice(0, 10) };
     try {
       if (fs.existsSync(vFile)) v = { ...v, ...JSON.parse(fs.readFileSync(vFile, 'utf8')) };
     } catch {}
     const todayStr = new Date().toISOString().slice(0, 10);
     if (v.date !== todayStr) { v.date = todayStr; v.today = 0; }
     if (u.searchParams.get('action') === 'hit' || req.method === 'POST') {
+      const ck = parseCookies(req);
+      const setCookies = [];
       v.views = (Number(v.views) || 0) + 1;
-      v.today = (Number(v.today) || 0) + 1;
-      if (!parseCookies(req).ahs_v) v.total = (Number(v.total) || 0) + 1;
+      if (!ck.ahs_v) {
+        v.total = (Number(v.total) || 0) + 1;
+        setCookies.push('ahs_v=1; Max-Age=31536000; Path=/; SameSite=Lax; HttpOnly');
+      }
+      if (ck.ahs_day !== todayStr) {
+        v.today = (Number(v.today) || 0) + 1;
+        setCookies.push(`ahs_day=${todayStr}; Max-Age=86400; Path=/; SameSite=Lax; HttpOnly`);
+      }
       fs.writeFileSync(vFile, JSON.stringify(v, null, 2), 'utf8');
-      return sendJson(res, 200, { total: v.total, today: v.today, views: v.views }, {
-        'Set-Cookie': 'ahs_v=1; Max-Age=86400; Path=/; SameSite=Lax',
-      });
+      const hdrs = setCookies.length ? { 'Set-Cookie': setCookies } : {};
+      return sendJson(res, 200, { ok: true, total: v.total, today: v.today, views: v.views }, hdrs);
     }
-    return sendJson(res, 200, { total: v.total, today: v.today, views: v.views });
+    return sendJson(res, 200, { ok: true, total: v.total, today: v.today, views: v.views });
   }
 
   if (p === '/' || p === '/index.php') {

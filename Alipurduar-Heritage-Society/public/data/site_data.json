@@ -18,7 +18,7 @@
     "contactPhone": "+91 3564 250 100",
     "contactAddress": "Alipurduar Junction, West Bengal 736123",
     "defaultLang": 0,
-    "theme": "auto",
+    "theme": "light",
     "chronologyStyle": "zigzag",
     "watermarkEnabled": true,
     "defaultPhotographer": "Alipurduar Heritage Society",
@@ -768,6 +768,208 @@
       "mediaType": "image",
       "photographer": "Alipurduar Heritage Society",
       "pdf": ""
+    }
+  ],
+  "heroSlides": [
+    {
+      "id": "p1797790516343",
+      "f": null,
+      "url": "uploads/med_1797790516341_f767fe.jpg",
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "anime village",
+        "anime village",
+        "anime village"
+      ],
+      "i": [
+        "a old village near apd",
+        "a old village near apd",
+        "a old village near apd"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "buxatr",
+      "f": "Buxa_Tiger_Reserve_forest_2014.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Buxa Tiger Reserve",
+        "বক্সা ব্যাঘ্র প্রকল্প",
+        "बक्सा टाइगर रिज़र्व"
+      ],
+      "i": [
+        "Forested Himalayan foothills on the Bhutan border, home to tigers, elephants and many birds.",
+        "ভুটান সীমান্তের হিমালয়-পাদদেশের অরণ্য; বাঘ, হাতি ও বহু পাখির আবাস।",
+        "भूटान सीमा पर हिमालय की तलहटी का वन; बाघ, हाथी और कई पक्षियों का घर।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "buxafort",
+      "f": "Buxa_Fort%2C_Alipurduar.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Buxa Fort",
+        "বক্সা দুর্গ",
+        "बक्सा किला"
+      ],
+      "i": [
+        "Hill fort inside Buxa Tiger Reserve, later a colonial detention camp.",
+        "বক্সা ব্যাঘ্র প্রকল্পের ভেতরের শৈল-দুর্গ, পরে ঔপনিবেশিক বন্দিশিবির।",
+        "बक्सा टाइगर रिज़र्व के भीतर पहाड़ी किला, बाद में औपनिवेशिक बंदी शिविर।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "jaldapara",
+      "f": "Elephant_Safari_in_Jaldapara_National_Park.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Jaldapara National Park",
+        "জলদাপাড়া জাতীয় উদ্যান",
+        "जलदापाड़ा राष्ट्रीय उद्यान"
+      ],
+      "i": [
+        "National park on the Torsa floodplain, known for the one-horned rhinoceros and for elephant safaris.",
+        "তোর্সা নদীর বন্যাসমভূমির জাতীয় উদ্যান; একশৃঙ্গ গণ্ডার ও হাতি-সাফারির জন্য বিখ্যাত।",
+        "तोर्सा नदी के बाढ़ मैदान का राष्ट्रीय उद्यान; एक सींग वाले गैंडे और हाथी सफ़ारी के लिए प्रसिद्ध।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "chilapata",
+      "f": "Entry_to_the_Chilapata_Forest.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Chilapata Forest",
+        "চিলাপাতা বন",
+        "चिलापाता वन"
+      ],
+      "i": [
+        "Dense forest between Jaldapara and Buxa, holding the ruins of Nalraja Garh.",
+        "জলদাপাড়া ও বক্সার মাঝের ঘন বন, নলরাজার গড়ের ধ্বংসাবশেষসহ।",
+        "जलदापाड़ा और बक्सा के बीच का घना जंगल, नलराजा गढ़ के खंडहरों सहित।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "jayanti",
+      "f": "Jayanti_river_Alipurduar.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Jayanti River",
+        "জয়ন্তী নদী",
+        "जयंती नदी"
+      ],
+      "i": [
+        "Riverside forest village on the Jayanti river in Buxa.",
+        "বক্সার জয়ন্তী নদীর তীরে বনগ্রাম।",
+        "बक्सा में जयंती नदी के किनारे वन ग्राम।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "mahakal",
+      "f": "Mahakal_cave_entrance_WLB_DSC_8653.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Mahakal Cave, Buxa",
+        "মহাকাল গুহা, বক্সা",
+        "महाकाल गुफ़ा, बक्सा"
+      ],
+      "i": [
+        "Cave shrine in the Buxa hills, visited by pilgrims and trekkers.",
+        "বক্সার পাহাড়ে গুহা-মন্দির; তীর্থযাত্রী ও ট্রেকাররা আসেন।",
+        "बक्सा की पहाड़ियों में गुफा-मंदिर, जहाँ तीर्थयात्री और ट्रेकर आते हैं।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "rajabhat",
+      "f": "Rajabhatkhawa_Railway_Station.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Rajabhatkhawa",
+        "রাজাভাতখাওয়া",
+        "राजाभातखावा"
+      ],
+      "i": [
+        "Forest gateway to Buxa, with a railway station, nature centre and butterfly park.",
+        "বক্সার বনপ্রবেশদ্বার; রেল স্টেশন, প্রকৃতি কেন্দ্র ও প্রজাপতি উদ্যান আছে।",
+        "बक्सा का वन प्रवेशद्वार; रेलवे स्टेशन, प्रकृति केंद्र और तितली उद्यान।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "khayerbari",
+      "f": "Leopard_Khayerbari_Dooars.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "South Khayerbari Leopard Rescue Centre",
+        "দক্ষিণ খয়েরবাড়ি লেপার্ড রেসকিউ সেন্টার",
+        "दक्षिण खैरबाड़ी तेंदुआ बचाव केंद्र"
+      ],
+      "i": [
+        "Wildlife rescue centre in the Dooars that cares for rescued leopards.",
+        "ডুয়ার্সের বন্যপ্রাণ উদ্ধারকেন্দ্র, যেখানে উদ্ধার করা লেপার্ডদের যত্ন নেওয়া হয়।",
+        "डुआर्स का वन्यजीव बचाव केंद्र, जहाँ बचाए गए तेंदुओं की देखभाल होती है।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "totopara",
+      "f": "Hut_used_for_living_by_the_TOTO_aboriginals.jpg",
+      "url": null,
+      "z": "al",
+      "badge": "",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Toto Para",
+        "টোটোপাড়া",
+        "तोतोपाड़ा"
+      ],
+      "i": [
+        "Home of the Toto, one of India’s smallest tribal communities.",
+        "টোটো জনগোষ্ঠীর বাস, ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায়।",
+        "भारत के सबसे छोटे जनजातीय समुदायों में से एक, तोतो का घर।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
     }
   ]
 }
