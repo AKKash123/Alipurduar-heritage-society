@@ -3,13 +3,17 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const ROOT = __dirname;
+const ROOT = fs.existsSync(path.join(__dirname, 'index.php'))
+  ? __dirname
+  : path.resolve(__dirname, '../../public');
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'site_data.json');
 const UPLOAD_DIR = path.join(ROOT, 'uploads');
 const PORT = process.env.PORT || 8000;
 
-const sessions = new Set();
+const SESSION_MAX_MS = 3600 * 1000; // 1 hour max session lifetime
+const IDLE_MAX_MS = 5 * 60 * 1000;  // 5 minutes inactivity timeout
+const sessions = new Map();
 
 function ensureDirs() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -149,9 +153,32 @@ function parseCookies(req) {
   return out;
 }
 
-function isAuthed(req) {
+function getSession(req, touch = false) {
   const c = parseCookies(req);
-  return c.ahs_sid && sessions.has(c.ahs_sid);
+  if (!c.ahs_sid) return null;
+  const s = sessions.get(c.ahs_sid);
+  if (!s) return null;
+  const now = Date.now();
+  if ((now - s.loginAt) > SESSION_MAX_MS || (now - s.lastActive) > IDLE_MAX_MS) {
+    sessions.delete(c.ahs_sid);
+    return null;
+  }
+  if (touch) s.lastActive = now;
+  return s;
+}
+
+function isAuthed(req, touch = false) {
+  return !!getSession(req, touch);
+}
+
+function getSessionMeta(req) {
+  const s = getSession(req, false);
+  if (!s) return null;
+  return {
+    sessionExpiresAt: s.loginAt + SESSION_MAX_MS,
+    sessionMaxMs: SESSION_MAX_MS,
+    idleTimeoutMs: IDLE_MAX_MS,
+  };
 }
 
 function readBody(req) {
@@ -195,9 +222,14 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
       if (body.password && body.password === state.settings.adminPass) {
         const sid = crypto.randomBytes(16).toString('hex');
-        sessions.add(sid);
-        return sendJson(res, 200, { ok: true, state: publicData(state) }, {
-          'Set-Cookie': `ahs_sid=${sid}; HttpOnly; Path=/; SameSite=Lax`,
+        const now = Date.now();
+        sessions.set(sid, { loginAt: now, lastActive: now });
+        return sendJson(res, 200, {
+          ok: true,
+          state: publicData(state),
+          session: { sessionExpiresAt: now + SESSION_MAX_MS, sessionMaxMs: SESSION_MAX_MS, idleTimeoutMs: IDLE_MAX_MS },
+        }, {
+          'Set-Cookie': `ahs_sid=${sid}; HttpOnly; Path=/; Max-Age=3600; SameSite=Lax`,
         });
       }
       return sendJson(res, 403, { ok: false, error: 'Incorrect password' });
@@ -229,7 +261,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    if (!authed) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+    if (!isAuthed(req, true)) return sendJson(res, 401, { ok: false, error: 'Session expired or unauthorized. Please log in again.' });
 
     if (action === 'save_state') {
       const b = JSON.parse((await readBody(req)).toString('utf8') || '{}');
@@ -336,28 +368,36 @@ const server = http.createServer(async (req, res) => {
   if (p === '/visitors.php') {
     ensureDirs();
     const vFile = path.join(DATA_DIR, 'visitors.json');
-    let v = { total: 1, today: 1, views: 1, date: new Date().toISOString().slice(0, 10) };
+    let v = { total: 0, today: 0, views: 0, date: new Date().toISOString().slice(0, 10) };
     try {
       if (fs.existsSync(vFile)) v = { ...v, ...JSON.parse(fs.readFileSync(vFile, 'utf8')) };
     } catch {}
     const todayStr = new Date().toISOString().slice(0, 10);
     if (v.date !== todayStr) { v.date = todayStr; v.today = 0; }
     if (u.searchParams.get('action') === 'hit' || req.method === 'POST') {
+      const ck = parseCookies(req);
+      const setCookies = [];
       v.views = (Number(v.views) || 0) + 1;
-      v.today = (Number(v.today) || 0) + 1;
-      if (!parseCookies(req).ahs_v) v.total = (Number(v.total) || 0) + 1;
+      if (!ck.ahs_v) {
+        v.total = (Number(v.total) || 0) + 1;
+        setCookies.push('ahs_v=1; Max-Age=31536000; Path=/; SameSite=Lax; HttpOnly');
+      }
+      if (ck.ahs_day !== todayStr) {
+        v.today = (Number(v.today) || 0) + 1;
+        setCookies.push(`ahs_day=${todayStr}; Max-Age=86400; Path=/; SameSite=Lax; HttpOnly`);
+      }
       fs.writeFileSync(vFile, JSON.stringify(v, null, 2), 'utf8');
-      return sendJson(res, 200, { total: v.total, today: v.today, views: v.views }, {
-        'Set-Cookie': 'ahs_v=1; Max-Age=86400; Path=/; SameSite=Lax',
-      });
+      const hdrs = setCookies.length ? { 'Set-Cookie': setCookies } : {};
+      return sendJson(res, 200, { ok: true, total: v.total, today: v.today, views: v.views }, hdrs);
     }
-    return sendJson(res, 200, { total: v.total, today: v.today, views: v.views });
+    return sendJson(res, 200, { ok: true, total: v.total, today: v.today, views: v.views });
   }
 
   if (p === '/' || p === '/index.php') {
     const state = loadData();
     const pub = publicData(state);
     const authed = isAuthed(req);
+    const sessionMeta = getSessionMeta(req);
     const escAttr = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const seoTitle = escAttr('Alipurduar Heritage Society – Digital Museum');
     const seoDesc = escAttr((pub.settings.about && pub.settings.about[0]) || 'Preserving the History, Heritage and Collective Memory of Alipurduar');
@@ -372,6 +412,7 @@ const server = http.createServer(async (req, res) => {
     html = html.replace(/<\?=\s*htmlspecialchars\(\$ogImage[^)]*\)\s*\?>/g, ogImage);
     html = html.replace(/<\?=\s*json_encode\(\$publicState.*?\)\s*\?>/, JSON.stringify(pub));
     html = html.replace(/<\?=\s*\$isAdmin\s*\?\s*'true'\s*:\s*'false'\s*\?>/, authed ? 'true' : 'false');
+    html = html.replace(/<\?=\s*json_encode\(\$sessionMeta\)\s*\?>/, JSON.stringify(sessionMeta));
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(html);
   }

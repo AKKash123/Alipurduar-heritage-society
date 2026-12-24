@@ -3,6 +3,7 @@ require_once __DIR__ . '/config.php';
 $siteState = load_site_data();
 $publicState = public_site_data($siteState);
 $isAdmin = is_admin();
+$sessionMeta = admin_session_meta();
 
 // Build canonical URL & dynamic SEO / Open Graph values
 $scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
@@ -107,11 +108,11 @@ section{scroll-margin-top:60px}
 .hero{position:relative;height:clamp(440px,68vh,620px);overflow:hidden;background:#0b1a15;color:#fff;touch-action:pan-y}
 .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;visibility:hidden}
 .sl.on{opacity:1;visibility:visible}
-.bg{position:absolute;inset:0;transform:scale(1.02)}
+.sl .bg{position:absolute;inset:0;z-index:0;transform:scale(1.02)}
 .sl.on .bg{animation:kb 9s ease-out forwards}
 @keyframes kb{to{transform:scale(1.12) translateX(-1.2%)}}
 .bg svg{position:absolute;bottom:0;width:100%;height:60%}
-.sl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,20,15,.9),rgba(8,20,15,.35) 62%,rgba(8,20,15,.08)),linear-gradient(0deg,rgba(8,20,15,.6),transparent 42%)}
+.sl::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(8,20,15,.9),rgba(8,20,15,.35) 62%,rgba(8,20,15,.08)),linear-gradient(0deg,rgba(8,20,15,.6),transparent 42%)}
 .sl .tx{position:absolute;z-index:3;left:max(28px,6vw);right:20px;top:clamp(40px,14vh,120px);max-width:540px;opacity:0;transform:translateY(24px);transition:.8s .35s}
 .sl.on .tx{opacity:1;transform:none}
 .chipa{display:inline-block;padding:4px 12px;border:1px solid rgba(229,167,59,.65);border-radius:20px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;background:rgba(8,20,15,.4)}
@@ -449,9 +450,9 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 @media(max-width:860px){.ft-grid{grid-template-columns:1fr 1fr}.stats-in{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:540px){.ft-grid{grid-template-columns:1fr}}
 
-.vis{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.vis{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:5px 12px;border-radius:8px;background:rgba(0,0,0,.22);border:1px solid rgba(229,167,59,.35);font-size:11.5px;color:#d6e5de}
 .vis b{color:var(--gold);font-weight:700}
-.vis i{font-style:normal;opacity:.5}
+.vis i{font-style:normal;opacity:.45}
 
 /* Modal (Place & Article) */
 .mod{position:fixed;inset:0;z-index:100;background:rgba(5,15,11,.78);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:30px 14px}
@@ -473,8 +474,9 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .sk::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-100%);animation:shim 1.3s infinite;pointer-events:none}
 .sk.ok::before{display:none}
 @keyframes shim{to{transform:translateX(100%)}}
-.ph img,.big img,.im img,.bg img,.dthumb img{opacity:0;transition:opacity .5s}
-.ph img.l,.big img.l,.im img.l,.bg img.l,.dthumb img.l{opacity:1}
+.ph img,.big img,.im img,.dthumb img{opacity:0;transition:opacity .5s}
+.ph img.l,.big img.l,.im img.l,.dthumb img.l{opacity:1}
+.bg img{opacity:.8;z-index:1}
 .im{position:relative;overflow:hidden}
 .im img,.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
@@ -484,6 +486,10 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .adm-shell{width:100%;max-width:1240px;height:min(92vh,880px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .adm-top{background:var(--g2);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)}
 .adm-top h2{font:700 17px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.adm-timer{font:600 12px/1 'Noto Sans',system-ui,sans-serif;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(229,167,59,.35);color:#d6e5de;white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm-timer b{color:var(--gold)}
+.adm-timer.warn{border-color:#e56b5d;background:rgba(185,56,44,.25);color:#ffd6d1}
+.adm-timer.warn b{color:#ff9e92}
 .adm-body{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr}
 .adm-nav{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
 .adm-nav button{text-align:left;padding:10px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s}
@@ -635,6 +641,7 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 <script>
 window.__AHS_STATE__ = <?= json_encode($publicState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 window.__AHS_AUTHED__ = <?= $isAdmin ? 'true' : 'false' ?>;
+window.__AHS_SESSION__ = <?= json_encode($sessionMeta) ?>;
 
 const T={
   tag:["Preserving the History, Heritage and Collective Memory of Alipurduar","আলিপুরদুয়ারের ইতিহাস, ঐতিহ্য ও সম্মিলিত স্মৃতির সংরক্ষণ","अलीपुरद्वार के इतिहास, विरासत और सामूहिक स्मृति का संरक्षण"],
@@ -680,7 +687,9 @@ const AR={al:["Alipurduar district","আলিপুরদুয়ার জে
 const GC={all:["All","সব","सभी"],h:["Heritage","ঐতিহ্য","विरासत"],n:["Nature","প্রকৃতি","प्रकृति"],c:["Culture","সংস্কৃতি","संस्कृति"]};
 
 let S = window.__AHS_STATE__;
-let admAuthed = !!window.__AHS_AUTHED__, admTab = "dashboard";
+let admAuthed = false, admTab = "dashboard"; // every new tab or reload starts locked
+// Kept in memory only, so a duplicated tab cannot copy it.
+const ADM_TAB=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");
 let L = S.settings.defaultLang || 0, cur = 0, sel = null, timer, gf = "all", gSearch = "";
 const t = k => (k === "tag" ? S.settings.tag[L] : k === "aboutT" ? S.settings.about[L] : (T[k] ? T[k][L] : k));
 
@@ -691,27 +700,25 @@ let VIS=null;
 const vnum=n=>Number(n).toLocaleString(["en-IN","bn-IN","hi-IN"][L]);
 function paintVisitors(){
   const el=document.getElementById("visStat");
-  if(!el||!VIS)return;
-  el.innerHTML=`👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b><i>|</i>${VT.pv[L]}: <b>${vnum(VIS.views)}</b>`;
+  if(!el)return;
+  if(!VIS){el.innerHTML=`👁 ${VT.pv[L]}: <b>—</b>`;return;}
+  el.innerHTML=`👁 ${VT.pv[L]}: <b>${vnum(VIS.views)}</b><i>|</i>👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b>`;
 }
 fetch("visitors.php?action=hit",{method:"POST",credentials:"same-origin"})
-  .then(async r=>{const txt=await r.text();try{return JSON.parse(txt)}catch{return null}})
-  .then(d=>{if(d&&d.ok){VIS=d;paintVisitors()}else if(d)console.warn("Visitor counter:",d.error)})
+  .then(r=>r.json())
+  .then(d=>{if(d&&d.ok){VIS=d;paintVisitors()}else console.warn("Visitor counter:",d&&d.error)})
   .catch(err=>console.warn("Visitor counter unavailable:",err));
 
 async function api(action, body = null, isForm = false) {
-  const opts = { method: body ? "POST" : "GET", credentials: "same-origin" };
+  const opts = { method: body ? "POST" : "GET", credentials: "same-origin", headers: { "X-AHS-Tab": ADM_TAB } };
   if (body) {
     if (isForm) opts.body = body;
-    else { opts.headers = { "Content-Type": "application/json" }; opts.body = JSON.stringify(body); }
+    else { opts.headers["Content-Type"] = "application/json"; opts.body = JSON.stringify(body); }
   }
   const res = await fetch(`api.php?action=${encodeURIComponent(action)}`, opts);
-  const text = await res.text();
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    throw new Error(`Server returned HTML instead of JSON (HTTP ${res.status}). Check that api.php exists in the right folder and has no PHP errors.`);
+  const data = await res.json();
+  if (res.status === 401 && admAuthed && action !== "logout" && action !== "login") {
+    handleSessionExpired(data.error || "Session expired. Please log in again.");
   }
   if (!res.ok || !data.ok) throw new Error(data.error || "Request failed");
   return data;
@@ -773,7 +780,17 @@ function getResearchItems(){
   if(!Array.isArray(S.research))S.research=JSON.parse(JSON.stringify(DEFAULT_RESEARCH));
   return S.research;
 }
-function getHeroPlaces(){const h=S.places.filter(p=>(p.f||p.url)&&p.hero!==false);return h.length?h:getHP()}
+function getHeroSlides(){
+  if(!Array.isArray(S.heroSlides)){
+    S.heroSlides=S.places.filter(p=>(p.f||p.url)&&p.hero!==false).map(p=>({
+      id:p.id,f:p.f||null,url:p.url||null,z:p.z||"al",
+      badge:"",photographer:p.photographer||S.settings.defaultPhotographer||"Alipurduar Heritage Society",
+      n:[...(p.n||[])],i:[...(p.i||[])],ctaLabel:"",ctaUrl:""
+    }));
+  }
+  return S.heroSlides;
+}
+function getHeroPlaces(){const hs=getHeroSlides().filter(p=>p.f||p.url);return hs.length?hs:getHP()}
 
 const psrc=(p,w)=>p.url?p.url:(CM+p.f+"?width="+w);
 const pset=(p)=>p.url?"":([640,1024,1600].map(w=>psrc(p,w)+" "+w+"w").join(", "));
@@ -1095,6 +1112,11 @@ function openBlog(id){
   document.getElementById("mod").classList.add("on");
 }
 
+function openBlog(id){
+  const b=(S.blogs||[]).find(x=>x.id===id);if(!b)return;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${esc(b.category||"Blog")} · ${esc(b.date||"")}</span><button data-x>${t("close")}</button></div>${b.media?`<div class="big wm-wrap">${mediaHtml(b.media,b.mediaType,b.title,b.photographer)}</div>`:""}<h2>${esc(b.title)}</h2><p style="color:var(--mut);font-size:13px;margin-bottom:8px">By ${esc(b.author||"AHS")}</p><div class="body">${(b.content||[]).map(p=>`<p>${esc(p)}</p>`).join("")}</div>`;
+  document.getElementById("mod").classList.add("on");
+}
 
 function membersHtml(){
   const list=S.members||[];
@@ -1264,7 +1286,7 @@ function render(){
   document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${t(k)}</a>`).join("")+customNav;
   document.getElementById("sub").innerHTML=`<b>${t("museum")}</b>`+MS.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
   const n=HERO.length;
-  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap sk" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img data-src="${psrc(p,1600)}" data-srcset="${pset(p)}" sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${AR[p.z][L]}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p><button class="cta" data-p="${esc(p.id)}">${t("more")}</button><a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
+  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img ${i===cur?`src="${psrc(p,1600)}" ${pset(p)?`srcset="${pset(p)}"`:""}`:`data-src="${psrc(p,1600)}" ${pset(p)?`data-srcset="${pset(p)}"`:""}`} sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${esc(p.badge||(AR[p.z]?AR[p.z][L]:AR.al[L]))}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p>${p.ctaUrl?`<a class="cta" href="${esc(p.ctaUrl)}">${esc(p.ctaLabel||t("more"))}</a>`:(PM[p.id]?`<button class="cta" data-p="${esc(p.id)}">${esc(p.ctaLabel||t("more"))}</button>`:"")}<a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
   <button class="arr" style="left:16px" data-d="-1" aria-label="Previous">‹</button><button class="arr" style="right:16px" data-d="1" aria-label="Next">›</button>
   <div class="dots">${HERO.map((p,i)=>`<button class="${i===cur?"on":""}" data-g="${i}" aria-label="${esc(p.n[L]||p.n[0])}"></button>`).join("")}</div><div class="cnt"><b id="cn">${String(cur+1).padStart(2,"0")}</b> / ${String(n).padStart(2,"0")}</div></section>`:"";
 
@@ -1322,7 +1344,7 @@ function render(){
   loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();updateWaFloat();
 }
 
-function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const im=s[(i+s.length)%s.length].querySelector("img[data-src]");if(im){im.srcset=im.dataset.srcset||"";im.src=im.dataset.src;im.removeAttribute("data-src")}}
+function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const sl=s[(i+s.length)%s.length];const im=sl.querySelector("img[data-src]");if(im){if(im.dataset.srcset)im.srcset=im.dataset.srcset;im.src=im.dataset.src;im.removeAttribute("data-src")}const img=sl.querySelector(".bg img");if(img&&img.complete&&img.naturalWidth>0){img.classList.add("l");img.parentElement&&img.parentElement.classList.add("ok")}}
 function go(i){const HERO=getHeroPlaces(),n=HERO.length;if(!n)return;cur=(i+n)%n;document.querySelectorAll(".sl").forEach((s,k)=>s.classList.toggle("on",k===cur));document.querySelectorAll(".dots button").forEach((d,k)=>{d.classList.remove("on");if(k===cur){void d.offsetWidth;d.classList.add("on")}});const c=document.getElementById("cn");if(c)c.textContent=String(cur+1).padStart(2,"0");loadSlide(cur);loadSlide(cur+1);clearInterval(timer);timer=setInterval(()=>go(cur+1),6000)}
 
 // ---------- article reader & Web Speech API ----------
@@ -1376,6 +1398,7 @@ function renderAdmin(){
   const pendCount=S.reviews.filter(r=>r.status==="pending").length;
   const tabs=[
     ["dashboard","📊 Overview & Settings"],
+    ["hero","🎞️ Hero Section",getHeroSlides().length],
     ["sections","🧩 Custom Sections",(S.customSections||[]).length],
     ["members","👥 Patrons & Members",(S.members||[]).length],
     ["blogs","✍ Blogs",(S.blogs||[]).length],
@@ -1392,7 +1415,8 @@ function renderAdmin(){
   ov.innerHTML=`<div class="adm-shell">
     <div class="adm-top">
       <h2>⚙ AHS Control Center</h2>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="adm-timer" id="admTimer" title="1-hour session limit and 5-minute inactivity auto-logout"></span>
         <button class="abtn gold" onclick="downloadJsonBackup()">⬇ Quick Backup</button>
         <button class="abtn" onclick="admLogout()">Lock</button>
         <button class="abtn" onclick="closeAdmin()">✕ Close</button>
@@ -1403,7 +1427,65 @@ function renderAdmin(){
       <div class="adm-main" id="admMain">${renderAdmTab()}</div>
     </div>
   </div>`;
+  if(!admTimerId)startAdmTimers(window.__AHS_SESSION__);
+  updateAdmTimerUI();
 }
+const ADM_SESSION_MS=3600000,ADM_IDLE_MS=300000;
+let admSessionEnd=0,admIdleEnd=0,admTimerId=null,admLoggingOut=false;
+const fmtClock=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),sec=s%60;return String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
+function updateAdmTimerUI(){
+  const el=document.getElementById("admTimer");
+  if(!el||!admAuthed)return;
+  const now=Date.now();
+  const sessLeft=Math.max(0,admSessionEnd-now);
+  const idleLeft=Math.min(sessLeft,Math.max(0,admIdleEnd-now));
+  el.classList.toggle("warn",idleLeft<=60000||sessLeft<=300000);
+  el.innerHTML=`⏱ Session: <b>${fmtClock(sessLeft)}</b> · Idle: <b>${fmtClock(idleLeft)}</b>`;
+}
+function tickAdmTimer(){
+  if(!admAuthed){stopAdmTimers();return}
+  const now=Date.now();
+  if(now>=admSessionEnd){admAutoLogout("1-hour admin session expired. Please log in again.");return}
+  if(now>=admIdleEnd){admAutoLogout("Auto-logged out after 5 minutes of inactivity.");return}
+  updateAdmTimerUI();
+}
+function startAdmTimers(meta){
+  stopAdmTimers();
+  const now=Date.now();
+  admSessionEnd=(meta&&meta.sessionExpiresAt)?Number(meta.sessionExpiresAt):(now+ADM_SESSION_MS);
+  admIdleEnd=Math.min(admSessionEnd,now+ADM_IDLE_MS);
+  window.__AHS_SESSION__={sessionExpiresAt:admSessionEnd,sessionMaxMs:ADM_SESSION_MS,idleTimeoutMs:ADM_IDLE_MS};
+  admTimerId=setInterval(tickAdmTimer,1000);
+  updateAdmTimerUI();
+}
+function stopAdmTimers(){if(admTimerId){clearInterval(admTimerId);admTimerId=null}}
+let admLastPing=0;
+function pingAdmSession(){
+  if(Date.now()-admLastPing<20000)return;
+  admLastPing=Date.now();
+  api("ping").catch(()=>{});
+}
+function resetAdmIdle(){
+  if(!admAuthed||admLoggingOut)return;
+  pingAdmSession();
+  admIdleEnd=Math.min(admSessionEnd||Date.now()+ADM_SESSION_MS,Date.now()+ADM_IDLE_MS);
+  updateAdmTimerUI();
+}
+function handleSessionExpired(msg){
+  stopAdmTimers();
+  admAuthed=false;
+  window.__AHS_SESSION__=null;
+  renderAdmin();
+  toast(msg,true);
+}
+async function admAutoLogout(msg){
+  if(admLoggingOut||!admAuthed)return;
+  admLoggingOut=true;
+  try{await api("logout")}catch{}
+  admLoggingOut=false;
+  handleSessionExpired(msg);
+}
+["click","keydown","input","change","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(admAuthed)resetAdmIdle()},true));
 function setAdmTab(id){admTab=id;editTarget=null;renderAdmin()}
 let editTarget=null;
 function startEdit(type,idx){editTarget={type,idx};renderAdmin();document.getElementById("admMain")?.scrollTo({top:0,behavior:"smooth"})}
@@ -1416,7 +1498,14 @@ async function uploadAdminMedia(fileInputId,photographer,bakeWatermark=true){
   const fd=new FormData();fd.append("media",f);
   return await api("upload_media",fd,true);
 }
-async function admLogout(){try{await api("logout")}catch{}admAuthed=false;renderAdmin()}
+// Closing or reloading the logged-in tab frees the slot straight away.
+window.addEventListener("pagehide",()=>{
+  if(!admAuthed)return;
+  const fd=new FormData();fd.append("tab",ADM_TAB);
+  navigator.sendBeacon("api.php?action=logout",fd);
+});
+window.addEventListener("pageshow",e=>{if(e.persisted&&admAuthed)handleSessionExpired("Please log in again.")});
+async function admLogout(){stopAdmTimers();try{await api("logout")}catch{}admAuthed=false;window.__AHS_SESSION__=null;renderAdmin()}
 
 function renderAdmTab(){
   const ed=editTarget;
@@ -1480,6 +1569,44 @@ function renderAdmTab(){
         <button class="abtn pri" type="submit" style="width:fit-content">Update Password</button>
       </form>
     </div>`;
+
+  if(admTab==="hero"){
+    const hList=getHeroSlides();
+    const item=ed&&ed.type==="hero"?hList[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Hero Slide":"Add Hero Banner Slide (with Picture Upload)"}</h3>
+      <form id="admHeroForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Slide Title (EN)</label><input name="n0" required value="${esc(item?(item.n[0]||""):"")}" placeholder="e.g. Buxa Fort, Alipurduar"></div>
+          <div class="fld"><label>Slide Title (BN)</label><input name="n1" value="${esc(item?(item.n[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Slide Title (HI)</label><input name="n2" value="${esc(item?(item.n[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Badge / Eyebrow (optional)</label><input name="badge" value="${esc(item?(item.badge||""):"")}" placeholder="e.g. Alipurduar district"></div>
+          <div class="fld"><label>Picture URL or Wikimedia File</label><input name="url" value="${esc(item?(item.url||item.f||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Hero Picture (JPG, PNG, WEBP...)</label><input type="file" id="heroFileIn" accept="image/*"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Photographer Credit (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+          <div class="fld"><label>Button Label (optional)</label><input name="ctaLabel" value="${esc(item?(item.ctaLabel||""):"")}" placeholder="Default: Read more"></div>
+          <div class="fld"><label>Button Link URL (optional)</label><input name="ctaUrl" value="${esc(item?(item.ctaUrl||""):"")}" placeholder="e.g. #museum or #notices"></div>
+        </div>
+        <div class="fld"><label>Slide Caption / Description (EN)</label><textarea name="i0" rows="2" required placeholder="Short caption displayed over the hero banner...">${esc(item?(item.i[0]||""):"")}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="abtn pri">${item?"Update Hero Slide":"Add Hero Slide"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:`<button type="button" class="abtn" onclick="resetHeroFromGallery()">↻ Sync from Gallery</button>`}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Active Hero Slides (${hList.length})</h3>
+      <div class="adm-list">${hList.map((p,i)=>`<div class="adm-item">
+        <img src="${esc(psrc(p,320))}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none">
+        <div class="adm-item-info"><b>${esc(p.n[0])}</b> <span style="font-size:12px;color:var(--mut)">${esc(p.badge||"Alipurduar district")} · 📷 ${esc(p.photographer||S.settings.defaultPhotographer)}</span><p style="font-size:12px;color:var(--mut);margin-top:2px">${esc(p.i[0]||"")}</p></div>
+        <div class="adm-item-acts">
+          ${i>0?`<button class="abtn" onclick="moveHero(${i},-1)">▲</button>`:""}
+          ${i<hList.length-1?`<button class="abtn" onclick="moveHero(${i},1)">▼</button>`:""}
+          <button class="abtn" onclick="startEdit('hero',${i})">Edit</button>
+          <button class="abtn dan" onclick="delHero(${i})">Delete</button>
+        </div>
+      </div>`).join("")||'<p style="color:var(--mut)">No hero slides configured.</p>'}</div>
+    </div>`;
+  }
 
   if(admTab==="sections"){
     const item=ed&&ed.type==="section"?S.customSections[ed.idx]:null;
@@ -1839,14 +1966,22 @@ async function delMou(i){S.mous.splice(i,1);await saveState();render();renderAdm
 async function delPubLink(i){S.pubLinks.splice(i,1);await saveState();render();renderAdmin();toast("Publication link deleted")}
 async function delArchive(i){S.articles.splice(i,1);await saveState();render();renderAdmin();toast("Archive entry deleted")}
 async function delResearch(i){getResearchItems().splice(i,1);await saveState();render();renderAdmin();toast("Research archive card deleted")}
+async function moveHero(i,d){const h=getHeroSlides(),j=i+d;[h[i],h[j]]=[h[j],h[i]];await saveState();render();renderAdmin()}
+async function delHero(i){getHeroSlides().splice(i,1);await saveState();render();renderAdmin();toast("Hero slide removed")}
+async function resetHeroFromGallery(){delete S.heroSlides;getHeroSlides();await saveState();render();renderAdmin();toast("Hero slides synced from Gallery")}
 async function resetFactory(){
   if(!confirm("Reset all content, reviews, and settings to factory defaults?"))return;
   try{const res=await api("reset_factory",{});S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}
   catch(err){toast(err.message,true)}
 }
-function downloadJsonBackup(){window.location.href="api.php?action=download_json";toast("Downloading JSON database backup...")}
-function downloadSqlBackup(){window.location.href="api.php?action=download_sql";toast("Downloading SQL database dump...")}
-function exportCsv(kind){window.location.href=`api.php?action=export_csv&kind=${encodeURIComponent(kind)}`;toast("Exporting CSV...")}
+function admDownload(url){
+  const a=document.createElement("a");
+  a.href=`${url}&tab=${ADM_TAB}`;a.download="";
+  document.body.appendChild(a);a.click();a.remove();
+}
+function downloadJsonBackup(){admDownload("api.php?action=download_json");toast("Downloading JSON database backup...")}
+function downloadSqlBackup(){admDownload("api.php?action=download_sql");toast("Downloading SQL database dump...")}
+function exportCsv(kind){admDownload(`api.php?action=export_csv&kind=${encodeURIComponent(kind)}`);toast("Exporting CSV...")}
 
 document.addEventListener("click",e=>{const q=s=>e.target.closest(s);let x;
   if(q("#themeBtn")){const curT=S.settings.theme||"auto";S.settings.theme=curT==="dark"?"light":curT==="light"?"auto":"dark";applyTheme(S.settings.theme);if(map)useLayer(base,0);saveState();toast("Theme: "+S.settings.theme)}
@@ -1947,7 +2082,7 @@ document.addEventListener("submit",async e=>{
       document.getElementById("revOk").textContent=t("revThanks");f.reset();toast("Review submitted for approval");
     }else if(f.id==="admLoginForm"){
       const res=await api("login",{password:document.getElementById("admPassIn").value});
-      S=res.state;admAuthed=true;render();renderAdmin();
+      S=res.state;admAuthed=true;startAdmTimers(res.session);render();renderAdmin();
     }else if(f.id==="admSettingsForm"){
       S.settings.brandTitle=f.brandTitle.value;
       S.settings.footerMotto=f.footerMotto.value;
@@ -2037,6 +2172,19 @@ document.addEventListener("submit",async e=>{
       const obj={id:item?item.id:"res"+Date.now(),t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],desc:[d0,item&&item.desc&&item.desc[1]?item.desc[1]:d0,item&&item.desc&&item.desc[2]?item.desc[2]:d0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
       if(item)list[editTarget.idx]=obj;else list.push(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Research archive card saved");
+    }else if(f.id==="admHeroForm"){
+      const list=getHeroSlides();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("heroFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="hero"?list[editTarget.idx]:null;
+      const imgVal=up?up.url:f.url.value.trim();
+      if(!imgVal){toast("Please provide a picture URL or upload an image",true);return;}
+      const isUrl=/^https?:|^uploads\//i.test(imgVal);
+      const n0=f.n0.value.trim();
+      const i0=f.i0.value.trim();
+      const obj={id:item?item.id:"hero"+Date.now(),f:isUrl?null:imgVal,url:isUrl?imgVal:null,z:item?item.z:"al",badge:f.badge.value.trim(),photographer:pg,ctaLabel:f.ctaLabel.value.trim(),ctaUrl:f.ctaUrl.value.trim(),n:[n0,f.n1.value.trim()||(item&&item.n[1])||n0,f.n2.value.trim()||(item&&item.n[2])||n0],i:[i0,(item&&item.i[1])||i0,(item&&item.i[2])||i0]};
+      if(item)list[editTarget.idx]=obj;else list.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Hero slide saved");
     }else if(f.id==="admAddRevForm"){
       S.reviews.unshift({id:"r"+Date.now(),name:f.name.value.trim(),role:f.role.value.trim()||"Guest",rating:+f.rating.value,status:"approved",featured:false,date:new Date().toISOString().slice(0,10),text:f.text.value.trim()});
       await saveState();render();renderAdmin();toast("Review added");

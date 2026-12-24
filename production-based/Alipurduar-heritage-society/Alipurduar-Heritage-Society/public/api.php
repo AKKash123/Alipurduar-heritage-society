@@ -23,22 +23,42 @@ function read_json_body(): array {
 
 function require_admin(): void {
     if (!is_admin()) {
-        json_out(['ok' => false, 'error' => 'Unauthorized'], 401);
+        json_out(['ok' => false, 'error' => 'Session expired or unauthorized. Please log in again.'], 401);
     }
+    $_SESSION['ahs_last_act'] = time();
+    holds_admin_slot(true);
 }
 
 if ($action === 'login') {
     $body = read_json_body();
     $pass = (string)($body['password'] ?? '');
     if ($pass !== '' && hash_equals((string)$state['settings']['adminPass'], $pass)) {
+        if (admin_tab_id() === '') {
+            json_out(['ok' => false, 'error' => 'Please refresh the page and log in again.'], 400);
+        }
+        if (!claim_admin_slot()) {
+            json_out(['ok' => false, 'error' => 'Admin is already logged in on another tab or device. Log out there first, or try again after 5 minutes of inactivity.'], 409);
+        }
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
+        $now = time();
         $_SESSION['ahs_admin'] = true;
-        json_out(['ok' => true, 'state' => public_site_data($state)]);
+        $_SESSION['ahs_login_at'] = $now;
+        $_SESSION['ahs_last_act'] = $now;
+        json_out(['ok' => true, 'state' => public_site_data($state), 'session' => admin_session_meta()]);
     }
     json_out(['ok' => false, 'error' => 'Incorrect password'], 403);
 }
 
 if ($action === 'logout') {
-    unset($_SESSION['ahs_admin']);
+    release_admin_slot();
+    json_out(['ok' => true]);
+}
+
+// Heartbeat: the browser calls this only while the admin is actually using the page.
+if ($action === 'ping') {
+    require_admin();
     json_out(['ok' => true]);
 }
 

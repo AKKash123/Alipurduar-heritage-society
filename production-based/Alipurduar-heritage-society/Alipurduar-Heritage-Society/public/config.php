@@ -1,13 +1,25 @@
 <?php
 declare(strict_types=1);
 
+define('AHS_SESSION_TTL', 3600); // 1 hour max session lifetime
+define('AHS_IDLE_TTL', 300);     // 5 minutes inactivity timeout
+
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.gc_maxlifetime', (string)AHS_SESSION_TTL);
+    session_set_cookie_params([
+        'lifetime' => AHS_SESSION_TTL,
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
 define('AHS_DATA_DIR', __DIR__ . '/data');
 define('AHS_DATA_FILE', AHS_DATA_DIR . '/site_data.json');
 define('AHS_UPLOAD_DIR', __DIR__ . '/uploads');
+define('AHS_LOCK_FILE', AHS_DATA_DIR . '/admin_lock.json');
+define('AHS_PING_GRACE', 30);    // covers the gap between browser heartbeats
 
 function h(string $s): string {
     return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -308,6 +320,118 @@ function public_site_data(array $data): array {
     return $copy;
 }
 
+/**
+ * Single active admin session.
+ *
+ * Runs $fn on the current lock record while holding an exclusive file lock, so two
+ * logins arriving at the same moment cannot both succeed. $fn receives the record
+ * (or null when nobody holds a live session) and may replace it by reference.
+ */
+function with_admin_lock(callable $fn) {
+    ensure_dirs();
+    $fp = fopen(AHS_LOCK_FILE, 'c+');
+    if ($fp === false || !flock($fp, LOCK_EX)) {
+        throw new RuntimeException('Cannot open the admin lock file. Check that data/ is writable.');
+    }
+    try {
+        $rec = json_decode((string)stream_get_contents($fp), true);
+        $now = time();
+        if (!is_array($rec) || empty($rec['token'])
+            || ($now - (int)($rec['login_at'] ?? 0)) > AHS_SESSION_TTL
+            || ($now - (int)($rec['last_seen'] ?? 0)) > AHS_IDLE_TTL + AHS_PING_GRACE) {
+            $rec = null;
+        }
+        $before = $rec;
+        $result = $fn($rec);
+        if ($rec !== $before) {
+            ftruncate($fp, 0);
+            rewind($fp);
+            if ($rec !== null && fwrite($fp, (string)json_encode($rec)) === false) {
+                throw new RuntimeException('Cannot write the admin lock file.');
+            }
+            fflush($fp);
+        }
+        return $result;
+    } finally {
+        flock($fp, LOCK_UN);
+        fclose($fp);
+    }
+}
+
+/** Random ID of the browser tab making this request (header, or a field for downloads and beacons). */
+function admin_tab_id(): string {
+    return (string)($_SERVER['HTTP_X_AHS_TAB'] ?? $_POST['tab'] ?? $_GET['tab'] ?? '');
+}
+
+/** The slot belongs to one tab of one browser session, so both go into the hash. */
+function admin_token_hash(): string {
+    return hash('sha256', (string)($_SESSION['ahs_token'] ?? '') . '|' . admin_tab_id());
+}
+
+/** Claims the admin slot for this tab. Returns false if another tab or device holds it. */
+function claim_admin_slot(): bool {
+    return with_admin_lock(function (&$rec): bool {
+        if ($rec !== null && !hash_equals((string)$rec['token'], admin_token_hash())) {
+            return false;
+        }
+        if (empty($_SESSION['ahs_token'])) {
+            $_SESSION['ahs_token'] = bin2hex(random_bytes(32));
+        }
+        $now = time();
+        $rec = ['token' => admin_token_hash(), 'login_at' => $now, 'last_seen' => $now];
+        return true;
+    });
+}
+
+/** True if this tab still holds the slot. $touch records activity. */
+function holds_admin_slot(bool $touch = false): bool {
+    return with_admin_lock(function (&$rec) use ($touch): bool {
+        if ($rec === null || !hash_equals((string)$rec['token'], admin_token_hash())) {
+            return false;
+        }
+        if ($touch) {
+            $rec['last_seen'] = time();
+        }
+        return true;
+    });
+}
+
+function release_admin_slot(): void {
+    $keep = with_admin_lock(function (&$rec): bool {
+        if ($rec !== null && !hash_equals((string)$rec['token'], admin_token_hash())) {
+            return true;
+        }
+        $rec = null;
+        return false;
+    });
+    if ($keep) {
+        return;
+    }
+    unset($_SESSION['ahs_admin'], $_SESSION['ahs_login_at'], $_SESSION['ahs_last_act'], $_SESSION['ahs_token']);
+}
+
 function is_admin(): bool {
-    return !empty($_SESSION['ahs_admin']);
+    if (empty($_SESSION['ahs_admin'])) {
+        return false;
+    }
+    $now = time();
+    $loginAt = (int)($_SESSION['ahs_login_at'] ?? 0);
+    $lastAct = (int)($_SESSION['ahs_last_act'] ?? 0);
+    if (!$loginAt || ($now - $loginAt) > AHS_SESSION_TTL || !$lastAct || ($now - $lastAct) > AHS_IDLE_TTL + AHS_PING_GRACE) {
+        release_admin_slot();
+        return false;
+    }
+    return holds_admin_slot();
+}
+
+function admin_session_meta(): ?array {
+    if (!is_admin()) {
+        return null;
+    }
+    $loginAt = (int)$_SESSION['ahs_login_at'];
+    return [
+        'sessionExpiresAt' => ($loginAt + AHS_SESSION_TTL) * 1000,
+        'sessionMaxMs'     => AHS_SESSION_TTL * 1000,
+        'idleTimeoutMs'    => AHS_IDLE_TTL * 1000,
+    ];
 }

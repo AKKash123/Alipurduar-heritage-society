@@ -1,0 +1,29 @@
+Options -Indexes
+
+ErrorDocument 403 /public/error.php?code=403
+ErrorDocument 404 /public/error.php?code=404
+ErrorDocument 500 /public/error.php?code=500
+ErrorDocument 503 /public/error.php?code=503
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct access to sensitive directories and files
+    RewriteRule ^(app|config|database|storage|legacy)(/|$) - [F,L]
+    RewriteRule ^(\.env|\.env\.example|composer\.json)$ - [F,L]
+
+    # Route everything else to public/
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteCond %{REQUEST_URI} !/public/
+    RewriteRule ^(.*)$ public/$1 [L]
+</IfModule>
+
+<FilesMatch "\.(json|sql|log|env)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
