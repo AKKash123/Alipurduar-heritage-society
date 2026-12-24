@@ -3,6 +3,14 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 
 $action = $_GET['action'] ?? '';
+// One request at a time may read and change the database (released when the script ends).
+ensure_dirs();
+$dbLock = fopen(AHS_DATA_DIR . '/site.lock', 'c');
+if ($dbLock === false || !flock($dbLock, LOCK_EX)) {
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    exit('{"ok":false,"error":"The data folder is not writable."}');
+}
 $state = load_site_data();
 
 function json_out(array $payload, int $code = 200): void {
@@ -46,6 +54,7 @@ if ($action === 'login') {
         $_SESSION['ahs_admin'] = true;
         $_SESSION['ahs_login_at'] = $now;
         $_SESSION['ahs_last_act'] = $now;
+        remember_seen($state);
         json_out(['ok' => true, 'state' => public_site_data($state), 'session' => admin_session_meta()]);
     }
     json_out(['ok' => false, 'error' => 'Incorrect password'], 403);
@@ -113,6 +122,7 @@ if ($action === 'save_state') {
     }
     $currentPass = $state['settings']['adminPass'];
     $body['settings']['adminPass'] = $currentPass;
+    $body = keep_new_entries($body, $state);
     if (!save_site_data($body)) {
         json_out(['ok' => false, 'error' => 'Failed to write site_data.json'], 500);
     }
@@ -163,6 +173,7 @@ if ($action === 'reset_factory') {
     $def = get_default_state();
     $def['settings']['adminPass'] = $state['settings']['adminPass'];
     save_site_data($def);
+    remember_seen($def);
     json_out(['ok' => true, 'state' => public_site_data($def)]);
 }
 
@@ -179,6 +190,7 @@ if ($action === 'restore_backup') {
         $restored['settings']['adminPass'] = $state['settings']['adminPass'];
     }
     save_site_data($restored);
+    remember_seen($restored);
     json_out(['ok' => true, 'state' => public_site_data($restored)]);
 }
 

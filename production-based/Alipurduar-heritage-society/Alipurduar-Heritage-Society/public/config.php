@@ -311,7 +311,13 @@ function save_site_data(array $data): bool {
     if ($json === false) {
         return false;
     }
-    return file_put_contents(AHS_DATA_FILE, $json, LOCK_EX) !== false;
+    // Write a temporary file and rename it, so no request ever reads a half-written database.
+    $tmp = AHS_DATA_FILE . '.' . bin2hex(random_bytes(6)) . '.tmp';
+    if (file_put_contents($tmp, $json) !== strlen($json) || !rename($tmp, AHS_DATA_FILE)) {
+        @unlink($tmp);
+        return false;
+    }
+    return true;
 }
 
 function public_site_data(array $data): array {
@@ -408,6 +414,35 @@ function release_admin_slot(): void {
         return;
     }
     unset($_SESSION['ahs_admin'], $_SESSION['ahs_login_at'], $_SESSION['ahs_last_act'], $_SESSION['ahs_token']);
+}
+
+/** What a visitor may see: no inquiries and no unapproved reviews. */
+function visitor_site_data(array $data): array {
+    $copy = public_site_data($data);
+    $copy['contacts'] = [];
+    $copy['reviews'] = array_values(array_filter($copy['reviews'] ?? [], fn($r) => ($r['status'] ?? '') === 'approved'));
+    return $copy;
+}
+
+function entry_key(array $e): string {
+    return isset($e['id']) ? 'id:' . $e['id'] : sha1(($e['email'] ?? '') . '|' . ($e['msg'] ?? '') . '|' . ($e['date'] ?? ''));
+}
+
+/** Notes which reviews and inquiries the admin's browser has received. */
+function remember_seen(array $data): void {
+    foreach (['reviews', 'contacts'] as $k) {
+        $_SESSION['ahs_seen'][$k] = array_map('entry_key', $data[$k] ?? []);
+    }
+}
+
+/** Keeps entries that visitors sent after the admin loaded the data, so a save cannot erase them. */
+function keep_new_entries(array $body, array $current): array {
+    foreach (['reviews', 'contacts'] as $k) {
+        $have = array_merge($_SESSION['ahs_seen'][$k] ?? [], array_map('entry_key', $body[$k] ?? []));
+        $new = array_filter($current[$k] ?? [], fn($e) => !in_array(entry_key($e), $have, true));
+        $body[$k] = array_merge(array_values($new), $body[$k] ?? []);
+    }
+    return $body;
 }
 
 function is_admin(): bool {

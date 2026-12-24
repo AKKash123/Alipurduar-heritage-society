@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/config.php';
 $siteState = load_site_data();
-$publicState = public_site_data($siteState);
+$publicState = visitor_site_data($siteState);
 $isAdmin = is_admin();
 $sessionMeta = admin_session_meta();
 
