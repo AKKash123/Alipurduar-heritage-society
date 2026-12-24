@@ -1,7 +1,17 @@
 <?php
 declare(strict_types=1);
 
+define('AHS_SESSION_TTL', 3600); // 1 hour max session lifetime
+define('AHS_IDLE_TTL', 300);     // 5 minutes inactivity timeout
+
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.gc_maxlifetime', (string)AHS_SESSION_TTL);
+    session_set_cookie_params([
+        'lifetime' => AHS_SESSION_TTL,
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
@@ -309,5 +319,27 @@ function public_site_data(array $data): array {
 }
 
 function is_admin(): bool {
-    return !empty($_SESSION['ahs_admin']);
+    if (empty($_SESSION['ahs_admin'])) {
+        return false;
+    }
+    $now = time();
+    $loginAt = (int)($_SESSION['ahs_login_at'] ?? 0);
+    $lastAct = (int)($_SESSION['ahs_last_act'] ?? 0);
+    if (!$loginAt || ($now - $loginAt) > AHS_SESSION_TTL || !$lastAct || ($now - $lastAct) > AHS_IDLE_TTL) {
+        unset($_SESSION['ahs_admin'], $_SESSION['ahs_login_at'], $_SESSION['ahs_last_act']);
+        return false;
+    }
+    return true;
+}
+
+function admin_session_meta(): ?array {
+    if (!is_admin()) {
+        return null;
+    }
+    $loginAt = (int)$_SESSION['ahs_login_at'];
+    return [
+        'sessionExpiresAt' => ($loginAt + AHS_SESSION_TTL) * 1000,
+        'sessionMaxMs'     => AHS_SESSION_TTL * 1000,
+        'idleTimeoutMs'    => AHS_IDLE_TTL * 1000,
+    ];
 }

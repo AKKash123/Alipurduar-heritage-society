@@ -11,7 +11,9 @@ const DATA_FILE = path.join(DATA_DIR, 'site_data.json');
 const UPLOAD_DIR = path.join(ROOT, 'uploads');
 const PORT = process.env.PORT || 8000;
 
-const sessions = new Set();
+const SESSION_MAX_MS = 3600 * 1000; // 1 hour max session lifetime
+const IDLE_MAX_MS = 5 * 60 * 1000;  // 5 minutes inactivity timeout
+const sessions = new Map();
 
 function ensureDirs() {
   if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -151,9 +153,32 @@ function parseCookies(req) {
   return out;
 }
 
-function isAuthed(req) {
+function getSession(req, touch = false) {
   const c = parseCookies(req);
-  return c.ahs_sid && sessions.has(c.ahs_sid);
+  if (!c.ahs_sid) return null;
+  const s = sessions.get(c.ahs_sid);
+  if (!s) return null;
+  const now = Date.now();
+  if ((now - s.loginAt) > SESSION_MAX_MS || (now - s.lastActive) > IDLE_MAX_MS) {
+    sessions.delete(c.ahs_sid);
+    return null;
+  }
+  if (touch) s.lastActive = now;
+  return s;
+}
+
+function isAuthed(req, touch = false) {
+  return !!getSession(req, touch);
+}
+
+function getSessionMeta(req) {
+  const s = getSession(req, false);
+  if (!s) return null;
+  return {
+    sessionExpiresAt: s.loginAt + SESSION_MAX_MS,
+    sessionMaxMs: SESSION_MAX_MS,
+    idleTimeoutMs: IDLE_MAX_MS,
+  };
 }
 
 function readBody(req) {
@@ -197,9 +222,14 @@ const server = http.createServer(async (req, res) => {
       const body = JSON.parse((await readBody(req)).toString('utf8') || '{}');
       if (body.password && body.password === state.settings.adminPass) {
         const sid = crypto.randomBytes(16).toString('hex');
-        sessions.add(sid);
-        return sendJson(res, 200, { ok: true, state: publicData(state) }, {
-          'Set-Cookie': `ahs_sid=${sid}; HttpOnly; Path=/; SameSite=Lax`,
+        const now = Date.now();
+        sessions.set(sid, { loginAt: now, lastActive: now });
+        return sendJson(res, 200, {
+          ok: true,
+          state: publicData(state),
+          session: { sessionExpiresAt: now + SESSION_MAX_MS, sessionMaxMs: SESSION_MAX_MS, idleTimeoutMs: IDLE_MAX_MS },
+        }, {
+          'Set-Cookie': `ahs_sid=${sid}; HttpOnly; Path=/; Max-Age=3600; SameSite=Lax`,
         });
       }
       return sendJson(res, 403, { ok: false, error: 'Incorrect password' });
@@ -231,7 +261,7 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    if (!authed) return sendJson(res, 401, { ok: false, error: 'Unauthorized' });
+    if (!isAuthed(req, true)) return sendJson(res, 401, { ok: false, error: 'Session expired or unauthorized. Please log in again.' });
 
     if (action === 'save_state') {
       const b = JSON.parse((await readBody(req)).toString('utf8') || '{}');
@@ -367,6 +397,7 @@ const server = http.createServer(async (req, res) => {
     const state = loadData();
     const pub = publicData(state);
     const authed = isAuthed(req);
+    const sessionMeta = getSessionMeta(req);
     const escAttr = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const seoTitle = escAttr('Alipurduar Heritage Society – Digital Museum');
     const seoDesc = escAttr((pub.settings.about && pub.settings.about[0]) || 'Preserving the History, Heritage and Collective Memory of Alipurduar');
@@ -381,6 +412,7 @@ const server = http.createServer(async (req, res) => {
     html = html.replace(/<\?=\s*htmlspecialchars\(\$ogImage[^)]*\)\s*\?>/g, ogImage);
     html = html.replace(/<\?=\s*json_encode\(\$publicState.*?\)\s*\?>/, JSON.stringify(pub));
     html = html.replace(/<\?=\s*\$isAdmin\s*\?\s*'true'\s*:\s*'false'\s*\?>/, authed ? 'true' : 'false');
+    html = html.replace(/<\?=\s*json_encode\(\$sessionMeta\)\s*\?>/, JSON.stringify(sessionMeta));
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     return res.end(html);
   }

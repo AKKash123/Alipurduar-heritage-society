@@ -3,6 +3,7 @@ require_once __DIR__ . '/config.php';
 $siteState = load_site_data();
 $publicState = public_site_data($siteState);
 $isAdmin = is_admin();
+$sessionMeta = admin_session_meta();
 
 // Build canonical URL & dynamic SEO / Open Graph values
 $scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
@@ -485,6 +486,10 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .adm-shell{width:100%;max-width:1240px;height:min(92vh,880px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .adm-top{background:var(--g2);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)}
 .adm-top h2{font:700 17px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.adm-timer{font:600 12px/1 'Noto Sans',system-ui,sans-serif;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(229,167,59,.35);color:#d6e5de;white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm-timer b{color:var(--gold)}
+.adm-timer.warn{border-color:#e56b5d;background:rgba(185,56,44,.25);color:#ffd6d1}
+.adm-timer.warn b{color:#ff9e92}
 .adm-body{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr}
 .adm-nav{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
 .adm-nav button{text-align:left;padding:10px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s}
@@ -636,6 +641,7 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 <script>
 window.__AHS_STATE__ = <?= json_encode($publicState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 window.__AHS_AUTHED__ = <?= $isAdmin ? 'true' : 'false' ?>;
+window.__AHS_SESSION__ = <?= json_encode($sessionMeta) ?>;
 
 const T={
   tag:["Preserving the History, Heritage and Collective Memory of Alipurduar","আলিপুরদুয়ারের ইতিহাস, ঐতিহ্য ও সম্মিলিত স্মৃতির সংরক্ষণ","अलीपुरद्वार के इतिहास, विरासत और सामूहिक स्मृति का संरक्षण"],
@@ -709,6 +715,9 @@ async function api(action, body = null, isForm = false) {
   }
   const res = await fetch(`api.php?action=${encodeURIComponent(action)}`, opts);
   const data = await res.json();
+  if (res.status === 401 && admAuthed && action !== "logout" && action !== "login") {
+    handleSessionExpired(data.error || "Session expired. Please log in again.");
+  }
   if (!res.ok || !data.ok) throw new Error(data.error || "Request failed");
   return data;
 }
@@ -1404,7 +1413,8 @@ function renderAdmin(){
   ov.innerHTML=`<div class="adm-shell">
     <div class="adm-top">
       <h2>⚙ AHS Control Center</h2>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="adm-timer" id="admTimer" title="1-hour session limit and 5-minute inactivity auto-logout"></span>
         <button class="abtn gold" onclick="downloadJsonBackup()">⬇ Quick Backup</button>
         <button class="abtn" onclick="admLogout()">Lock</button>
         <button class="abtn" onclick="closeAdmin()">✕ Close</button>
@@ -1415,7 +1425,58 @@ function renderAdmin(){
       <div class="adm-main" id="admMain">${renderAdmTab()}</div>
     </div>
   </div>`;
+  if(!admTimerId)startAdmTimers(window.__AHS_SESSION__);
+  updateAdmTimerUI();
 }
+const ADM_SESSION_MS=3600000,ADM_IDLE_MS=300000;
+let admSessionEnd=0,admIdleEnd=0,admTimerId=null,admLoggingOut=false;
+const fmtClock=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),sec=s%60;return String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
+function updateAdmTimerUI(){
+  const el=document.getElementById("admTimer");
+  if(!el||!admAuthed)return;
+  const now=Date.now();
+  const sessLeft=Math.max(0,admSessionEnd-now);
+  const idleLeft=Math.min(sessLeft,Math.max(0,admIdleEnd-now));
+  el.classList.toggle("warn",idleLeft<=60000||sessLeft<=300000);
+  el.innerHTML=`⏱ Session: <b>${fmtClock(sessLeft)}</b> · Idle: <b>${fmtClock(idleLeft)}</b>`;
+}
+function tickAdmTimer(){
+  if(!admAuthed){stopAdmTimers();return}
+  const now=Date.now();
+  if(now>=admSessionEnd){admAutoLogout("1-hour admin session expired. Please log in again.");return}
+  if(now>=admIdleEnd){admAutoLogout("Auto-logged out after 5 minutes of inactivity.");return}
+  updateAdmTimerUI();
+}
+function startAdmTimers(meta){
+  stopAdmTimers();
+  const now=Date.now();
+  admSessionEnd=(meta&&meta.sessionExpiresAt)?Number(meta.sessionExpiresAt):(now+ADM_SESSION_MS);
+  admIdleEnd=Math.min(admSessionEnd,now+ADM_IDLE_MS);
+  window.__AHS_SESSION__={sessionExpiresAt:admSessionEnd,sessionMaxMs:ADM_SESSION_MS,idleTimeoutMs:ADM_IDLE_MS};
+  admTimerId=setInterval(tickAdmTimer,1000);
+  updateAdmTimerUI();
+}
+function stopAdmTimers(){if(admTimerId){clearInterval(admTimerId);admTimerId=null}}
+function resetAdmIdle(){
+  if(!admAuthed)return;
+  admIdleEnd=Math.min(admSessionEnd||Date.now()+ADM_SESSION_MS,Date.now()+ADM_IDLE_MS);
+  updateAdmTimerUI();
+}
+function handleSessionExpired(msg){
+  stopAdmTimers();
+  admAuthed=false;
+  window.__AHS_SESSION__=null;
+  renderAdmin();
+  toast(msg,true);
+}
+async function admAutoLogout(msg){
+  if(admLoggingOut||!admAuthed)return;
+  admLoggingOut=true;
+  try{await api("logout")}catch{}
+  admLoggingOut=false;
+  handleSessionExpired(msg);
+}
+["click","keydown","input","change","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(admAuthed)resetAdmIdle()},true));
 function setAdmTab(id){admTab=id;editTarget=null;renderAdmin()}
 let editTarget=null;
 function startEdit(type,idx){editTarget={type,idx};renderAdmin();document.getElementById("admMain")?.scrollTo({top:0,behavior:"smooth"})}
@@ -1428,7 +1489,7 @@ async function uploadAdminMedia(fileInputId,photographer,bakeWatermark=true){
   const fd=new FormData();fd.append("media",f);
   return await api("upload_media",fd,true);
 }
-async function admLogout(){try{await api("logout")}catch{}admAuthed=false;renderAdmin()}
+async function admLogout(){stopAdmTimers();try{await api("logout")}catch{}admAuthed=false;window.__AHS_SESSION__=null;renderAdmin()}
 
 function renderAdmTab(){
   const ed=editTarget;
@@ -2000,7 +2061,7 @@ document.addEventListener("submit",async e=>{
       document.getElementById("revOk").textContent=t("revThanks");f.reset();toast("Review submitted for approval");
     }else if(f.id==="admLoginForm"){
       const res=await api("login",{password:document.getElementById("admPassIn").value});
-      S=res.state;admAuthed=true;render();renderAdmin();
+      S=res.state;admAuthed=true;startAdmTimers(res.session);render();renderAdmin();
     }else if(f.id==="admSettingsForm"){
       S.settings.brandTitle=f.brandTitle.value;
       S.settings.footerMotto=f.footerMotto.value;
