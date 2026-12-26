@@ -142,7 +142,10 @@ if ($action === 'upload_image' || $action === 'upload_media') {
         json_out(['ok' => false, 'error' => 'Failed to save uploaded file'], 500);
     }
     $mediaType = in_array($ext, $vidExts, true) ? 'video' : (in_array($ext, $docExts, true) ? 'doc' : 'image');
-    json_out(['ok' => true, 'url' => 'uploads/' . $filename, 'mediaType' => $mediaType]);
+    $bytes = @file_get_contents($dest);
+    $mime = guess_media_mime($filename, (string)($file['type'] ?? 'application/octet-stream'));
+    $savedSql = is_string($bytes) ? save_media_to_sql($filename, $mime, $mediaType, $bytes) : false;
+    json_out(['ok' => true, 'url' => 'uploads/' . $filename, 'mediaType' => $mediaType, 'savedToSql' => $savedSql]);
 }
 
 if ($action === 'reset_factory') {
@@ -188,6 +191,22 @@ if ($action === 'download_sql') {
     echo "CREATE TABLE IF NOT EXISTS ahs_database (id INT PRIMARY KEY, payload LONGTEXT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n";
     echo "DELETE FROM ahs_database WHERE id = 1;\n";
     echo "INSERT INTO ahs_database (id, payload) VALUES (1, " . $escSql(json_encode($state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . ");\n";
+    echo "CREATE TABLE IF NOT EXISTS ahs_media (id INT AUTO_INCREMENT PRIMARY KEY, filename VARCHAR(255) NOT NULL UNIQUE, mime_type VARCHAR(128) NOT NULL, media_type VARCHAR(32) NOT NULL DEFAULT 'image', file_size INT NOT NULL DEFAULT 0, data LONGBLOB NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n";
+    if (is_dir(AHS_UPLOAD_DIR)) {
+        foreach (scandir(AHS_UPLOAD_DIR) ?: [] as $fn) {
+            if ($fn === '.' || $fn === '..' || $fn === '.gitkeep' || str_starts_with($fn, '.')) continue;
+            $fp = AHS_UPLOAD_DIR . '/' . $fn;
+            if (!is_file($fp) || filesize($fp) > 16 * 1024 * 1024) continue;
+            $raw = file_get_contents($fp);
+            if ($raw === false) continue;
+            $ext = strtolower(pathinfo($fn, PATHINFO_EXTENSION));
+            $mt = in_array($ext, ['mp4','webm','ogg','mov','m4v','avi','mkv'], true) ? 'video' : ($ext === 'pdf' ? 'doc' : 'image');
+            $mime = guess_media_mime($fn);
+            echo "INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data) VALUES ("
+                . $escSql($fn) . ", " . $escSql($mime) . ", " . $escSql($mt) . ", " . strlen($raw)
+                . ", UNHEX('" . bin2hex($raw) . "')) ON DUPLICATE KEY UPDATE data = VALUES(data);\n";
+        }
+    }
     exit;
 }
 

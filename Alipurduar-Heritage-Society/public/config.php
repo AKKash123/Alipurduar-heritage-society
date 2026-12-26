@@ -18,6 +18,216 @@ if (session_status() === PHP_SESSION_NONE) {
 define('AHS_DATA_DIR', __DIR__ . '/data');
 define('AHS_DATA_FILE', AHS_DATA_DIR . '/site_data.json');
 define('AHS_UPLOAD_DIR', __DIR__ . '/uploads');
+define('AHS_SQLITE_FILE', AHS_DATA_DIR . '/media.sqlite');
+
+function load_env_file(): void {
+    static $loaded = false;
+    if ($loaded) return;
+    $loaded = true;
+    $envPath = dirname(__DIR__) . '/.env';
+    if (!is_file($envPath) || !is_readable($envPath)) return;
+    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (!is_array($lines)) return;
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+        [$k, $v] = explode('=', $line, 2);
+        $k = trim($k);
+        $v = trim($v, " \t\n\r\0\x0B\"'");
+        if ($k !== '' && getenv($k) === false) {
+            putenv("$k=$v");
+            $_ENV[$k] = $v;
+        }
+    }
+}
+
+function get_mysql_pdo(): ?PDO {
+    static $checked = false;
+    static $pdo = null;
+    if ($checked) return $pdo;
+    $checked = true;
+    load_env_file();
+    $dbFile = dirname(__DIR__) . '/app/Config/Database.php';
+    if (!is_file($dbFile)) return null;
+    require_once $dbFile;
+    try {
+        $pdo = \App\Config\Database::getConnection();
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ahs_database (
+            id INT PRIMARY KEY,
+            payload LONGTEXT NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ahs_media (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            filename VARCHAR(255) NOT NULL UNIQUE,
+            mime_type VARCHAR(128) NOT NULL,
+            media_type VARCHAR(32) NOT NULL DEFAULT 'image',
+            file_size INT NOT NULL DEFAULT 0,
+            data LONGBLOB NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) {
+        $pdo = null;
+    }
+    return $pdo;
+}
+
+function get_sqlite_pdo(): ?PDO {
+    static $checked = false;
+    static $pdo = null;
+    if ($checked) return $pdo;
+    $checked = true;
+    if (!extension_loaded('pdo_sqlite')) return null;
+    try {
+        ensure_dirs();
+        $pdo = new PDO('sqlite:' . AHS_SQLITE_FILE);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ahs_media (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            filename TEXT NOT NULL UNIQUE,
+            mime_type TEXT NOT NULL,
+            media_type TEXT NOT NULL DEFAULT 'image',
+            file_size INTEGER NOT NULL DEFAULT 0,
+            data BLOB NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )");
+    } catch (Throwable $e) {
+        $pdo = null;
+    }
+    return $pdo;
+}
+
+function guess_media_mime(string $filename, string $fallback = 'application/octet-stream'): string {
+    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    $map = [
+        'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
+        'webp' => 'image/webp', 'gif' => 'image/gif', 'bmp' => 'image/bmp',
+        'svg' => 'image/svg+xml', 'avif' => 'image/avif',
+        'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogg' => 'video/ogg',
+        'mov' => 'video/quicktime', 'm4v' => 'video/x-m4v', 'avi' => 'video/x-msvideo',
+        'mkv' => 'video/x-matroska', 'pdf' => 'application/pdf',
+    ];
+    return $map[$ext] ?? $fallback;
+}
+
+function save_media_to_sql(string $filename, string $mime, string $mediaType, string $bytes): bool {
+    $saved = false;
+    $size = strlen($bytes);
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            $stmt = $mysql->prepare(
+                "INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data)
+                 VALUES (:fn, :mt, :tp, :sz, :dt)
+                 ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), media_type = VALUES(media_type), file_size = VALUES(file_size), data = VALUES(data)"
+            );
+            $stmt->bindValue(':fn', $filename);
+            $stmt->bindValue(':mt', $mime);
+            $stmt->bindValue(':tp', $mediaType);
+            $stmt->bindValue(':sz', $size, PDO::PARAM_INT);
+            $stmt->bindValue(':dt', $bytes, PDO::PARAM_LOB);
+            $stmt->execute();
+            $saved = true;
+        } catch (Throwable $e) {
+            // Fall through to SQLite fallback
+        }
+    }
+    $sqlite = get_sqlite_pdo();
+    if ($sqlite) {
+        try {
+            $stmt = $sqlite->prepare(
+                "INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data)
+                 VALUES (:fn, :mt, :tp, :sz, :dt)
+                 ON CONFLICT(filename) DO UPDATE SET mime_type = excluded.mime_type, media_type = excluded.media_type, file_size = excluded.file_size, data = excluded.data"
+            );
+            $stmt->bindValue(':fn', $filename);
+            $stmt->bindValue(':mt', $mime);
+            $stmt->bindValue(':tp', $mediaType);
+            $stmt->bindValue(':sz', $size, PDO::PARAM_INT);
+            $stmt->bindValue(':dt', $bytes, PDO::PARAM_LOB);
+            $stmt->execute();
+            $saved = true;
+        } catch (Throwable $e) {
+            // Ignore
+        }
+    }
+    return $saved;
+}
+
+function load_media_from_sql(string $filename): ?array {
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            $stmt = $mysql->prepare("SELECT mime_type, media_type, data FROM ahs_media WHERE filename = :fn LIMIT 1");
+            $stmt->execute([':fn' => $filename]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row && isset($row['data'])) {
+                return $row;
+            }
+        } catch (Throwable $e) {
+            // Fall through
+        }
+    }
+    $sqlite = get_sqlite_pdo();
+    if ($sqlite) {
+        try {
+            $stmt = $sqlite->prepare("SELECT mime_type, media_type, data FROM ahs_media WHERE filename = :fn LIMIT 1");
+            $stmt->execute([':fn' => $filename]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row && isset($row['data'])) {
+                return $row;
+            }
+        } catch (Throwable $e) {
+            // Ignore
+        }
+    }
+    return null;
+}
+
+function sync_state_to_mysql(PDO $pdo, array $data, string $json): void {
+    $stmt = $pdo->prepare("INSERT INTO ahs_database (id, payload) VALUES (1, :p) ON DUPLICATE KEY UPDATE payload = VALUES(payload)");
+    $stmt->execute([':p' => $json]);
+    try {
+        $tbls = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
+        if (in_array('ahs_members', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_members");
+            $st = $pdo->prepare("INSERT INTO ahs_members (id, name, designation, member_group, bio, photo, photographer) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['members'] ?? [] as $m) {
+                $st->execute([$m['id'] ?? '', $m['name'] ?? '', $m['designation'] ?? '', $m['group'] ?? 'member', $m['bio'] ?? '', $m['photo'] ?? '', $m['photographer'] ?? '']);
+            }
+        }
+        if (in_array('ahs_notices', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_notices");
+            $st = $pdo->prepare("INSERT INTO ahs_notices (id, notice_date, category, pinned, title_en, body_en, media, photographer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['notices'] ?? [] as $n) {
+                $st->execute([$n['id'] ?? '', $n['date'] ?? '', $n['category'] ?? '', !empty($n['pinned']) ? 1 : 0, $n['t'][0] ?? '', $n['b'][0] ?? '', $n['pdf'] ?? ($n['media'] ?? ''), $n['photographer'] ?? '']);
+            }
+        }
+        if (in_array('ahs_blogs', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_blogs");
+            $st = $pdo->prepare("INSERT INTO ahs_blogs (id, title, author, blog_date, category, media, photographer, content) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['blogs'] ?? [] as $b) {
+                $st->execute([$b['id'] ?? '', $b['title'] ?? '', $b['author'] ?? '', $b['date'] ?? '', $b['category'] ?? '', $b['media'] ?? '', $b['photographer'] ?? '', is_array($b['content'] ?? null) ? implode("\n\n", $b['content']) : ($b['content'] ?? '')]);
+            }
+        }
+        if (in_array('ahs_mous', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_mous");
+            $st = $pdo->prepare("INSERT INTO ahs_mous (id, title, partner, mou_date, status, summary, media) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['mous'] ?? [] as $m) {
+                $st->execute([$m['id'] ?? '', $m['title'] ?? '', $m['partner'] ?? '', $m['date'] ?? '', $m['status'] ?? '', $m['summary'] ?? '', $m['media'] ?? '']);
+            }
+        }
+        if (in_array('ahs_reviews', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_reviews");
+            $st = $pdo->prepare("INSERT INTO ahs_reviews (id, name, role, rating, status, featured, review_date, text) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['reviews'] ?? [] as $r) {
+                $st->execute([$r['id'] ?? '', $r['name'] ?? '', $r['role'] ?? '', (int)($r['rating'] ?? 5), $r['status'] ?? 'pending', !empty($r['featured']) ? 1 : 0, $r['date'] ?? '', $r['text'] ?? '']);
+            }
+        }
+    } catch (Throwable $e) {
+        // Non-fatal if normalized tables don't exist
+    }
+}
 
 function h(string $s): string {
     return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -289,13 +499,30 @@ function ensure_dirs(): void {
 function load_site_data(): array {
     ensure_dirs();
     $def = get_default_state();
-    if (!file_exists(AHS_DATA_FILE)) {
-        save_site_data($def);
-        return $def;
+    $decoded = null;
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            $row = $mysql->query("SELECT payload FROM ahs_database WHERE id = 1 LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            if ($row && !empty($row['payload'])) {
+                $tmp = json_decode((string)$row['payload'], true);
+                if (is_array($tmp)) {
+                    $decoded = $tmp;
+                }
+            }
+        } catch (Throwable $e) {
+            // Fallback to JSON file
+        }
     }
-    $raw = file_get_contents(AHS_DATA_FILE);
-    $decoded = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($decoded) && file_exists(AHS_DATA_FILE)) {
+        $raw = file_get_contents(AHS_DATA_FILE);
+        $tmp = is_string($raw) ? json_decode($raw, true) : null;
+        if (is_array($tmp)) {
+            $decoded = $tmp;
+        }
+    }
     if (!is_array($decoded)) {
+        save_site_data($def);
         return $def;
     }
     $decoded['settings'] = array_merge($def['settings'], $decoded['settings'] ?? []);
@@ -309,7 +536,17 @@ function save_site_data(array $data): bool {
     if ($json === false) {
         return false;
     }
-    return file_put_contents(AHS_DATA_FILE, $json, LOCK_EX) !== false;
+    $ok = file_put_contents(AHS_DATA_FILE, $json, LOCK_EX) !== false;
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            sync_state_to_mysql($mysql, $data, $json);
+            $ok = true;
+        } catch (Throwable $e) {
+            // Keep JSON result
+        }
+    }
+    return $ok;
 }
 
 function public_site_data(array $data): array {

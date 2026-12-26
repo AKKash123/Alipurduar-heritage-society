@@ -199,7 +199,9 @@ const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.png': 'image/png', '.webp': 'image/webp',
-  '.gif': 'image/gif', '.svg': 'image/svg+xml',
+  '.gif': 'image/gif', '.bmp': 'image/bmp', '.svg': 'image/svg+xml', '.avif': 'image/avif',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.ogg': 'video/ogg', '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v', '.avi': 'video/x-msvideo', '.mkv': 'video/x-matroska',
   '.css': 'text/css', '.js': 'application/javascript',
   '.json': 'application/json', '.pdf': 'application/pdf',
 };
@@ -337,10 +339,24 @@ const server = http.createServer(async (req, res) => {
     if (action === 'download_sql') {
       const dt = new Date().toISOString().slice(0, 10);
       const escSql = v => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/\r/g, '\\r').replace(/\n/g, '\\n') + "'";
-      const sql = `-- Alipurduar Heritage Society Database Backup (${dt})\n` +
+      let sql = `-- Alipurduar Heritage Society Database Backup (${dt})\n` +
         `CREATE TABLE IF NOT EXISTS ahs_database (id INT PRIMARY KEY, payload LONGTEXT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n` +
         `DELETE FROM ahs_database WHERE id = 1;\n` +
-        `INSERT INTO ahs_database (id, payload) VALUES (1, ${escSql(JSON.stringify(state))});\n`;
+        `INSERT INTO ahs_database (id, payload) VALUES (1, ${escSql(JSON.stringify(state))});\n` +
+        `CREATE TABLE IF NOT EXISTS ahs_media (id INT AUTO_INCREMENT PRIMARY KEY, filename VARCHAR(255) NOT NULL UNIQUE, mime_type VARCHAR(128) NOT NULL, media_type VARCHAR(32) NOT NULL DEFAULT 'image', file_size INT NOT NULL DEFAULT 0, data LONGBLOB NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n`;
+      if (fs.existsSync(UPLOAD_DIR)) {
+        for (const fn of fs.readdirSync(UPLOAD_DIR)) {
+          if (fn.startsWith('.')) continue;
+          const fp = path.join(UPLOAD_DIR, fn);
+          const st = fs.statSync(fp);
+          if (!st.isFile() || st.size > 16 * 1024 * 1024) continue;
+          const ext = path.extname(fn).toLowerCase();
+          const mime = MIME[ext] || 'application/octet-stream';
+          const mt = ['.mp4', '.webm', '.ogg', '.mov', '.m4v', '.avi', '.mkv'].includes(ext) ? 'video' : ext === '.pdf' ? 'doc' : 'image';
+          const hex = fs.readFileSync(fp).toString('hex');
+          sql += `INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data) VALUES (${escSql(fn)}, ${escSql(mime)}, ${escSql(mt)}, ${st.size}, UNHEX('${hex}')) ON DUPLICATE KEY UPDATE data = VALUES(data);\n`;
+        }
+      }
       res.writeHead(200, {
         'Content-Type': 'application/sql; charset=utf-8',
         'Content-Disposition': `attachment; filename="ahs-database-${dt}.sql"`,
