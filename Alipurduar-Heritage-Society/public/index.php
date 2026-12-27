@@ -296,9 +296,8 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 @keyframes ntp{50%{opacity:.25}}
 .nt-head button{border:1px solid rgba(255,255,255,.45);border-radius:14px;padding:3px 12px;font:600 12px 'Noto Sans',system-ui,-apple-system,sans-serif;color:#fff;min-height:0}
 .nt-head button:hover{background:rgba(255,255,255,.15)}
-.nt-view{height:clamp(300px,52vh,460px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px}
-.nt-list{display:grid;gap:14px}
-.nt-list+.nt-list{margin-top:14px}
+.nt-view{padding:14px}
+.nt-list{display:grid;gap:12px}
 
 /* Watermark & Anti-Piracy Shield (Shutterstock-style) */
 .wm-wrap{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -424,6 +423,38 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .mem-bd{padding:15px}
 .mem-desig{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:12px;background:rgba(229,167,59,.18);color:var(--gold2);margin-bottom:6px}
 :root[data-theme="dark"] .mem-desig{color:var(--gold)}
+.mem-stack{display:grid;gap:22px}
+.cp-box{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;overflow:hidden;box-shadow:var(--sh)}
+.cp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.cp-head h3{font:700 16px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g);margin:0;border:0;padding:0;display:flex;align-items:center;gap:8px}
+:root[data-theme="dark"] .cp-head h3{color:var(--gold)}
+.cp-nav{display:flex;align-items:center;gap:6px}
+.cp-nav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;display:grid;place-items:center;min-height:0;transition:.15s}
+.cp-nav button:hover{border-color:var(--gold);color:var(--g)}
+.cp-cnt{font-size:12px;font-weight:700;color:var(--mut);min-width:44px;text-align:center}
+.cp-view{position:relative;overflow:hidden}
+.cp-slide{display:none;padding:16px;gap:16px;align-items:center;grid-template-columns:108px 1fr}
+.cp-slide.on{display:grid;animation:fadeUp .35s ease}
+.cp-ph{position:relative;width:108px;height:108px;border-radius:12px;background:var(--bg2);border:2px solid var(--gold);overflow:hidden;display:grid;place-items:center;flex:none}
+.cp-ph img{width:100%;height:100%;object-fit:cover}
+.cp-bd{min-width:0}
+.cp-bd h4{font:700 17.5px/1.3 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;margin:4px 0 3px}
+.cp-tenure{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;background:var(--g);color:#fff;margin-right:6px}
+.cp-dots{display:flex;gap:5px;justify-content:center;padding:0 16px 12px}
+.cp-dots button{width:18px;height:4px;border-radius:2px;background:var(--line);min-height:0;transition:.2s}
+.cp-dots button.on{background:var(--gold);width:28px}
+@media(max-width:560px){.cp-slide{grid-template-columns:1fr;text-align:center;justify-items:center}}
+.com-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
+.com-card{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.03)}
+.com-av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);overflow:hidden;flex:none;display:grid;place-items:center}
+.com-av img{width:100%;height:100%;object-fit:cover}
+.com-info{min-width:0}
+.com-info .mem-desig{font-size:10px;padding:1px 7px;margin-bottom:3px}
+.com-info h4{font:700 14px/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;overflow-wrap:anywhere}
+.com-info p{font-size:11.5px;color:var(--mut);margin-top:2px;line-height:1.35}
+.assoc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px}
+.assoc-card{display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--g);border-radius:10px}
+.assoc-empty{padding:12px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--bg2);font-size:13px;color:var(--mut)}
 .mou-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .media-box{position:relative;height:165px;overflow:hidden;background:#0c1b15}
 .media-box img,.media-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -681,7 +712,10 @@ const T={
   pubsLead:["Curated online publications, government portals, and research links.","নির্বাচিত অনলাইন প্রকাশনা, সরকারি পোর্টাল ও গবেষণার লিংক।","चयनित ऑनलाइन प्रकाशन, सरकारी पोर्टल और शोध लिंक।"],
   searchGal:["Search gallery...","গ্যালারি খুঁজুন...","गैलरी खोजें..."],
   slideshow:["▶ Automated Slideshow","▶ স্বয়ংক্রিয় স্লাইডশো","▶ स्वचालित स्लाइडशो"],
-  blogs:["Blogs","ব্লগ","ब्लॉग"],members:["Members","সদস্যবৃন্দ","सदस्य"],mou:["MOU","সমঝোতা স্মারক","समझौता ज्ञापन"]
+  blogs:["Blogs","ব্লগ","ब्लॉग"],members:["Members","সদস্যবৃন্দ","सदस्य"],mou:["MOU","সমঝোতা স্মারক","समझौता ज्ञापन"],
+  consultation:["Research & Academic Consultation","গবেষণা ও শিক্ষায়তনিক পরামর্শ","शोध एवं शैक्षणिक परामर्श"],
+  consultationNav:["Consultation","পরামর্শ","परामर्श"],
+  consultationLead:["Scholarly guidance, archival references, and institutional research collaboration for universities, scholars, and heritage projects.","বিশ্ববিদ্যালয়, গবেষক ও ঐতিহ্য প্রকল্পের জন্য শিক্ষায়তনিক পরামর্শ, সংগ্রহ-সহায়তা ও যৌথ গবেষণা উদ্যোগ।","विश्वविद्यालयों, शोधकर्ताओं और विरासत परियोजनाओं के लिए शैक्षणिक परामर्श, अभिलेखीय मार्गदर्शन और सहयोगात्मक शोध।"]
 };
 const AR={al:["Alipurduar district","আলিপুরদুয়ার জেলা","अलीपुरद्वार ज़िला"]};
 const GC={all:["All","সব","सभी"],h:["Heritage","ঐতিহ্য","विरासत"],n:["Nature","প্রকৃতি","प्रकृति"],c:["Culture","সংস্কৃতি","संस्कृति"]};
@@ -761,7 +795,20 @@ const MS=[
 ["maps",["",""," "],[],[]],
 ["research",["Guides for students, researchers and educators.","শিক্ষার্থী, গবেষক ও শিক্ষকদের জন্য নির্দেশিকা।","विद्यार्थियों, शोधकर्ताओं और शिक्षकों के लिए मार्गदर्शिका।"],[["How to cite the archive","সংগ্রহ উদ্ধৃতি পদ্ধতি","अभिलेखागार का संदर्भ कैसे दें"],["Bibliography","গ্রন্থপঞ্জি","ग्रंथसूची"],["Request a scan","স্ক্যানের অনুরোধ","स्कैन का अनुरोध"]],[]]
 ];
-const WORK=[["Documentation","নথিভুক্তকরণ","दस्तावेज़ीकरण"],["Conservation","সংরক্ষণ","संरक्षण"],["Education","শিক্ষা","শিক্ষा"],["Community archives","সম্প্রদায়ের সংগ্রহ","सामुदायिक अभिलेख"]];
+const WORK=[
+  ["Documentation","নথিভুক্তকরণ","दस्तावेज़ीकरण"],
+  ["Conservation","সংরক্ষণ","संरक्षण"],
+  ["Education","শিক্ষা","शिक्षा"],
+  ["Community archives","সম্প্রদায়ের সংগ্রহ","सामुदायिक अभिलेख"],
+  ["Heritage Tourism","ঐতিহ্য পর্যটন","विरासत पर्यटन"]
+];
+const WORK_DESC=[
+  ["Recording local histories, photographs, and oral traditions of the Dooars.","ডুয়ার্সের স্থানীয় ইতিহাস, আলোকচিত্র ও মৌখিক ঐতিহ্য নথিভুক্তকরণ।","डुआर्स के स्थानीय इतिहास, छायाचित्रों और मौखिक परंपराओं का दस्तावेज़ीकरण।"],
+  ["Advocating preservation of historical forts, ruins, and ecological heritage.","ঐতিহাসিক দুর্গ, ধ্বংসাবশেষ ও পরিবেশগত ঐতিহ্য সংরক্ষণে উদ্যোগ।","ऐतिहासिक किलों, अवशेषों और पारिस्थितिक विरासत के संरक्षण की पहल।"],
+  ["Public awareness programmes, workshops, and student heritage initiatives.","জনসচেতনতা কর্মসূচি, কর্মশালা ও শিক্ষার্থীদের ঐতিহ্য-শিক্ষা উদ্যোগ।","जन-जागरूकता कार्यक्रम, कार्यशालाएँ और विद्यार्थियों की विरासत पहल।"],
+  ["Building shared community records across tea gardens and forest villages.","চা-বাগান ও বনগ্রামের সম্মিলিত সামাজিক নথি ও স্মৃতি সংরক্ষণ।","चाय बागानों और वन ग्रामों के सामुदायिक अभिलेखों का निर्माण।"],
+  ["Promoting responsible heritage trails across Buxa Fort, Nal Raja Garh, and Dooars.","বক্সা দুর্গ, নলরাজার গড় ও ডুয়ার্স জুড়ে দায়িত্বশীল ঐতিহ্য পর্যটন প্রসার।","बक्सा किला, नलराजा गढ़ और डुआर्स में उत्तरदायी विरासत पर्यटन का संवर्धन।"]
+];
 const PUB=[["Buxa: A Fort Remembered","বক্সা: স্মৃতির দুর্গ","बक्सा: स्मृति का किला"],["Dooars Railway Notes","ডুয়ার্স রেল নোটস","डुआर्स रेल नोट्स"],["Voices of the Tea Belt","চা-বলয়ের কণ্ঠস্বর","चाय पट्टी की आवाज़ें"]];
 const PUB_ART=[0,1,3],PUB_PH=["buxafort","junction","jaldapara"];
 const GT=["#2d6353,#e5a73b","#4a3b2a,#d9a45b","#8fb8a6,#144336","#34506b,#e5a73b","#6b4a34,#f0e2b0","#1d5a4a,#b9d6ca"];
@@ -912,15 +959,6 @@ function chronologyHtml(){
   return `<div class="chrono-wrap" id="chronology"><div class="chrono-head"><h3>${t("chronoTitle")}</h3><span class="chrono-tag">${styleNames[st]||st}</span></div><div class="chrono-${st}">${items}</div></div>`;
 }
 
-// function noticesHtml(){
-//   const list=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
-//   if(!list.length)return `<p class="lead">No active notices at this time.</p>`;
-//   return `<div class="notice-board">${list.map(n=>{
-//     const isUrg=/urgent/i.test(n.category||"");
-//     return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${n.media?`<div class="notice-media wm-wrap">${mediaHtml(n.media,n.mediaType,n.t[0],n.photographer)}</div>`:""}</article>`;
-//   }).join("")}</div>`;
-// }
-
 function noticesHtml(){
   const list=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
   if(!list.length)return `<p class="lead">No active notices at this time.</p>`;
@@ -930,32 +968,10 @@ function noticesHtml(){
     return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${pdfUrl?`<div class="notice-pdf"><a class="btn" href="${esc(pdfUrl)}" target="_blank" rel="noopener">📄 View PDF</a><a class="btn" href="${esc(pdfUrl)}" download>⬇ Download PDF</a></div>`:""}</article>`;
   };
   const items=list.map(card).join("");
-  return `<div class="nt-panel"><div class="nt-head"><span class="live">${t("notices")}</span><button type="button" id="ntToggle"></button></div><div class="nt-view" id="ntView" tabindex="0" aria-label="${t("notices")}"><div class="nt-list">${items}</div><div class="nt-list" id="ntClone" aria-hidden="true">${items}</div></div></div>`;
+  return `<div class="nt-panel"><div class="nt-head"><span>📢 ${t("notices")}</span><span style="font-size:11.5px;opacity:.85;text-transform:none;letter-spacing:0">${list.length} ${list.length===1?"Notice":"Notices"}</span></div><div class="nt-view"><div class="nt-list">${items}</div></div></div>`;
 }
 
-let ntRaf=0,ntPaused=false;
-function initNoticeTicker(){
-  cancelAnimationFrame(ntRaf);
-  const v=document.getElementById("ntView");if(!v)return;
-  const first=v.querySelector(".nt-list"),clone=document.getElementById("ntClone"),btn=document.getElementById("ntToggle"),gap=14;
-  if(first.offsetHeight<=v.clientHeight){if(clone)clone.remove();if(btn)btn.remove();return}
-  ntPaused=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let pos=v.scrollTop,last=0,hold=false,idle=0;
-  const label=()=>{btn.textContent=ntPaused?"▶ "+t("resume"):"⏸ "+t("pause")};
-  label();btn.onclick=()=>{ntPaused=!ntPaused;label()};
-  const touch=()=>{hold=true;clearTimeout(idle);idle=setTimeout(()=>{pos=v.scrollTop;hold=false},2500)};
-  ["wheel","touchstart","touchmove","pointerdown","keydown"].forEach(ev=>v.addEventListener(ev,touch,{passive:true}));
-  v.addEventListener("mouseenter",()=>{hold=true;clearTimeout(idle)});
-  v.addEventListener("mouseleave",()=>{pos=v.scrollTop;hold=false});
-  const step=ts=>{
-    const dt=last?Math.min(ts-last,50):16;last=ts;
-    const half=first.offsetHeight+gap;
-    if(!ntPaused&&!hold){pos+=dt*0.03;if(pos>=half)pos-=half;v.scrollTop=pos}
-    else if(v.scrollTop>=half){v.scrollTop-=half;pos=v.scrollTop}
-    ntRaf=requestAnimationFrame(step);
-  };
-  ntRaf=requestAnimationFrame(step);
-}
+function initNoticeTicker(){}
 
 // function blogsHtml(){
 //   const list=S.blogs||[];
@@ -1116,21 +1132,76 @@ function openBlog(id){
   document.getElementById("mod").classList.add("on");
 }
 
+let cpIdx=0,cpTimer=null;
 function membersHtml(){
   const list=S.members||[];
-  const groups=[["chief_patron","Chief Patron"],["distinguished","Distinguished Members"],["member","Society Members"]];
-  const html=groups.map(([gk,label])=>{
+  const chiefs=list.filter(m=>m.group==="chief_patron");
+  const committee=list.filter(m=>m.group==="committee");
+  const others=[["distinguished","Distinguished Members"],["member","Society Members"]].map(([gk,lbl])=>{
     const items=list.filter(m=>(m.group||"member")===gk);
     if(!items.length)return "";
-    return `<div class="mem-group"><h3>${label}</h3><div class="cols">${items.map(m=>`<article class="mem-card${gk==="chief_patron"?" chief":""}"><div class="mem-ph wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="width:90px;height:90px;border-radius:50%;position:static;opacity:.85">`}</div><div class="mem-bd"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p style="font-size:13px;color:var(--mut);margin-top:6px">${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`;
+    return `<div class="mem-group"><h3>${lbl}</h3><div class="com-grid">${items.map(m=>`<article class="com-card"><div class="com-av wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="opacity:.85">`}</div><div class="com-info"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p>${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`;
   }).join("");
-  return html?`<div class="mem-grid">${html}</div>`:`<p class="lead">Member directory is being updated.</p>`;
+
+  if(cpIdx>=chiefs.length)cpIdx=0;
+  const chiefSlider=chiefs.length?`<div class="cp-box" id="cpBox">
+    <div class="cp-head"><div><h3>🏛️ Chief Patrons</h3><span style="font-size:12px;color:var(--mut);font-weight:600">Sub-Divisional Officer, Alipurduar &amp; Academic Patronage</span></div><div class="cp-nav">${chiefs.length>1?`<button type="button" id="cpPrev" aria-label="Previous Chief Patron">‹</button><span class="cp-cnt" id="cpCnt">${String(cpIdx+1).padStart(2,"0")} / ${String(chiefs.length).padStart(2,"0")}</span><button type="button" id="cpNext" aria-label="Next Chief Patron">›</button>`:""}</div></div>
+    <div class="cp-view">${chiefs.map((m,i)=>`<article class="cp-slide${i===cpIdx?" on":""}"><div class="cp-ph wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="width:74px;height:74px;border-radius:50%;opacity:.88">`}</div><div class="cp-bd"><div>${m.tenure?`<span class="cp-tenure">${esc(m.tenure)}</span>`:""}<span class="mem-desig">${esc(m.designation)}</span></div><h4>${esc(m.name)}</h4>${m.bio?`<p style="font-size:13px;color:var(--mut);margin-top:4px">${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div>
+    ${chiefs.length>1?`<div class="cp-dots">${chiefs.map((_,i)=>`<button type="button" class="${i===cpIdx?"on":""}" data-cp="${i}" aria-label="Chief Patron ${i+1}"></button>`).join("")}</div>`:""}
+  </div>`:"";
+
+  const comBlock=committee.length?`<div class="mem-group"><h3>Committee 2026 – 2027</h3><div class="com-grid">${committee.map(m=>`<article class="com-card"><div class="com-av wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="opacity:.85">`}</div><div class="com-info"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p>${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`:"";
+
+  const assocList=S.associates||[];
+  const assocBlock=`<div class="mem-group"><h3>Associate Organizations</h3>${assocList.length?`<div class="assoc-grid">${assocList.map(a=>`<article class="assoc-card"><div class="com-av wm-wrap">${a.logo?mediaHtml(a.logo,"image",a.name):`<img src="assets/logo.jpg" alt="${esc(a.name)}" style="opacity:.82">`}</div><div class="com-info">${a.type?`<span class="mem-desig">${esc(a.type)}</span>`:""}<h4>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${esc(a.name)}</a>`:esc(a.name)}</h4>${a.note?`<p>${esc(a.note)}</p>`:""}</div></article>`).join("")}</div>`:`<div class="assoc-empty">🤝 Associate organizations block ready — add partner organizations anytime from the Admin Panel.</div>`}</div>`;
+
+  return `<div class="mem-stack">${chiefSlider}${comBlock}${others}${assocBlock}</div>`;
+}
+function initChiefSlider(){
+  clearInterval(cpTimer);
+  const box=document.getElementById("cpBox");if(!box)return;
+  const slides=box.querySelectorAll(".cp-slide"),dots=box.querySelectorAll(".cp-dots button"),cnt=document.getElementById("cpCnt");
+  if(slides.length<2)return;
+  const goCp=idx=>{
+    cpIdx=(idx+slides.length)%slides.length;
+    slides.forEach((s,k)=>s.classList.toggle("on",k===cpIdx));
+    dots.forEach((d,k)=>d.classList.toggle("on",k===cpIdx));
+    if(cnt)cnt.textContent=String(cpIdx+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0");
+  };
+  document.getElementById("cpPrev")?.addEventListener("click",()=>{goCp(cpIdx-1);resetCp()});
+  document.getElementById("cpNext")?.addEventListener("click",()=>{goCp(cpIdx+1);resetCp()});
+  dots.forEach(d=>d.addEventListener("click",()=>{goCp(+d.dataset.cp);resetCp()}));
+  const resetCp=()=>{clearInterval(cpTimer);cpTimer=setInterval(()=>goCp(cpIdx+1),5000)};
+  box.addEventListener("mouseenter",()=>clearInterval(cpTimer));
+  box.addEventListener("mouseleave",resetCp);
+  resetCp();
 }
 
 function mouHtml(){
   const list=S.mous||[];
   if(!list.length)return `<p class="lead">No MOUs or agreements listed yet.</p>`;
   return `<div class="cols">${list.map(m=>`<article class="mou-card"><div class="notice-meta"><span class="notice-cat">${esc(m.status||"Active MOU")}</span><span>${esc(m.date||"")}</span></div><h4>${esc(m.title)}</h4><p style="font-size:13px;font-weight:600;color:var(--g)">Partner: ${esc(m.partner)}</p><p style="font-size:13.5px;color:var(--mut)">${esc(m.summary)}</p>${m.media?(/\.(pdf)$/i.test(m.media)?`<a class="btn" href="${esc(m.media)}" target="_blank" rel="noopener">📄 View MOU Document</a>`:`<div class="notice-media wm-wrap">${mediaHtml(m.media,m.mediaType,m.title,m.photographer)}</div>`):""}</article>`).join("")}</div>`;
+}
+
+const DEFAULT_CONSULTATIONS=[
+  {id:"con1",title:"University & Institutional Research Collaboration",category:"Academic Partnership",description:"Joint field surveys, ethnographic documentation, and academic research projects with universities, colleges, and scholars.",media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:"",ctaLabel:"Request Collaboration"},
+  {id:"con2",title:"Scholarly & Archival Consultation",category:"Research Support",description:"Consultation for MPhil/PhD scholars, historians, and students working on Dooars history, tea belt communities, and colonial records.",media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:"",ctaLabel:"Book Consultation"},
+  {id:"con3",title:"Conservation & Heritage Advisory",category:"Advisory Desk",description:"Academic advisory on archaeological sites such as Buxa Fort and Nal Raja Garh, community heritage, and responsible heritage tourism.",media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:"",ctaLabel:"Contact Advisory Desk"}
+];
+function getConsultations(){
+  if(!Array.isArray(S.consultations))S.consultations=JSON.parse(JSON.stringify(DEFAULT_CONSULTATIONS));
+  return S.consultations;
+}
+function consultationHtml(){
+  const list=getConsultations();
+  if(!list.length)return `<p class="lead">Consultation services are being updated.</p>`;
+  return `<div class="cols">${list.map(c=>`<article class="mou-card"><div class="notice-meta"><span class="notice-cat">${esc(c.category||"Consultation")}</span></div>${c.media?`<div class="media-box wm-wrap" style="border-radius:8px">${mediaHtml(c.media,c.mediaType,c.title,c.photographer)}</div>`:""}<h4>${esc(c.title)}</h4><p style="font-size:13.5px;color:var(--mut)">${esc(c.description)}</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px"><button type="button" class="btn" style="margin:0" onclick="requestConsult('${esc(c.title)}')">${esc(c.ctaLabel||"Request Consultation")}</button>${c.pdf?`<a class="btn" style="margin:0" href="${esc(c.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn" style="margin:0" href="${esc(c.pdf)}" download>⬇ Download</a>`:""}</div></article>`).join("")}</div>`;
+}
+function requestConsult(topic){
+  const el=document.getElementById("contact");
+  if(el)el.scrollIntoView({behavior:"smooth"});
+  const ta=document.querySelector('#cf textarea[name="cmsg"]');
+  if(ta){ta.value="Research & Academic Consultation Inquiry — "+topic+":\n";ta.focus();}
 }
 
 function customSectionsHtml(){
@@ -1280,8 +1351,8 @@ function render(){
   document.getElementById("tag").textContent=t("tag");
   document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===L));
   const customNav=(S.customSections||[]).filter(cs=>cs.visible!==false&&cs.showInNav!==false).map(cs=>`<a href="#${esc(cs.id)}" data-m="${esc(cs.id)}">${esc(cs.title)}</a>`).join("");
-  const navKeys=["home","about","work","museum","notices","blogs","members","mou","news","pubs","gallery","reviews","contact"].filter(k=>k==="home"||S.sections[k]!==false);
-  document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${t(k)}</a>`).join("")+customNav;
+  const navKeys=["home","about","work","museum","notices","blogs","members","mou","consultation","news","pubs","gallery","reviews","contact"].filter(k=>k==="home"||S.sections[k]!==false);
+  document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${k==="consultation"?t("consultationNav"):t(k)}</a>`).join("")+customNav;
   document.getElementById("sub").innerHTML=`<b>${t("museum")}</b>`+MS.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
   const n=HERO.length;
   const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img ${i===cur?`src="${psrc(p,1600)}" ${pset(p)?`srcset="${pset(p)}"`:""}`:`data-src="${psrc(p,1600)}" ${pset(p)?`data-srcset="${pset(p)}"`:""}`} sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${esc(p.badge||(AR[p.z]?AR[p.z][L]:AR.al[L]))}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p>${p.ctaUrl?`<a class="cta" href="${esc(p.ctaUrl)}">${esc(p.ctaLabel||t("more"))}</a>`:(PM[p.id]?`<button class="cta" data-p="${esc(p.id)}">${esc(p.ctaLabel||t("more"))}</button>`:"")}<a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
@@ -1314,32 +1385,38 @@ function render(){
     return sec(m[0],t(m[0]),`<div class="grid">${items.map((x,i)=>card(x.name,i+mi,"",x.p)).join("")}</div>`,m[1][L]);
   }).join(""):"";
 
+  const aboutHtml=()=>{
+    const paras=String(t("aboutT")||"").split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+    return `<div style="margin-bottom:14px"><span class="notice-cat" style="font-size:11.5px;padding:4px 12px">A Society for Heritage, Research and Environment</span></div><div style="max-width:78ch;display:grid;gap:13px;color:var(--mut);font-size:15.5px;line-height:1.78">${paras.map(p=>/^Vision\s*:|^দৃষ্টিভঙ্গি\s*:|^दृष्टि\s*:/i.test(p)?`<p style="color:var(--g);font-weight:700;padding:10px 14px;border-left:4px solid var(--gold);background:var(--bg2);border-radius:6px;margin-top:4px">${esc(p)}</p>`:`<p>${esc(p)}</p>`).join("")}</div>`;
+  };
+
   document.getElementById("app").innerHTML=hero+stats+
-   (S.sections.about!==false?sec("about",t("about"),"",esc(t("aboutT"))):"")+
-   (S.sections.work!==false?sec("work",t("work"),`<div class="grid">${WORK.map((w,i)=>card(w[L],i)).join("")}</div>`):"")+
+   (S.sections.about!==false?sec("about",t("about"),aboutHtml()):"")+
+   (S.sections.work!==false?sec("work",t("work"),`<div class="grid">${WORK.map((w,i)=>card(w[L],i,WORK_DESC[i]?WORK_DESC[i][L]:"")).join("")}</div>`):"")+
    (S.sections.museum!==false?`<section id="museum"><div class="wrap" style="padding-bottom:0"><h2 class="st">${t("museum")}</h2><p class="lead">${t("note")}</p></div></section>`+ms:"")+
    (S.sections.notices!==false?sec("notices",t("notices"),noticesHtml(),t("noticesLead")):"")+
    (S.sections.blogs!==false?sec("blogs",t("blogs"),blogsHtml(),t("blogsLead")):"")+
    (S.sections.members!==false?sec("members",t("members"),membersHtml(),t("membersLead")):"")+
    (S.sections.mou!==false?sec("mou",t("mou"),mouHtml(),t("mouLead")):"")+
+   (S.sections.consultation!==false?sec("consultation",t("consultation"),consultationHtml(),t("consultationLead")):"")+
    customSectionsHtml()+
    (S.sections.news!==false?sec("news",t("news"),`<div class="cols">${S.news.map((x,i)=>`<div class="c">${tile(i+2)}<div class="bd"><span class="badge">${esc(x.d)}</span><h4>${esc(x.t[L]||x.t[0])}</h4>${x.s?`<p>${esc(x.s[L]||x.s[0])}</p>`:""}<a class="btn" href="#contact">${t("contact")}</a></div></div>`).join("")}</div>`):"")+
    (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="cols">${(S.pubLinks||[]).map(pl=>`<div class="c"><div class="bd"><span class="badge">${esc(pl.source||"Online Publication")}</span><h4>${esc(pl.title)}</h4>${pl.summary?`<p>${esc(pl.summary)}</p>`:""}<a class="btn" href="${esc(pl.url)}" target="_blank" rel="noopener">↗ Open Online Link</a></div></div>`).join("")}</div><h3 style="font:700 20px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:24px 0 12px">Archival Reading &amp; Audio</h3><div class="grid">${S.articles.map((a,i)=>`<div class="c">${a.media?`<div class="im wm-wrap">${mediaHtml(a.media,a.mediaType,a.t[L]||a.t[0],a.photographer)}</div>`:""}<div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn" style="margin:0" data-art="${i}">${t("read")}</button><button class="btn" style="margin:0" data-art="${i}" data-play="1">▶ ${t("listen")}</button>${a.pdf?`<a class="btn" style="margin:0" href="${esc(a.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn" style="margin:0" href="${esc(a.pdf)}" download>⬇ Download</a>`:""}</div></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`,t("pubsLead")):"")+
    (S.sections.gallery!==false?sec("gallery",t("gallery"),galleryHtml()):"")+
    (S.sections.reviews!==false?sec("reviews",t("reviews"),reviewsHtml(),t("revLead")):"")+
-   (S.sections.contact!==false?sec("contact",t("contact"),`<div class="cols"><div><form id="cf"><input name="cname" required placeholder="${t("nm")}" aria-label="${t("nm")}"><input name="cemail" type="email" required placeholder="${t("em")}" aria-label="${t("em")}"><textarea name="cmsg" rows="4" required placeholder="${t("ms")}" aria-label="${t("ms")}"></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="ok" style="color:var(--ok);font-weight:600"></p></form></div><div class="adm-card" style="height:fit-content"><h3>Society Office</h3><p style="font-size:13.5px;color:var(--mut);margin-bottom:8px">${esc(S.settings.contactAddress)}</p><p style="font-size:13.5px"><b>Email:</b> ${esc(S.settings.contactEmail)}</p><p style="font-size:13.5px"><b>Phone:</b> ${esc(S.settings.contactPhone)}</p></div></div>`):"");
+   (S.sections.contact!==false?sec("contact",t("contact"),`<div class="cols"><div><form id="cf"><input name="cname" required placeholder="${t("nm")}" aria-label="${t("nm")}"><input name="cemail" type="email" required placeholder="${t("em")}" aria-label="${t("em")}"><textarea name="cmsg" rows="4" required placeholder="${t("ms")}" aria-label="${t("ms")}"></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="ok" style="color:var(--ok);font-weight:600"></p></form></div><div class="adm-card" style="height:fit-content"><h3>Society Office</h3><p style="font-size:13.5px;color:var(--mut);margin-bottom:8px">${esc(S.settings.contactAddress)}</p><p style="font-size:13.5px"><b>Email:</b> <a href="mailto:${esc(S.settings.contactEmail)}" style="color:inherit;text-decoration:underline">${esc(S.settings.contactEmail)}</a></p><p style="font-size:13.5px"><b>Phone:</b> ${esc(S.settings.contactPhone)}</p></div></div>`):"");
 
   document.getElementById("siteFooter").innerHTML=`<div class="ft-grid">
-    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p>${socialLinksHtml()}</div>
+    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p style="color:var(--gold);font-weight:600;font-size:12.5px;margin-bottom:6px">A Society for Heritage, Research and Environment</p><p>${esc((t("aboutT")||"").split(/\n+/)[0]||"")}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p>${socialLinksHtml()}</div>
     <div><h4>NAVIGATION</h4><ul>${navKeys.map(k=>`<li><a href="#${k}">${t(k)}</a></li>`).join("")}</ul></div>
     <div><h4>DIGITAL MUSEUM</h4><ul>${MS.slice(0,5).map(m=>`<li><a href="#${m[0]}">${t(m[0])}</a></li>`).join("")}</ul></div>
-    <div><h4>ADMIN &amp; ARCHIVE</h4><p>${esc(S.settings.contactEmail)}</p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
+    <div><h4>ADMIN &amp; ARCHIVE</h4><p><a href="mailto:${esc(S.settings.contactEmail)}">${esc(S.settings.contactEmail)}</a></p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
   </div>
   <div class="ft-gov"><b>OFFICIAL HERITAGE &amp; GOVERNMENT PORTALS</b><div class="ft-gov-links"><a href="https://icad.wb.gov.in/directorates/archaeology.php" target="_blank" rel="noopener">↗ Directorate of Archaeology &amp; Museums, WB</a><a href="https://wbhc.in/" target="_blank" rel="noopener">↗ West Bengal Heritage Commission</a></div></div>
     <div class="ft-bot"><span>${t("cred")}</span><span class="vis" id="visStat" aria-live="polite"></span><span>${esc(S.settings.copyright)}</span></div>`;
   
 
-  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();updateWaFloat();
+  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();initChiefSlider();updateWaFloat();
 }
 
 function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const sl=s[(i+s.length)%s.length];const im=sl.querySelector("img[data-src]");if(im){if(im.dataset.srcset)im.srcset=im.dataset.srcset;im.src=im.dataset.src;im.removeAttribute("data-src")}const img=sl.querySelector(".bg img");if(img&&img.complete&&img.naturalWidth>0){img.classList.add("l");img.parentElement&&img.parentElement.classList.add("ok")}}
@@ -1402,6 +1479,7 @@ function renderAdmin(){
     ["blogs","✍ Blogs",(S.blogs||[]).length],
     ["notices","📢 Notices",(S.notices||[]).length],
     ["mou","🤝 MOU / Agreements",(S.mous||[]).length],
+    ["consultation","🎓 Research Consultation",getConsultations().length],
     ["publinks","📚 Publications (Links)",(S.pubLinks||[]).length],
     ["archives","📖 Research & Archives",(S.articles||[]).length],
     ["gallery","🖼️ Gallery & Media",S.places.length],
@@ -1514,9 +1592,9 @@ function renderAdmTab(){
           <div class="fld"><label>Tagline (HI)</label><input name="tag2" value="${esc(S.settings.tag[2])}"></div>
         </div>
         <div class="adm-row3">
-          <div class="fld"><label>About Us (EN)</label><textarea name="about0" rows="2">${esc(S.settings.about[0])}</textarea></div>
-          <div class="fld"><label>About Us (BN)</label><textarea name="about1" rows="2">${esc(S.settings.about[1])}</textarea></div>
-          <div class="fld"><label>About Us (HI)</label><textarea name="about2" rows="2">${esc(S.settings.about[2])}</textarea></div>
+          <div class="fld"><label>About Us / Bio (EN)</label><textarea name="about0" rows="6">${esc(S.settings.about[0])}</textarea></div>
+          <div class="fld"><label>About Us / Bio (BN)</label><textarea name="about1" rows="6">${esc(S.settings.about[1])}</textarea></div>
+          <div class="fld"><label>About Us / Bio (HI)</label><textarea name="about2" rows="6">${esc(S.settings.about[2])}</textarea></div>
         </div>
         <div class="adm-row3">
           <div class="fld"><label>Contact Email</label><input name="contactEmail" value="${esc(S.settings.contactEmail)}"></div>
@@ -1617,24 +1695,47 @@ function renderAdmTab(){
 
   if(admTab==="members"){
     const item=ed&&ed.type==="member"?S.members[ed.idx]:null;
-    return `<div class="adm-card"><h3>${item?"Edit Member":"Add Chief Patron / Distinguished Member"}</h3>
+    const assocItem=ed&&ed.type==="assoc"?(S.associates||[])[ed.idx]:null;
+    const gLbl={chief_patron:"Chief Patrons (Slider)",committee:"Committee 2026–2027",distinguished:"Distinguished Members",member:"Society Members"};
+    return `<div class="adm-card"><h3>${item?"Edit Patron / Committee Member":"Add Chief Patron, Committee (2026–2027) or Member"}</h3>
       <form id="admMemberForm" style="max-width:100%">
         <div class="adm-row3">
           <div class="fld"><label>Full Name</label><input name="name" required value="${esc(item?item.name:"")}" placeholder="Name"></div>
           <div class="fld"><label>Designation</label><input name="designation" required value="${esc(item?item.designation:"")}" placeholder="e.g. Chief Patron, President"></div>
-          <div class="fld"><label>Category</label><select name="group"><option value="chief_patron"${item&&item.group==="chief_patron"?" selected":""}>Chief Patron</option><option value="distinguished"${item&&item.group==="distinguished"?" selected":""}>Distinguished Members</option><option value="member"${item&&item.group==="member"?" selected":""}>Society Members</option></select></div>
+          <div class="fld"><label>Category</label><select name="group"><option value="chief_patron"${item&&item.group==="chief_patron"?" selected":""}>Chief Patrons (Slider)</option><option value="committee"${item&&item.group==="committee"?" selected":""}>Committee 2026–2027</option><option value="distinguished"${item&&item.group==="distinguished"?" selected":""}>Distinguished Members</option><option value="member"${item&&item.group==="member"?" selected":""}>Society Members</option></select></div>
         </div>
         <div class="adm-row3">
+          <div class="fld"><label>Tenure / Term (for Chief Patrons / SDOs)</label><input name="tenure" value="${esc(item?(item.tenure||""):"")}" placeholder="e.g. March 2026 to November 2026"></div>
           <div class="fld"><label>Photo URL (optional)</label><input name="photo" value="${esc(item?item.photo:"")}" placeholder="https://..."></div>
           <div class="fld"><label>Upload Member Photo</label><input type="file" id="memFileIn" accept="image/*"></div>
-          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
         </div>
-        <div class="fld"><label>Short Bio / Role</label><textarea name="bio" rows="2" placeholder="Contributions or background...">${esc(item?item.bio:"")}</textarea></div>
-        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Member":"Add Member"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+        <div class="adm-row">
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+          <div class="fld"><label>Short Bio / Role (optional)</label><input name="bio" value="${esc(item?item.bio:"")}" placeholder="Brief role or background..."></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Entry":"Add Entry"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
       </form>
     </div>
-    <div class="adm-card"><h3>Member Directory (${(S.members||[]).length})</h3>
-      <div class="adm-list">${(S.members||[]).map((m,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(m.name)}</b> — <span class="mem-desig">${esc(m.designation)}</span> <span style="font-size:12px;color:var(--mut)">(${esc(m.group)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('member',${i})">Edit</button><button class="abtn dan" onclick="delMember(${i})">Delete</button></div></div>`).join("")}</div>
+    <div class="adm-card"><h3>Patrons &amp; Committee Directory (${(S.members||[]).length})</h3>
+      <div class="adm-list">${(S.members||[]).map((m,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(m.name)}</b> — <span class="mem-desig">${esc(m.designation)}</span> ${m.tenure?`<span class="cp-tenure">${esc(m.tenure)}</span>`:""} <span style="font-size:12px;color:var(--mut)">(${esc(gLbl[m.group]||m.group)})</span></div><div class="adm-item-acts">${i>0?`<button class="abtn" onclick="moveMember(${i},-1)">▲</button>`:""}${i<(S.members||[]).length-1?`<button class="abtn" onclick="moveMember(${i},1)">▼</button>`:""}<button class="abtn" onclick="startEdit('member',${i})">Edit</button><button class="abtn dan" onclick="delMember(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>
+    <div class="adm-card"><h3>${assocItem?"Edit Associate Organization":"Add Associate Organization"}</h3>
+      <form id="admAssocForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Organization Name</label><input name="name" required value="${esc(assocItem?assocItem.name:"")}" placeholder="e.g. Alipurduar University"></div>
+          <div class="fld"><label>Type / Role (optional)</label><input name="type" value="${esc(assocItem?(assocItem.type||""):"")}" placeholder="e.g. Academic Partner"></div>
+          <div class="fld"><label>Website URL (optional)</label><input name="url" value="${esc(assocItem?(assocItem.url||""):"")}" placeholder="https://..."></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Logo URL (optional)</label><input name="logo" value="${esc(assocItem?(assocItem.logo||""):"")}" placeholder="https://..."></div>
+          <div class="fld"><label>Upload Logo</label><input type="file" id="assocFileIn" accept="image/*"></div>
+          <div class="fld"><label>Short Note (optional)</label><input name="note" value="${esc(assocItem?(assocItem.note||""):"")}" placeholder="Brief collaboration note..."></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${assocItem?"Update Organization":"Add Organization"}</button>${assocItem?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Associate Organizations (${(S.associates||[]).length})</h3>
+      <div class="adm-list">${(S.associates||[]).map((a,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(a.name)}</b> ${a.type?`<span class="mem-desig">${esc(a.type)}</span>`:""}</div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('assoc',${i})">Edit</button><button class="abtn dan" onclick="delAssoc(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No associate organizations added yet.</p>'}</div>
     </div>`;
   }
 
@@ -1685,6 +1786,34 @@ function renderAdmTab(){
     </div>
     <div class="adm-card"><h3>MOU &amp; Agreements (${(S.mous||[]).length})</h3>
       <div class="adm-list">${(S.mous||[]).map((m,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(m.title)}</b> <span style="font-size:12px;color:var(--mut)">(${esc(m.partner)} · ${esc(m.status)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('mou',${i})">Edit</button><button class="abtn dan" onclick="delMou(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>`;
+  }
+
+  if(admTab==="consultation"){
+    const cList=getConsultations();
+    const item=ed&&ed.type==="consultation"?cList[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Consultation Service":"Add Research &amp; Academic Consultation Service"}</h3>
+      <form id="admConsultForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Title</label><input name="title" required value="${esc(item?item.title:"")}" placeholder="e.g. Scholarly & Archival Consultation"></div>
+          <div class="fld"><label>Category Badge</label><input name="category" value="${esc(item?(item.category||""):"Consultation")}" placeholder="e.g. Academic Partnership"></div>
+          <div class="fld"><label>Button Label</label><input name="ctaLabel" value="${esc(item?(item.ctaLabel||""):"Request Consultation")}" placeholder="Request Consultation"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Image / Video URL (optional)</label><input name="media" value="${esc(item?(item.media||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Image or Video</label><input type="file" id="conMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>Brochure / Guidelines PDF URL (optional)</label><input name="pdf" value="${esc(item?(item.pdf||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload PDF (.pdf)</label><input type="file" id="conPdfIn" accept=".pdf,application/pdf"></div>
+        </div>
+        <div class="fld"><label>Description</label><textarea name="description" rows="2" required placeholder="Describe the consultation scope...">${esc(item?(item.description||""):"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Service":"Add Service"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Research &amp; Academic Consultation Services (${cList.length})</h3>
+      <div class="adm-list">${cList.map((c,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(c.title)}</b> <span class="mem-desig">${esc(c.category||"Consultation")}</span> ${c.media?"🖼️":""} ${c.pdf?"📄 PDF":""}</div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('consultation',${i})">Edit</button><button class="abtn dan" onclick="delConsult(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No consultation services added yet.</p>'}</div>
     </div>`;
   }
 
@@ -1945,11 +2074,14 @@ async function delNews(i){S.news.splice(i,1);await saveState();render();renderAd
 async function toggleCustomSec(i){S.customSections[i].visible=S.customSections[i].visible===false?true:false;await saveState();render();renderAdmin();toast("Section updated")}
 async function delCustomSec(i){S.customSections.splice(i,1);await saveState();render();renderAdmin();toast("Section deleted")}
 async function delMember(i){S.members.splice(i,1);await saveState();render();renderAdmin();toast("Member removed")}
+async function moveMember(i,d){const j=i+d;[S.members[i],S.members[j]]=[S.members[j],S.members[i]];await saveState();render();renderAdmin()}
+async function delAssoc(i){(S.associates||[]).splice(i,1);await saveState();render();renderAdmin();toast("Associate organization removed")}
 async function delBlog(i){S.blogs.splice(i,1);await saveState();render();renderAdmin();toast("Blog deleted")}
 async function delMou(i){S.mous.splice(i,1);await saveState();render();renderAdmin();toast("MOU deleted")}
 async function delPubLink(i){S.pubLinks.splice(i,1);await saveState();render();renderAdmin();toast("Publication link deleted")}
 async function delArchive(i){S.articles.splice(i,1);await saveState();render();renderAdmin();toast("Archive entry deleted")}
 async function delResearch(i){getResearchItems().splice(i,1);await saveState();render();renderAdmin();toast("Research archive card deleted")}
+async function delConsult(i){getConsultations().splice(i,1);await saveState();render();renderAdmin();toast("Consultation service deleted")}
 async function moveHero(i,d){const h=getHeroSlides(),j=i+d;[h[i],h[j]]=[h[j],h[i]];await saveState();render();renderAdmin()}
 async function delHero(i){getHeroSlides().splice(i,1);await saveState();render();renderAdmin();toast("Hero slide removed")}
 async function resetHeroFromGallery(){delete S.heroSlides;getHeroSlides();await saveState();render();renderAdmin();toast("Hero slides synced from Gallery")}
@@ -2096,9 +2228,16 @@ document.addEventListener("submit",async e=>{
       const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
       const up=await uploadAdminMedia("memFileIn",pg,true);
       const item=editTarget&&editTarget.type==="member"?S.members[editTarget.idx]:null;
-      const obj={id:item?item.id:"m"+Date.now(),name:f.name.value.trim(),designation:f.designation.value.trim(),group:f.group.value,bio:f.bio.value.trim(),photo:up?up.url:f.photo.value.trim(),photographer:pg};
+      const obj={id:item?item.id:"m"+Date.now(),name:f.name.value.trim(),designation:f.designation.value.trim(),group:f.group.value,tenure:f.tenure.value.trim(),bio:f.bio.value.trim(),photo:up?up.url:f.photo.value.trim(),photographer:pg};
       if(item)S.members[editTarget.idx]=obj;else S.members.push(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Member saved");
+    }else if(f.id==="admAssocForm"){
+      if(!S.associates)S.associates=[];
+      const up=await uploadAdminMedia("assocFileIn",S.settings.defaultPhotographer,false);
+      const item=editTarget&&editTarget.type==="assoc"?S.associates[editTarget.idx]:null;
+      const obj={id:item?item.id:"a"+Date.now(),name:f.name.value.trim(),type:f.type.value.trim(),url:f.url.value.trim(),logo:up?up.url:f.logo.value.trim(),note:f.note.value.trim()};
+      if(item)S.associates[editTarget.idx]=obj;else S.associates.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Associate organization saved");
     }else if(f.id==="admBlogForm"){
       if(!S.blogs)S.blogs=[];
       const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
@@ -2116,6 +2255,17 @@ document.addEventListener("submit",async e=>{
       const obj={id:item?item.id:"mou"+Date.now(),title:f.title.value.trim(),partner:f.partner.value.trim(),date:f.date.value.trim(),status:f.status.value.trim(),summary:f.summary.value.trim(),media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:"image",photographer:pg};
       if(item)S.mous[editTarget.idx]=obj;else S.mous.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("MOU saved");
+    }else if(f.id==="admConsultForm"){
+      const list=getConsultations();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("conMediaIn",pg,true);
+      const upPdf=await uploadAdminMedia("conPdfIn","",false);
+      const item=editTarget&&editTarget.type==="consultation"?list[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const obj={id:item?item.id:"con"+Date.now(),title:f.title.value.trim(),category:f.category.value.trim()||"Consultation",ctaLabel:f.ctaLabel.value.trim()||"Request Consultation",description:f.description.value.trim(),media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
+      if(item)list[editTarget.idx]=obj;else list.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Consultation service saved");
     }else if(f.id==="admPubLinkForm"){
       if(!S.pubLinks)S.pubLinks=[];
       const item=editTarget&&editTarget.type==="publink"?S.pubLinks[editTarget.idx]:null;
