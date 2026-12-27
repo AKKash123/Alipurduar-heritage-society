@@ -1,0 +1,11 @@
+.env
+vendor/
+storage/logs/*.log
+storage/cache/*
+!storage/logs/.gitkeep
+!storage/cache/.gitkeep
+public/uploads/*
+!public/uploads/.gitkeep
+Business_quotation_ref_05_2026_ewebs_apd.pdf
+.DS_Store
+Thumbs.db

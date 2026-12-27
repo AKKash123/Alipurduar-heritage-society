@@ -1,13 +1,233 @@
 <?php
 declare(strict_types=1);
 
+define('AHS_SESSION_TTL', 3600); // 1 hour max session lifetime
+define('AHS_IDLE_TTL', 300);     // 5 minutes inactivity timeout
+
 if (session_status() === PHP_SESSION_NONE) {
+    ini_set('session.gc_maxlifetime', (string)AHS_SESSION_TTL);
+    session_set_cookie_params([
+        'lifetime' => AHS_SESSION_TTL,
+        'path' => '/',
+        'httponly' => true,
+        'samesite' => 'Lax',
+    ]);
     session_start();
 }
 
 define('AHS_DATA_DIR', __DIR__ . '/data');
 define('AHS_DATA_FILE', AHS_DATA_DIR . '/site_data.json');
 define('AHS_UPLOAD_DIR', __DIR__ . '/uploads');
+define('AHS_SQLITE_FILE', AHS_DATA_DIR . '/media.sqlite');
+
+function load_env_file(): void {
+    static $loaded = false;
+    if ($loaded) return;
+    $loaded = true;
+    $envPath = dirname(__DIR__) . '/.env';
+    if (!is_file($envPath) || !is_readable($envPath)) return;
+    $lines = file($envPath, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    if (!is_array($lines)) return;
+    foreach ($lines as $line) {
+        $line = trim($line);
+        if ($line === '' || str_starts_with($line, '#') || !str_contains($line, '=')) continue;
+        [$k, $v] = explode('=', $line, 2);
+        $k = trim($k);
+        $v = trim($v, " \t\n\r\0\x0B\"'");
+        if ($k !== '' && getenv($k) === false) {
+            putenv("$k=$v");
+            $_ENV[$k] = $v;
+        }
+    }
+}
+
+function get_mysql_pdo(): ?PDO {
+    static $checked = false;
+    static $pdo = null;
+    if ($checked) return $pdo;
+    $checked = true;
+    load_env_file();
+    $dbFile = dirname(__DIR__) . '/app/Config/Database.php';
+    if (!is_file($dbFile)) return null;
+    require_once $dbFile;
+    try {
+        $pdo = \App\Config\Database::getConnection();
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ahs_database (
+            id INT PRIMARY KEY,
+            payload LONGTEXT NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ahs_media (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            filename VARCHAR(255) NOT NULL UNIQUE,
+            mime_type VARCHAR(128) NOT NULL,
+            media_type VARCHAR(32) NOT NULL DEFAULT 'image',
+            file_size INT NOT NULL DEFAULT 0,
+            data LONGBLOB NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) {
+        $pdo = null;
+    }
+    return $pdo;
+}
+
+function get_sqlite_pdo(): ?PDO {
+    static $checked = false;
+    static $pdo = null;
+    if ($checked) return $pdo;
+    $checked = true;
+    if (!extension_loaded('pdo_sqlite')) return null;
+    try {
+        ensure_dirs();
+        $pdo = new PDO('sqlite:' . AHS_SQLITE_FILE);
+        $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+        $pdo->exec("CREATE TABLE IF NOT EXISTS ahs_media (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            filename TEXT NOT NULL UNIQUE,
+            mime_type TEXT NOT NULL,
+            media_type TEXT NOT NULL DEFAULT 'image',
+            file_size INTEGER NOT NULL DEFAULT 0,
+            data BLOB NOT NULL,
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP
+        )");
+    } catch (Throwable $e) {
+        $pdo = null;
+    }
+    return $pdo;
+}
+
+function guess_media_mime(string $filename, string $fallback = 'application/octet-stream'): string {
+    $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
+    $map = [
+        'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png',
+        'webp' => 'image/webp', 'gif' => 'image/gif', 'bmp' => 'image/bmp',
+        'svg' => 'image/svg+xml', 'avif' => 'image/avif',
+        'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogg' => 'video/ogg',
+        'mov' => 'video/quicktime', 'm4v' => 'video/x-m4v', 'avi' => 'video/x-msvideo',
+        'mkv' => 'video/x-matroska', 'pdf' => 'application/pdf',
+    ];
+    return $map[$ext] ?? $fallback;
+}
+
+function save_media_to_sql(string $filename, string $mime, string $mediaType, string $bytes): bool {
+    $saved = false;
+    $size = strlen($bytes);
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            $stmt = $mysql->prepare(
+                "INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data)
+                 VALUES (:fn, :mt, :tp, :sz, :dt)
+                 ON DUPLICATE KEY UPDATE mime_type = VALUES(mime_type), media_type = VALUES(media_type), file_size = VALUES(file_size), data = VALUES(data)"
+            );
+            $stmt->bindValue(':fn', $filename);
+            $stmt->bindValue(':mt', $mime);
+            $stmt->bindValue(':tp', $mediaType);
+            $stmt->bindValue(':sz', $size, PDO::PARAM_INT);
+            $stmt->bindValue(':dt', $bytes, PDO::PARAM_LOB);
+            $stmt->execute();
+            $saved = true;
+        } catch (Throwable $e) {
+            // Fall through to SQLite fallback
+        }
+    }
+    $sqlite = get_sqlite_pdo();
+    if ($sqlite) {
+        try {
+            $stmt = $sqlite->prepare(
+                "INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data)
+                 VALUES (:fn, :mt, :tp, :sz, :dt)
+                 ON CONFLICT(filename) DO UPDATE SET mime_type = excluded.mime_type, media_type = excluded.media_type, file_size = excluded.file_size, data = excluded.data"
+            );
+            $stmt->bindValue(':fn', $filename);
+            $stmt->bindValue(':mt', $mime);
+            $stmt->bindValue(':tp', $mediaType);
+            $stmt->bindValue(':sz', $size, PDO::PARAM_INT);
+            $stmt->bindValue(':dt', $bytes, PDO::PARAM_LOB);
+            $stmt->execute();
+            $saved = true;
+        } catch (Throwable $e) {
+            // Ignore
+        }
+    }
+    return $saved;
+}
+
+function load_media_from_sql(string $filename): ?array {
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            $stmt = $mysql->prepare("SELECT mime_type, media_type, data FROM ahs_media WHERE filename = :fn LIMIT 1");
+            $stmt->execute([':fn' => $filename]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row && isset($row['data'])) {
+                return $row;
+            }
+        } catch (Throwable $e) {
+            // Fall through
+        }
+    }
+    $sqlite = get_sqlite_pdo();
+    if ($sqlite) {
+        try {
+            $stmt = $sqlite->prepare("SELECT mime_type, media_type, data FROM ahs_media WHERE filename = :fn LIMIT 1");
+            $stmt->execute([':fn' => $filename]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            if ($row && isset($row['data'])) {
+                return $row;
+            }
+        } catch (Throwable $e) {
+            // Ignore
+        }
+    }
+    return null;
+}
+
+function sync_state_to_mysql(PDO $pdo, array $data, string $json): void {
+    $stmt = $pdo->prepare("INSERT INTO ahs_database (id, payload) VALUES (1, :p) ON DUPLICATE KEY UPDATE payload = VALUES(payload)");
+    $stmt->execute([':p' => $json]);
+    try {
+        $tbls = $pdo->query("SHOW TABLES")->fetchAll(PDO::FETCH_COLUMN);
+        if (in_array('ahs_members', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_members");
+            $st = $pdo->prepare("INSERT INTO ahs_members (id, name, designation, member_group, bio, photo, photographer) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['members'] ?? [] as $m) {
+                $st->execute([$m['id'] ?? '', $m['name'] ?? '', $m['designation'] ?? '', $m['group'] ?? 'member', $m['bio'] ?? '', $m['photo'] ?? '', $m['photographer'] ?? '']);
+            }
+        }
+        if (in_array('ahs_notices', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_notices");
+            $st = $pdo->prepare("INSERT INTO ahs_notices (id, notice_date, category, pinned, title_en, body_en, media, photographer) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['notices'] ?? [] as $n) {
+                $st->execute([$n['id'] ?? '', $n['date'] ?? '', $n['category'] ?? '', !empty($n['pinned']) ? 1 : 0, $n['t'][0] ?? '', $n['b'][0] ?? '', $n['pdf'] ?? ($n['media'] ?? ''), $n['photographer'] ?? '']);
+            }
+        }
+        if (in_array('ahs_blogs', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_blogs");
+            $st = $pdo->prepare("INSERT INTO ahs_blogs (id, title, author, blog_date, category, media, photographer, content) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['blogs'] ?? [] as $b) {
+                $st->execute([$b['id'] ?? '', $b['title'] ?? '', $b['author'] ?? '', $b['date'] ?? '', $b['category'] ?? '', $b['media'] ?? '', $b['photographer'] ?? '', is_array($b['content'] ?? null) ? implode("\n\n", $b['content']) : ($b['content'] ?? '')]);
+            }
+        }
+        if (in_array('ahs_mous', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_mous");
+            $st = $pdo->prepare("INSERT INTO ahs_mous (id, title, partner, mou_date, status, summary, media) VALUES (?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['mous'] ?? [] as $m) {
+                $st->execute([$m['id'] ?? '', $m['title'] ?? '', $m['partner'] ?? '', $m['date'] ?? '', $m['status'] ?? '', $m['summary'] ?? '', $m['media'] ?? '']);
+            }
+        }
+        if (in_array('ahs_reviews', $tbls, true)) {
+            $pdo->exec("DELETE FROM ahs_reviews");
+            $st = $pdo->prepare("INSERT INTO ahs_reviews (id, name, role, rating, status, featured, review_date, text) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+            foreach ($data['reviews'] ?? [] as $r) {
+                $st->execute([$r['id'] ?? '', $r['name'] ?? '', $r['role'] ?? '', (int)($r['rating'] ?? 5), $r['status'] ?? 'pending', !empty($r['featured']) ? 1 : 0, $r['date'] ?? '', $r['text'] ?? '']);
+            }
+        }
+    } catch (Throwable $e) {
+        // Non-fatal if normalized tables don't exist
+    }
+}
 
 function h(string $s): string {
     return htmlspecialchars($s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
@@ -19,18 +239,18 @@ function get_default_state(): array {
         'settings' => [
             'brandTitle' => 'ALIPURDUAR<br>HERITAGE SOCIETY',
             'tag' => [
-                'Preserving the History, Heritage and Collective Memory of Alipurduar',
-                'আলিপুরদুয়ারের ইতিহাস, ঐতিহ্য ও সম্মিলিত স্মৃতির সংরক্ষণ',
-                'अलीपुरद्वार के इतिहास, विरासत और सामूहिक स्मृति का संरक्षण',
+                'A Society for Heritage, Research and Environment',
+                'ঐতিহ্য, গবেষণা ও পরিবেশ বিষয়ক একটি সংস্থা',
+                'विरासत, शोध और पर्यावरण के लिए एक संस्था',
             ],
             'about' => [
-                'Founded in 2018, the Society documents, protects and shares the heritage of the Dooars: its forts, railways, forests, tea gardens and the people who shaped them.',
-                '২০১৮ সালে প্রতিষ্ঠিত এই সংস্থা ডুয়ার্সের দুর্গ, রেলপথ, বন, চা-বাগান ও মানুষের ঐতিহ্য নথিভুক্ত, সংরক্ষণ ও প্রচার করে।',
-                '2018 में स्थापित यह संस्था डुआर्स की विरासत — किले, रेलमार्ग, जंगल, चाय बागान और उनसे जुड़े लोगों — का दस्तावेज़ीकरण, संरक्षण और प्रसार करती है।',
+                "Alipurduar Heritage Society (AHS) is a registered non-profit, non-governmental and non-political organisation under the West Bengal Societies Registration Act, 1961. AHS is committed to preserving, researching and promoting the rich historical, cultural, archaeological and ecological heritage of Alipurduar and the wider Dooars region of West Bengal.\n\nInitiated in 2024 by Dr. Subhamay Dutta, who serves as its Founding Secretary, the Society aims to bring together scholars, writers, archaeologists, anthropologists, academicians and heritage enthusiasts on a common platform. AHS has received encouragement, institutional support and patronage from the government and local administration, which have contributed to its heritage-related initiatives and activities.\n\nDr. Debashish Dey serves as the Assistant Secretary and plays an important role in coordinating the Society's activities.\n\nThe Society has been guided and supported by distinguished personalities from academic and administrative fields. Professor Sarit Kumar Choudhuri, Vice-Chancellor of Alipurduar University and an eminent anthropologist, serves as its Chief Patron. Debabrata Roy, WBCS (Exe.), former Sub-Divisional Officer of Alipurduar, is a founding member and served as the Society's founding Chief Patron.\n\nSince its inception, AHS has been working to document and promote the lesser-known histories, traditions and cultural heritage of the region. Its initiatives include scholarly research, archival documentation, heritage publications, archaeological exploration, public awareness programmes and proposals for the conservation of important historical sites such as Buxa Fort and Nal Raja Garh.\n\nThe Society believes that heritage extends beyond monuments and historical buildings to include the memories, traditions, communities, ecology and shared experiences that shape a region's identity. Through continued collaboration with government departments, the administration, universities, scholars and local communities, AHS seeks to strengthen heritage awareness, encourage public participation and promote responsible heritage tourism.\n\nVision: Preserving the Past, Inspiring the Future.",
+                "আলিপুরদুয়ার হেরিটেজ সোসাইটি (AHS) পশ্চিমবঙ্গ সোসাইটিজ রেজিস্ট্রেশন অ্যাক্ট, ১৯৬১-এর অধীনে নিবন্ধিত একটি অলাভজনক, অসরকারি ও অরাজনৈতিক সংস্থা। আলিপুরদুয়ার ও বৃহত্তর ডুয়ার্স অঞ্চলের সমৃদ্ধ ঐতিহাসিক, সাংস্কৃতিক, প্রত্নতাত্ত্বিক ও পরিবেশগত ঐতিহ্য সংরক্ষণ, গবেষণা ও প্রচারে এই সংস্থা প্রতিশ্রুতিবদ্ধ।\n\n২০২৪ সালে প্রতিষ্ঠাতা সম্পাদক ড. শুভময় দত্তের উদ্যোগে শুরু হওয়া এই সংস্থা গবেষক, লেখক, প্রত্নতত্ত্ববিদ, নৃতত্ত্ববিদ, শিক্ষাবিদ ও ঐতিহ্যপ্রেমীদের এক অভিন্ন মঞ্চে যুক্ত করার লক্ষ্যে কাজ করছে। সরকারি ও স্থানীয় প্রশাসনের উৎসাহ, প্রাতিষ্ঠানিক সহায়তা ও পৃষ্ঠপোষকতা সংস্থার উদ্যোগগুলোকে এগিয়ে নিয়ে যেতে গুরুত্বপূর্ণ ভূমিকা রেখেছে।\n\nসহ-সম্পাদক ড. দেবাশিস দে সংস্থার বিভিন্ন কার্যক্রম সমন্বয়ে গুরুত্বপূর্ণ ভূমিকা পালন করেন।\n\nশিক্ষা ও প্রশাসনিক ক্ষেত্রের বিশিষ্ট ব্যক্তিবর্গ এই সংস্থাকে দিকনির্দেশনা ও সহায়তা প্রদান করে আসছেন। আলিপুরদুয়ার বিশ্ববিদ্যালয়ের উপাচার্য ও বিশিষ্ট নৃতত্ত্ববিদ অধ্যাপক সরিৎ কুমার চৌধুরী সংস্থার প্রধান পৃষ্ঠপোষক হিসেবে দায়িত্ব পালন করছেন। আলিপুরদুয়ারের প্রাক্তন মহকুমা শাসক দেবব্রত রায়, ডব্লিউবিসিএস (এক্সিকিউটিভ), সংস্থার একজন প্রতিষ্ঠাতা সদস্য এবং প্রতিষ্ঠাকালীন প্রধান পৃষ্ঠপোষক হিসেবে দায়িত্ব পালন করেছেন।\n\nপ্রতিষ্ঠার পর থেকে AHS এই অঞ্চলের স্বল্পপরিচিত ইতিহাস, ঐতিহ্য ও সাংস্কৃতিক ধারা নথিভুক্ত ও প্রচারে কাজ করে চলেছে—যার মধ্যে রয়েছে গবেষণা, সংগ্রহশালা নথিভুক্তকরণ, ঐতিহ্য প্রকাশনা, প্রত্নতাত্ত্বিক অনুসন্ধান, জনসচেতনতা কর্মসূচি এবং বক্সা দুর্গ ও নলরাজার গড়ের মতো গুরুত্বপূর্ণ ঐতিহাসিক স্থান সংরক্ষণের প্রস্তাব।\n\nদৃষ্টিভঙ্গি: অতীতের সংরক্ষণ, ভবিষ্যতের অনুপ্রেরণা।",
+                "अलीपुरद्वार हेरिटेज सोसाइटी (AHS) पश्चिम बंगाल सोसाइटी पंजीकरण अधिनियम, 1961 के अंतर्गत पंजीकृत एक गैर-लाभकारी, गैर-सरकारी और गैर-राजनीतिक संगठन है। AHS अलीपुरद्वार और पश्चिम बंगाल के व्यापक डुआर्स क्षेत्र की समृद्ध ऐतिहासिक, सांस्कृतिक, पुरातात्विक और पारिस्थितिक विरासत के संरक्षण, शोध और संवर्धन के लिए प्रतिबद्ध है।\n\n2024 में संस्थापक सचिव डॉ. शुभमय दत्ता द्वारा प्रारंभ की गई यह संस्था विद्वानों, लेखकों, पुरातत्वविदों, मानवविज्ञानियों, शिक्षाविदों और विरासत प्रेमियों को एक साझा मंच पर लाने का लक्ष्य रखती है। सरकार और स्थानीय प्रशासन से प्राप्त प्रोत्साहन, संस्थागत सहयोग और संरक्षण ने इसकी विरासत पहलों को सशक्त किया है।\n\nडॉ. देबाशीष दे सहायक सचिव के रूप में संस्था की गतिविधियों के समन्वय में महत्वपूर्ण भूमिका निभाते हैं।\n\nशैक्षणिक और प्रशासनिक क्षेत्र की प्रतिष्ठित हस्तियों का मार्गदर्शन और सहयोग संस्था को प्राप्त है। अलीपुरद्वार विश्वविद्यालय के कुलपति एवं प्रख्यात मानवविज्ञानी प्रोफेसर सरित कुमार चौधुरी इसके मुख्य संरक्षक हैं। अलीपुरद्वार के पूर्व अनुमंडल अधिकारी देबब्रत रॉय, WBCS (Exe.), संस्था के संस्थापक सदस्य हैं और उन्होंने संस्थापक मुख्य संरक्षक के रूप में सेवा दी है।\n\nस्थापना के बाद से AHS क्षेत्र के कम-ज्ञात इतिहास, परंपराओं और सांस्कृतिक विरासत के दस्तावेज़ीकरण और प्रचार के लिए कार्य कर रहा है—जिसमें शोध, अभिलेखीय दस्तावेज़ीकरण, विरासत प्रकाशन, पुरातात्विक अन्वेषण, जन-जागरूकता कार्यक्रम और बक्सा किला तथा नलराजा गढ़ जैसे महत्वपूर्ण स्थलों के संरक्षण के प्रस्ताव शामिल हैं।\n\nदृष्टि: अतीत का संरक्षण, भविष्य की प्रेरणा।",
             ],
-            'footerMotto' => 'Our Heritage | Our Responsibility | Our Future',
+            'footerMotto' => 'Preserving the Past, Inspiring the Future',
             'copyright' => '© 2026 Alipurduar Heritage Society',
-            'contactEmail' => 'archive@alipurduarheritage.org',
+            'contactEmail' => 'ahs.apd2024@gmail.com',
             'contactPhone' => '+91 3564 250 100',
             'contactAddress' => 'Alipurduar Junction, West Bengal 736123',
             'defaultLang' => 0,
@@ -50,6 +270,7 @@ function get_default_state(): array {
             'blogs' => true,
             'members' => true,
             'mou' => true,
+            'consultation' => true,
             'news' => true,
             'pubs' => true,
             'gallery' => true,
@@ -93,11 +314,6 @@ function get_default_state(): array {
                 'i' => ['Forest gateway to Buxa, with a railway station, nature centre and butterfly park.', 'বক্সার বনপ্রবেশদ্বার; রেল স্টেশন, প্রকৃতি কেন্দ্র ও প্রজাপতি উদ্যান আছে।', 'बक्सा का वन प्रवेशद्वार; रेलवे स्टेशन, प्रकृति केंद्र और तितली उद्यान।'],
             ],
             [
-                'id' => 'rasikbil', 'f' => 'Rasikbil_bird_Sanctuary_in_Cooch_Behar_District_1.jpg', 'z' => 'cb', 'c' => 'n', 's' => 4, 'll' => [26.30, 89.68], 'hero' => true, 'gal' => true,
-                'n' => ['Rasikbil Bird Sanctuary', 'রসিকবিল পাখিরালয়', 'रसिकबिल पक्षी अभयारण्य'],
-                'i' => ['Wetland bird sanctuary in Cooch Behar district, a refuge for migratory birds.', 'কোচবিহার জেলার জলাভূমির পাখিরালয়; পরিযায়ী পাখির আশ্রয়।', 'कूचबिहार ज़िले का आर्द्रभूमि पक्षी अभयारण्य; प्रवासी पक्षियों का आश्रय।'],
-            ],
-            [
                 'id' => 'khayerbari', 'f' => 'Leopard_Khayerbari_Dooars.jpg', 'z' => 'al', 'c' => 'n', 's' => 2, 'll' => [26.70, 89.26], 'hero' => true, 'gal' => true,
                 'n' => ['South Khayerbari Leopard Rescue Centre', 'দক্ষিণ খয়েরবাড়ি লেপার্ড রেসকিউ সেন্টার', 'दक्षिण खैरबाड़ी तेंदुआ बचाव केंद्र'],
                 'i' => ['Wildlife rescue centre in the Dooars that cares for rescued leopards.', 'ডুয়ার্সের বন্যপ্রাণ উদ্ধারকেন্দ্র, যেখানে উদ্ধার করা লেপার্ডদের যত্ন নেওয়া হয়।', 'डुआर्स का वन्यजीव बचाव केंद्र, जहाँ बचाए गए तेंदुओं की देखभाल होती है।'],
@@ -106,16 +322,6 @@ function get_default_state(): array {
                 'id' => 'totopara', 'f' => 'Hut_used_for_living_by_the_TOTO_aboriginals.jpg', 'z' => 'al', 'c' => 'c', 's' => 6, 'll' => [26.82, 89.29], 'a' => 4, 'hero' => true, 'gal' => true,
                 'n' => ['Toto Para', 'টোটোপাড়া', 'तोतोपाड़ा'],
                 'i' => ['Home of the Toto, one of India’s smallest tribal communities.', 'টোটো জনগোষ্ঠীর বাস, ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায়।', 'भारत के सबसे छोटे जनजातीय समुदायों में से एक, तोतो का घर।'],
-            ],
-            [
-                'id' => 'madanmohan', 'f' => 'Madan_Mohan_Bari_Cooch_Behar.jpg', 'z' => 'cb', 'c' => 'h', 's' => 6, 'll' => [26.3246, 89.4452], 'hero' => true, 'gal' => true,
-                'n' => ['Madan Mohan Temple, Cooch Behar', 'মদনমোহন মন্দির, কোচবিহার', 'मदनमोहन मंदिर, कूचबिहार'],
-                'i' => ['Temple of Madan Mohan (Krishna) in Cooch Behar town, part of the old royal tradition.', 'কোচবিহার শহরের মদনমোহন (কৃষ্ণ) মন্দির, প্রাচীন রাজ-ঐতিহ্যের অংশ।', 'कूचबिहार नगर का मदनमोहन (कृष्ण) मंदिर, पुरानी राजसी परंपरा का हिस्सा।'],
-            ],
-            [
-                'id' => 'baneswar', 'f' => 'Baneswar_Shiva_Temple%2C_Baneswar%2C_Cooch_Behar%2C_WB%2C_In_14.JPG', 'z' => 'cb', 'c' => 'c', 's' => 6, 'll' => [26.3355, 89.516], 'hero' => true, 'gal' => true,
-                'n' => ['Baneswar Shiva Temple', 'বানেশ্বর শিব মন্দির', 'बानेश्वर शिव मंदिर'],
-                'i' => ['Old Shiva temple at Baneswar near Cooch Behar town, a centre of local worship.', 'কোচবিহার শহরের কাছে বানেশ্বরের প্রাচীন শিবমন্দির, স্থানীয় পূজার কেন্দ্র।', 'कूचबिहार नगर के पास बानेश्वर का पुराना शिव मंदिर, स्थानीय पूजा का केंद्र।'],
             ],
             [
                 'id' => 'junction', 'f' => null, 'z' => 'al', 'c' => 'h', 's' => 1, 'll' => [26.4873, 89.527], 'a' => 1, 'hero' => false, 'gal' => false,
@@ -232,24 +438,107 @@ function get_default_state(): array {
         ],
         'members' => [
             [
-                'id' => 'm1',
-                'name' => 'Sri / Dr. Chief Patron Name',
-                'designation' => 'Chief Patron',
+                'id' => 'm_cp1',
+                'name' => 'Smreeta Subba, WBCS (Exe.)',
+                'designation' => 'Sub-Divisional Officer, Alipurduar',
                 'group' => 'chief_patron',
-                'bio' => 'Guiding the Alipurduar Heritage Society in preserving the historical and cultural legacy of the Dooars.',
+                'tenure' => 'November 2026 – Present',
+                'bio' => 'Sub-Divisional Officer of Alipurduar serving as Chief Patron of Alipurduar Heritage Society.',
                 'photo' => '',
                 'photographer' => 'Alipurduar Heritage Society',
             ],
             [
-                'id' => 'm2',
-                'name' => 'Distinguished Member Name',
-                'designation' => 'Distinguished Member · Historian',
-                'group' => 'distinguished',
-                'bio' => 'Contributing archival research, community outreach, and historical documentation across Alipurduar district.',
+                'id' => 'm_cp2',
+                'name' => 'Richard Lepcha, WBCS (Exe.)',
+                'designation' => 'Sub-Divisional Officer, Alipurduar',
+                'group' => 'chief_patron',
+                'tenure' => 'March 2026 to November 2026',
+                'bio' => 'Served as Sub-Divisional Officer of Alipurduar and Chief Patron of Alipurduar Heritage Society.',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_cp3',
+                'name' => 'Debabrata Roy, WBCS (Exe.)',
+                'designation' => 'Former Sub-Divisional Officer, Alipurduar · Founding Chief Patron',
+                'group' => 'chief_patron',
+                'tenure' => '1st May 2025 to March 2026',
+                'bio' => 'Former Sub-Divisional Officer of Alipurduar, founding member and founding Chief Patron of the Society.',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_cp4',
+                'name' => 'Professor Sarit Kumar Choudhuri',
+                'designation' => 'Vice-Chancellor, Alipurduar University',
+                'group' => 'chief_patron',
+                'tenure' => 'Academic Chief Patron',
+                'bio' => 'Vice-Chancellor of Alipurduar University and an eminent anthropologist guiding the Society.',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_c1',
+                'name' => 'Dr. Sulekha Pandit',
+                'designation' => 'President (Acting)',
+                'group' => 'committee',
+                'tenure' => '2026 – 2027',
+                'bio' => '',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_c2',
+                'name' => 'Anup Ranjan Dey',
+                'designation' => 'Vice President',
+                'group' => 'committee',
+                'tenure' => '2026 – 2027',
+                'bio' => '',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_c3',
+                'name' => 'Dr. Subhamay Dutta',
+                'designation' => 'Secretary',
+                'group' => 'committee',
+                'tenure' => '2026 – 2027',
+                'bio' => 'Founding Secretary (initiated AHS in 2024)',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_c4',
+                'name' => 'Dr. Debasish Dey',
+                'designation' => 'Assistant Secretary',
+                'group' => 'committee',
+                'tenure' => '2026 – 2027',
+                'bio' => '',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_c5',
+                'name' => 'Dr. Arijit Saha',
+                'designation' => 'Treasurer',
+                'group' => 'committee',
+                'tenure' => '2026 – 2027',
+                'bio' => '',
+                'photo' => '',
+                'photographer' => 'Alipurduar Heritage Society',
+            ],
+            [
+                'id' => 'm_c6',
+                'name' => 'Bipul Oraon',
+                'designation' => 'Treasurer',
+                'group' => 'committee',
+                'tenure' => '2026 – 2027',
+                'bio' => '',
                 'photo' => '',
                 'photographer' => 'Alipurduar Heritage Society',
             ],
         ],
+        'associates' => [],
         'mous' => [
             [
                 'id' => 'mou1',
@@ -294,13 +583,30 @@ function ensure_dirs(): void {
 function load_site_data(): array {
     ensure_dirs();
     $def = get_default_state();
-    if (!file_exists(AHS_DATA_FILE)) {
-        save_site_data($def);
-        return $def;
+    $decoded = null;
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            $row = $mysql->query("SELECT payload FROM ahs_database WHERE id = 1 LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+            if ($row && !empty($row['payload'])) {
+                $tmp = json_decode((string)$row['payload'], true);
+                if (is_array($tmp)) {
+                    $decoded = $tmp;
+                }
+            }
+        } catch (Throwable $e) {
+            // Fallback to JSON file
+        }
     }
-    $raw = file_get_contents(AHS_DATA_FILE);
-    $decoded = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($decoded) && file_exists(AHS_DATA_FILE)) {
+        $raw = file_get_contents(AHS_DATA_FILE);
+        $tmp = is_string($raw) ? json_decode($raw, true) : null;
+        if (is_array($tmp)) {
+            $decoded = $tmp;
+        }
+    }
     if (!is_array($decoded)) {
+        save_site_data($def);
         return $def;
     }
     $decoded['settings'] = array_merge($def['settings'], $decoded['settings'] ?? []);
@@ -314,7 +620,17 @@ function save_site_data(array $data): bool {
     if ($json === false) {
         return false;
     }
-    return file_put_contents(AHS_DATA_FILE, $json, LOCK_EX) !== false;
+    $ok = file_put_contents(AHS_DATA_FILE, $json, LOCK_EX) !== false;
+    $mysql = get_mysql_pdo();
+    if ($mysql) {
+        try {
+            sync_state_to_mysql($mysql, $data, $json);
+            $ok = true;
+        } catch (Throwable $e) {
+            // Keep JSON result
+        }
+    }
+    return $ok;
 }
 
 function public_site_data(array $data): array {
@@ -324,5 +640,27 @@ function public_site_data(array $data): array {
 }
 
 function is_admin(): bool {
-    return !empty($_SESSION['ahs_admin']);
+    if (empty($_SESSION['ahs_admin'])) {
+        return false;
+    }
+    $now = time();
+    $loginAt = (int)($_SESSION['ahs_login_at'] ?? 0);
+    $lastAct = (int)($_SESSION['ahs_last_act'] ?? 0);
+    if (!$loginAt || ($now - $loginAt) > AHS_SESSION_TTL || !$lastAct || ($now - $lastAct) > AHS_IDLE_TTL) {
+        unset($_SESSION['ahs_admin'], $_SESSION['ahs_login_at'], $_SESSION['ahs_last_act']);
+        return false;
+    }
+    return true;
+}
+
+function admin_session_meta(): ?array {
+    if (!is_admin()) {
+        return null;
+    }
+    $loginAt = (int)$_SESSION['ahs_login_at'];
+    return [
+        'sessionExpiresAt' => ($loginAt + AHS_SESSION_TTL) * 1000,
+        'sessionMaxMs'     => AHS_SESSION_TTL * 1000,
+        'idleTimeoutMs'    => AHS_IDLE_TTL * 1000,
+    ];
 }

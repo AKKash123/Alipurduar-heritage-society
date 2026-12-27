@@ -62,11 +62,8 @@ if ($record) {
     $secure = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
     $opts = ['expires' => time() + COOKIE_DAYS * 86400, 'path' => '/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Lax'];
 
-    // Page views: once per browser session
-    if (empty($_COOKIE['ahs_sess'])) {
-        $data['views']++;
-        setcookie('ahs_sess', '1', ['expires' => 0] + $opts);
-    }
+    // Page views: increment on every page load
+    $data['views']++;
 
     // Unique visitors: once per browser, ever
     $returning = !empty($_COOKIE['ahs_vid']);

@@ -3,6 +3,7 @@ require_once __DIR__ . '/config.php';
 $siteState = load_site_data();
 $publicState = public_site_data($siteState);
 $isAdmin = is_admin();
+$sessionMeta = admin_session_meta();
 
 // Build canonical URL & dynamic SEO / Open Graph values
 $scheme   = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
@@ -49,7 +50,7 @@ $seoDesc  = 'Preserving the history, heritage, forts, railways, forests, tea gar
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://commons.wikimedia.org">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Noto+Serif+Bengali:wght@500;700&family=Noto+Sans+Devanagari:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Display:wght@600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Serif:wght@400;600;700&family=Noto+Serif+Bengali:wght@400;600;700&family=Noto+Serif+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --g:#144336;--g2:#0d2d24;--g3:#1d5a4a;--gold:#e5a73b;--gold2:#c88a22;
@@ -70,7 +71,7 @@ $seoDesc  = 'Preserving the history, heritage, forts, railways, forests, tea gar
 }
 html{scroll-behavior:smooth;scroll-padding-top:64px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.65 'Plus Jakarta Sans','Noto Serif Bengali','Noto Sans Devanagari',sans-serif;transition:background .25s,color .25s}
+body{background:var(--bg);color:var(--ink);font:400 15px/1.65 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;transition:background .25s,color .25s}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--g);z-index:60}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
@@ -80,10 +81,10 @@ button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 28px;background:var(--card);border-bottom:1px solid var(--line);box-shadow:0 1px 0 var(--line)}
 .brand{display:flex;gap:14px;align-items:center}
 .brand-logo{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);box-shadow:0 2px 8px rgba(0,0,0,.15);flex:none;background:#fff}
-.brand h1{font:700 18px/1.1 Cinzel,serif;color:var(--g);letter-spacing:.03em}
+.brand h1{font:700 18px/1.1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g);letter-spacing:.03em}
 :root[data-theme="dark"] .brand h1{color:var(--gold)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .brand h1{color:var(--gold)}}
-.brand p{font:italic 12px Lora,serif;color:var(--mut);margin-top:3px;max-width:46ch}
+.brand p{font:italic 12px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:var(--mut);margin-top:3px;max-width:46ch}
 .mnav{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;font-weight:500;align-items:center}
 .mnav a{padding:6px 4px;border-radius:6px;transition:color .2s}
 .mnav a:hover{color:var(--gold)}
@@ -97,7 +98,7 @@ button{cursor:pointer;border:0;background:none;font:inherit;color:inherit}
 :root[data-theme="dark"] .icon-btn:hover{border-color:var(--gold);color:var(--gold)}
 
 .sub{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--g);color:#d1ded9;display:flex;align-items:center;gap:20px;padding:0 28px;height:48px;box-shadow:0 3px 14px rgba(0,0,0,.18);overflow-x:auto;scrollbar-width:none}
-.sub b{font:600 16px Lora,serif;color:#fff;white-space:nowrap;margin-right:8px}
+.sub b{font:600 16px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:#fff;white-space:nowrap;margin-right:8px}
 .sub a{font-size:12.5px;font-weight:500;white-space:nowrap;padding:14px 2px;border-bottom:2px solid transparent;transition:.2s}
 .sub a:hover{color:#fff}
 .sub a.on{color:var(--gold);border-color:var(--gold)}
@@ -107,15 +108,15 @@ section{scroll-margin-top:60px}
 .hero{position:relative;height:clamp(440px,68vh,620px);overflow:hidden;background:#0b1a15;color:#fff;touch-action:pan-y}
 .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease;visibility:hidden}
 .sl.on{opacity:1;visibility:visible}
-.bg{position:absolute;inset:0;transform:scale(1.02)}
+.sl .bg{position:absolute;inset:0;z-index:0;transform:scale(1.02)}
 .sl.on .bg{animation:kb 9s ease-out forwards}
 @keyframes kb{to{transform:scale(1.12) translateX(-1.2%)}}
 .bg svg{position:absolute;bottom:0;width:100%;height:60%}
-.sl::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,20,15,.9),rgba(8,20,15,.35) 62%,rgba(8,20,15,.08)),linear-gradient(0deg,rgba(8,20,15,.6),transparent 42%)}
+.sl::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(8,20,15,.9),rgba(8,20,15,.35) 62%,rgba(8,20,15,.08)),linear-gradient(0deg,rgba(8,20,15,.6),transparent 42%)}
 .sl .tx{position:absolute;z-index:3;left:max(28px,6vw);right:20px;top:clamp(40px,14vh,120px);max-width:540px;opacity:0;transform:translateY(24px);transition:.8s .35s}
 .sl.on .tx{opacity:1;transform:none}
 .chipa{display:inline-block;padding:4px 12px;border:1px solid rgba(229,167,59,.65);border-radius:20px;font-size:11.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;background:rgba(8,20,15,.4)}
-.tx h2{font:700 clamp(32px,5.4vw,54px)/1.1 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;color:#fff;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
+.tx h2{font:700 clamp(32px,5.4vw,54px)/1.1 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:#fff;margin:0 0 14px;text-shadow:0 2px 18px rgba(0,0,0,.4)}
 .tx p{max-width:46ch;color:#e5ece8;margin-bottom:24px}
 .cta{display:inline-block;background:var(--gold);color:#11271f;padding:11px 24px;border-radius:26px;font-weight:700;font-size:13.5px;border:0;transition:.2s}
 button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1px)}
@@ -126,21 +127,21 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .dots button{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden;position:relative;min-height:0}
 .dots button.on::after{content:"";position:absolute;inset:0;background:var(--gold);transform-origin:left;animation:pg 6s linear forwards}
 @keyframes pg{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.cnt{position:absolute;z-index:6;right:max(28px,4vw);bottom:16px;color:#e5ece8;font:600 13px Lora,serif;letter-spacing:.12em}
+.cnt{position:absolute;z-index:6;right:max(28px,4vw);bottom:16px;color:#e5ece8;font:600 13px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;letter-spacing:.12em}
 .cnt b{color:var(--gold);font-size:18px}
 
 /* Heritage Stats Strip */
 .stats-bar{background:var(--card);border-bottom:1px solid var(--line)}
 .stats-in{max-width:1280px;margin:0 auto;padding:16px 24px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
 .stat-it{display:flex;align-items:center;gap:12px;padding:6px 10px}
-.stat-num{font:700 24px/1 Cinzel,serif;color:var(--g)}
+.stat-num{font:700 24px/1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g)}
 :root[data-theme="dark"] .stat-num{color:var(--gold)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .stat-num{color:var(--gold)}}
 .stat-lbl{font-size:12.5px;color:var(--mut);line-height:1.3}
 
 /* Layout & Cards */
 .wrap{max-width:1280px;margin:0 auto;padding:56px 24px 10px}
-.st{font:700 28px/1.2 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.st{font:700 28px/1.2 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .st::after{content:"";display:block;width:48px;height:3px;background:linear-gradient(90deg,var(--g),var(--gold));margin:8px 0 16px;border-radius:2px}
 .lead{max-width:70ch;color:var(--mut);margin-bottom:22px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
@@ -148,7 +149,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .c:hover{transform:translateY(-4px);box-shadow:var(--sh)}
 .k{display:block;width:100%;text-align:left}
 .c .im{height:150px}.c .bd{padding:15px}
-.c h4{font:700 15.5px/1.35 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.c h4{font:700 15.5px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .c p{font-size:13px;color:var(--mut);margin-top:5px}
 .badge{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:12px;background:var(--bg2);color:var(--mut);margin-bottom:6px}
 
@@ -178,7 +179,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .mk i{position:absolute;inset:0;display:grid;place-items:center}
 .mk svg{width:16px;height:16px;fill:#fff}
 .mleg{position:absolute;left:10px;bottom:34px;z-index:500;background:var(--card);opacity:.96;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.2);display:grid;gap:6px;max-width:230px}
-.mleg b{font:700 11px 'Plus Jakarta Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.mleg b{font:700 11px 'Noto Sans',system-ui,-apple-system,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
 .mleg .r{display:flex;align-items:center;gap:7px}.mleg .d{width:11px;height:11px;border-radius:50%;flex:none}.mleg .al{background:var(--g)}.mleg .cb{background:var(--cb)}
 .mleg svg{width:13px;height:13px;fill:var(--g);flex:none}.mleg .ap{color:var(--mut);font-size:11px;border-top:1px solid var(--line);padding-top:6px}
 .mnote{display:none;position:absolute;left:50%;top:14px;transform:translateX(-50%);z-index:500;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--mut);box-shadow:0 3px 10px rgba(0,0,0,.2);text-align:center;max-width:80%}
@@ -186,14 +187,14 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 #lmap.notiles{background:repeating-linear-gradient(0deg,transparent 0 39px,rgba(20,67,54,.09) 39px 40px),repeating-linear-gradient(90deg,transparent 0 39px,rgba(20,67,54,.09) 39px 40px),var(--sand)}
 @media(min-width:641px){.legend{display:none}}
 @media(max-width:640px){.mleg{display:none}}
-.leaflet-tooltip.mtip{opacity:0!important;transition:opacity .2s;pointer-events:none;font:600 12px 'Plus Jakarta Sans','Noto Serif Bengali','Noto Sans Devanagari',sans-serif;background:var(--card);color:var(--ink);border:0;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:3px 8px;letter-spacing:.01em}
+.leaflet-tooltip.mtip{opacity:0!important;transition:opacity .2s;pointer-events:none;font:600 12px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;background:var(--card);color:var(--ink);border:0;border-radius:6px;box-shadow:0 1px 3px rgba(0,0,0,.3);padding:3px 8px;letter-spacing:.01em}
 .zl .leaflet-tooltip.mtip,.leaflet-tooltip.mtip.hv{opacity:1!important}
 .leaflet-tooltip-top.mtip::before{border-top-color:var(--card)}
 .leaflet-popup-content-wrapper{border-radius:12px;padding:0;overflow:hidden;background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .leaflet-popup-content{margin:0!important;width:240px!important;font:inherit}.leaflet-popup-tip{background:var(--card)}
 .leaflet-container a.leaflet-popup-close-button{color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6);z-index:3}
 .pthumb{position:relative;height:120px;overflow:hidden}.pthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}.pthumb img.l{opacity:1}
-.pop .pb{padding:12px 14px 14px}.pop b{display:block;font:700 15px/1.3 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}.pop span{font-size:12px;color:var(--mut)}
+.pop .pb{padding:12px 14px 14px}.pop b{display:block;font:700 15px/1.3 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}.pop span{font-size:12px;color:var(--mut)}
 .pa{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pbtn{background:var(--g);color:#fff;border-radius:16px;padding:6px 14px;font-size:12px;font-weight:600;min-height:0}.pbtn.g{background:transparent;color:var(--ink);border:1px solid var(--mut)}
 .leaflet-bar{border:1px solid var(--line)!important;box-shadow:0 2px 8px rgba(0,0,0,.2)!important;border-radius:8px!important;overflow:hidden}
@@ -203,7 +204,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 :root[data-theme="dark"] .leaflet-control-attribution a{color:var(--gold)}
 .legend{font-size:12.5px;color:var(--mut);margin-top:10px}
 .info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;box-shadow:var(--sh)}
-.info h3{font:700 20px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin-bottom:6px}
+.info h3{font:700 20px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-bottom:6px}
 .dthumb{height:130px;position:relative;border-radius:8px;overflow:hidden;margin-bottom:12px}
 .plist{margin-top:18px;border-top:1px solid var(--line);padding-top:12px;max-height:260px;overflow:auto}
 .plist h5{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:6px}
@@ -217,14 +218,14 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 /* Chronology Styles (4 Admin-Selectable Modes) */
 .chrono-wrap{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
 .chrono-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:20px}
-.chrono-head h3{font:700 22px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.chrono-head h3{font:700 22px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .chrono-tag{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--gold2);background:rgba(229,167,59,.15);padding:3px 10px;border-radius:12px}
 .chrono-vertical{position:relative;border-left:3px solid var(--g);margin:10px 0 0 12px;padding-left:26px;display:grid;gap:18px}
 .chrono-vertical .ch-item{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;box-shadow:0 2px 10px rgba(0,0,0,.04)}
 .chrono-vertical .ch-item::before{content:"";position:absolute;left:-35px;top:20px;width:14px;height:14px;border-radius:50%;background:var(--gold);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--g)}
-.ch-yr{font:700 15px Cinzel,serif;color:var(--gold2);letter-spacing:.04em}
+.ch-yr{font:700 15px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold2);letter-spacing:.04em}
 :root[data-theme="dark"] .ch-yr{color:var(--gold)}
-.ch-title{font:700 16px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin:4px 0}
+.ch-title{font:700 16px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:4px 0}
 .ch-desc{font-size:13.5px;color:var(--mut)}
 .ch-era{display:inline-block;margin-left:8px;font-size:11px;padding:2px 8px;border-radius:10px;background:var(--bg2);color:var(--mut);font-weight:600}
 .chrono-zigzag{position:relative;display:grid;gap:22px;padding:10px 0}
@@ -250,14 +251,14 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 /* Reviews & Testimonials */
 .rev-summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin-bottom:22px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .rev-score{display:flex;align-items:center;gap:14px}
-.rev-big{font:700 36px/1 Cinzel,serif;color:var(--g)}
+.rev-big{font:700 36px/1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g)}
 :root[data-theme="dark"] .rev-big{color:var(--gold)}
 .stars{color:#e5a73b;letter-spacing:2px;font-size:16px}
 .rev-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:18px}
 .rev-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;gap:10px;position:relative;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .rev-card.feat{border-color:var(--gold);box-shadow:0 6px 20px rgba(229,167,59,.12)}
 .rev-feat{position:absolute;top:14px;right:14px;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;background:rgba(229,167,59,.18);color:var(--gold2);padding:2px 8px;border-radius:10px}
-.rev-text{font:400 14.5px/1.65 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;color:var(--ink)}
+.rev-text{font:400 14.5px/1.65 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:var(--ink)}
 .rev-meta{margin-top:auto;padding-top:10px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:12.5px}
 .rev-author{font-weight:700}.rev-role{color:var(--mut);font-size:12px}
 .rev-form-box{margin-top:24px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;max-width:640px}
@@ -281,28 +282,40 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .notice-cat.urgent{background:rgba(185,56,44,.15);color:var(--err)}
 .notice-pin{font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;background:rgba(229,167,59,.2);color:var(--gold2)}
 :root[data-theme="dark"] .notice-pin{color:var(--gold)}
-.notice-card h4{font:700 17px/1.35 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.notice-card h4{font:700 17px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .notice-card p{font-size:14px;color:var(--mut);line-height:1.6}
 .notice-media{position:relative;height:200px;border-radius:8px;overflow:hidden;margin-top:6px;background:var(--sand)}
+.notice-pdf{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.notice-pdf .btn{margin:0;padding:7px 14px;font-size:12.5px}
 
 /* Running Notice Panel */
-.nt-panel{border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:var(--sh);overflow:hidden}
-.nt-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;background:var(--g);color:#fff;font:700 13px Cinzel,serif;letter-spacing:.06em;text-transform:uppercase}
-.nt-head .live{display:inline-flex;align-items:center;gap:8px}
-.nt-head .live::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gold);animation:ntp 1.4s infinite}
-@keyframes ntp{50%{opacity:.25}}
-.nt-head button{border:1px solid rgba(255,255,255,.45);border-radius:14px;padding:3px 12px;font:600 12px 'Plus Jakarta Sans',sans-serif;color:#fff;min-height:0}
-.nt-head button:hover{background:rgba(255,255,255,.15)}
-.nt-view{height:clamp(300px,52vh,460px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding:14px}
-.nt-list{display:grid;gap:14px}
-.nt-list+.nt-list{margin-top:14px}
+.nt-panel{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;box-shadow:var(--sh);overflow:hidden}
+.nt-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.nt-title{display:flex;align-items:center;gap:10px;font:700 18px/1.4 var(--serif)}
+.nt-title::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 4px rgba(229,167,59,.22)}
+.nt-count{font:600 12px/1 'Noto Sans',sans-serif;color:var(--mut);background:var(--bg2);border-radius:12px;padding:5px 10px}
+.nt-ctl{display:flex;gap:8px}
+.nt-ctl button{min-width:40px;height:40px;padding:0 14px;border:1px solid var(--line);border-radius:8px;font-size:13px;font-weight:600}
+.nt-ctl button:hover{border-color:var(--gold);background:var(--bg2)}
+.nt-ctl .nt-play{min-width:112px;background:var(--g);border-color:var(--g);color:#fff}
+.nt-ctl .nt-play:hover{background:var(--g3)}
+.nt-view{overflow-x:auto;scrollbar-width:none;padding:18px;background:var(--bg)}
+.nt-view::-webkit-scrollbar{display:none}
+.nt-list{display:flex;gap:16px;align-items:stretch;width:max-content}
+.nt-list .notice-card{flex:0 0 min(76vw,360px);overflow-wrap:anywhere}
+.nt-list .notice-card:hover{transform:none;border-color:var(--gold)}
+.nt-list .notice-card h4{font-family:var(--serif)}
+.nt-list .notice-card>p{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nt-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.nt-foot button,.nt-foot a{font-size:12.5px;font-weight:700;padding:6px 0}
+.nt-foot span{display:flex;gap:14px}
 
 /* Watermark & Anti-Piracy Shield (Shutterstock-style) */
 .wm-wrap{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
 .wm-wrap img,.wm-wrap video{user-select:none;-webkit-user-drag:none}
 .wm-layer{position:absolute;inset:0;z-index:2;pointer-events:none;display:flex;flex-direction:column;justify-content:space-evenly;overflow:hidden;padding:4px 6px}
 .wm-grid{display:flex;align-items:center;justify-content:space-around;gap:14px;opacity:.13;width:100%;white-space:nowrap}
-.wm-cell{display:inline-flex;align-items:center;gap:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font:600 8px/1 Cinzel,serif;letter-spacing:.04em;white-space:nowrap}
+.wm-cell{display:inline-flex;align-items:center;gap:4px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.8);font:600 8px/1 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap}
 .wm-cell img{width:11px;height:11px;border-radius:50%;object-fit:cover;opacity:.85!important;position:static!important;border:1px solid rgba(255,255,255,.6)}
 .wm-badge{position:absolute;right:6px;bottom:6px;z-index:3;pointer-events:none;background:rgba(10,24,19,.62);color:#f3efe4;border:1px solid rgba(229,167,59,.35);border-radius:12px;padding:2px 7px;font-size:9.5px;font-weight:600;backdrop-filter:blur(2px);max-width:calc(100% - 12px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.85}
 
@@ -312,7 +325,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .bl-tools select{padding:7px 10px;font-size:13px}
 .bl-tw{border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--card);box-shadow:var(--sh)}
 .bl-t{width:100%;border-collapse:collapse;font-size:13.5px;min-width:720px}
-.bl-t th{position:sticky;top:0;background:var(--g);color:#fff;text-align:left;padding:11px 14px;font:700 12px 'Plus Jakarta Sans',sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.bl-t th{position:sticky;top:0;background:var(--g);color:#fff;text-align:left;padding:11px 14px;font:700 12px 'Noto Sans',system-ui,-apple-system,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 .bl-t th button{color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;min-height:0;display:inline-flex;gap:5px;align-items:center}
 .bl-t th button:hover{color:var(--gold)}
 .bl-t td{padding:11px 14px;border-top:1px solid var(--line);vertical-align:middle}
@@ -320,7 +333,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .bl-t tbody tr:hover{background:rgba(229,167,59,.10)}
 .bl-th{width:64px;height:44px;border-radius:6px;overflow:hidden;background:var(--sand);display:grid;place-items:center;font-size:18px}
 .bl-th img{width:100%;height:100%;object-fit:cover}
-.bl-ti{font:700 14.5px/1.35 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.bl-ti{font:700 14.5px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .bl-ex{font-size:12px;color:var(--mut);margin-top:2px;max-width:48ch}
 .bl-t .btn{margin:0;padding:6px 14px;font-size:12px;min-height:0;white-space:nowrap}
 .pager{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-top:14px}
@@ -358,7 +371,7 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .bl-fm{position:relative;min-height:300px;height:100%;overflow:hidden}
 .bl-fm.media-box{height:auto}
 .bl-fb{padding:30px 32px;display:flex;flex-direction:column;gap:12px;justify-content:center}
-.bl-fb h3{font:700 clamp(22px,2.4vw,30px)/1.25 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.bl-fb h3{font:700 clamp(22px,2.4vw,30px)/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .bl-fb p{color:var(--mut);font-size:14.5px;line-height:1.7;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .bl-ftag{align-self:flex-start;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;background:var(--gold);color:#11271f;padding:3px 11px;border-radius:12px}
 
@@ -373,12 +386,12 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .bl-meta{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:12px;color:var(--mut)}
 .bl-meta .badge{margin:0;background:rgba(229,167,59,.18);color:var(--gold2)}
 .bl-cb h4,.bl-fb h3{overflow-wrap:anywhere}
-.bl-cb h4{font:700 17.5px/1.35 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bl-cb h4{font:700 17.5px/1.35 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bl-cb p{font-size:13.5px;color:var(--mut);line-height:1.65;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .bl-foot{margin-top:auto;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px}
 .bl-au{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;min-width:0}
 .bl-au span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bl-au i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 12px 'Plus Jakarta Sans',sans-serif;font-style:normal}
+.bl-au i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 12px 'Noto Sans',system-ui,-apple-system,sans-serif;font-style:normal}
 .bl-more{flex:none;font-size:12.5px;font-weight:700;color:var(--g);min-height:0}
 :root[data-theme="dark"] .bl-more{color:var(--gold)}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .bl-more{color:var(--gold)}}
@@ -391,8 +404,8 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 /* article modal polish */
 .art .bl-hero{border-radius:12px}
 .art .bl-by{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;color:var(--mut);font-size:13px;margin:6px 0 4px;padding-bottom:14px;border-bottom:1px solid var(--line)}
-.art .bl-by i{width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 13px 'Plus Jakarta Sans',sans-serif;font-style:normal}
-.art .body p:first-child::first-letter{font:700 2.6em/1 Lora,serif;float:left;margin:4px 8px 0 0;color:var(--g)}
+.art .bl-by i{width:32px;height:32px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font:700 13px 'Noto Sans',system-ui,-apple-system,sans-serif;font-style:normal}
+.art .body p:first-child::first-letter{font:700 2.6em/1 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;float:left;margin:4px 8px 0 0;color:var(--g)}
 
 @media(max-width:860px){
   .bl-feat{grid-template-columns:1fr}
@@ -410,8 +423,9 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 }
 
 /* Patrons & Members, Blogs, MOU, Official Footer Links */
-.mem-group{margin-bottom:26px}
-.mem-group h3{font:700 19px Lora,serif;color:var(--g);margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.mem-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:20px;align-items:start}
+.mem-group{margin-bottom:0}
+.mem-group h3{font:700 19px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:var(--g);margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:6px}
 :root[data-theme="dark"] .mem-group h3{color:var(--gold)}
 .mem-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .mem-card.chief{border:2px solid var(--gold);box-shadow:0 6px 22px rgba(229,167,59,.14)}
@@ -420,11 +434,43 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .mem-bd{padding:15px}
 .mem-desig{display:inline-block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:2px 9px;border-radius:12px;background:rgba(229,167,59,.18);color:var(--gold2);margin-bottom:6px}
 :root[data-theme="dark"] .mem-desig{color:var(--gold)}
+.mem-stack{display:grid;gap:22px}
+.cp-box{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:14px;overflow:hidden;box-shadow:var(--sh)}
+.cp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 16px;background:var(--bg2);border-bottom:1px solid var(--line)}
+.cp-head h3{font:700 16px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g);margin:0;border:0;padding:0;display:flex;align-items:center;gap:8px}
+:root[data-theme="dark"] .cp-head h3{color:var(--gold)}
+.cp-nav{display:flex;align-items:center;gap:6px}
+.cp-nav button{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:16px;display:grid;place-items:center;min-height:0;transition:.15s}
+.cp-nav button:hover{border-color:var(--gold);color:var(--g)}
+.cp-cnt{font-size:12px;font-weight:700;color:var(--mut);min-width:44px;text-align:center}
+.cp-view{position:relative;overflow:hidden}
+.cp-slide{display:none;padding:16px;gap:16px;align-items:center;grid-template-columns:108px 1fr}
+.cp-slide.on{display:grid;animation:fadeUp .35s ease}
+.cp-ph{position:relative;width:108px;height:108px;border-radius:12px;background:var(--bg2);border:2px solid var(--gold);overflow:hidden;display:grid;place-items:center;flex:none}
+.cp-ph img{width:100%;height:100%;object-fit:cover}
+.cp-bd{min-width:0}
+.cp-bd h4{font:700 17.5px/1.3 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;margin:4px 0 3px}
+.cp-tenure{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:12px;background:var(--g);color:#fff;margin-right:6px}
+.cp-dots{display:flex;gap:5px;justify-content:center;padding:0 16px 12px}
+.cp-dots button{width:18px;height:4px;border-radius:2px;background:var(--line);min-height:0;transition:.2s}
+.cp-dots button.on{background:var(--gold);width:28px}
+@media(max-width:560px){.cp-slide{grid-template-columns:1fr;text-align:center;justify-items:center}}
+.com-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:10px}
+.com-card{display:flex;align-items:center;gap:11px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.03)}
+.com-av{position:relative;width:46px;height:46px;border-radius:50%;background:var(--bg2);border:1px solid var(--line);overflow:hidden;flex:none;display:grid;place-items:center}
+.com-av img{width:100%;height:100%;object-fit:cover}
+.com-info{min-width:0}
+.com-info .mem-desig{font-size:10px;padding:1px 7px;margin-bottom:3px}
+.com-info h4{font:700 14px/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;overflow-wrap:anywhere}
+.com-info p{font-size:11.5px;color:var(--mut);margin-top:2px;line-height:1.35}
+.assoc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));gap:10px}
+.assoc-card{display:flex;align-items:center;gap:11px;padding:11px 13px;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--g);border-radius:10px}
+.assoc-empty{padding:12px 14px;border:1px dashed var(--line);border-radius:10px;background:var(--bg2);font-size:13px;color:var(--mut)}
 .mou-card{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
 .media-box{position:relative;height:165px;overflow:hidden;background:#0c1b15}
 .media-box img,.media-box video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ft-gov{max-width:1280px;margin:18px auto 0;padding:14px 18px;background:rgba(0,0,0,.22);border:1px solid rgba(229,167,59,.35);border-radius:10px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.ft-gov b{color:var(--gold);font:700 12.5px Cinzel,serif;letter-spacing:.05em}
+.ft-gov b{color:var(--gold);font:700 12.5px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;letter-spacing:.05em}
 .ft-gov-links{display:flex;flex-wrap:wrap;gap:12px}
 .ft-gov-links a{color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:18px;font-size:12px;font-weight:600;transition:.15s}
 .ft-gov-links a:hover{background:var(--gold);color:#11271f;border-color:var(--gold)}
@@ -438,7 +484,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .ft-grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:28px;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.12)}
 .ft-brand{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .ft-brand img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);background:#fff}
-.ft-grid h4{font:700 14px Cinzel,serif;color:var(--gold);margin-bottom:10px;letter-spacing:.05em}
+.ft-grid h4{font:700 14px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold);margin-bottom:10px;letter-spacing:.05em}
 .ft-brand h4{margin-bottom:0}
 .ft-grid p,.ft-grid li{color:#b7cdc4;line-height:1.7;list-style:none}
 .ft-grid a:hover{color:#fff;text-decoration:underline}
@@ -446,22 +492,22 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 @media(max-width:860px){.ft-grid{grid-template-columns:1fr 1fr}.stats-in{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:540px){.ft-grid{grid-template-columns:1fr}}
 
-.vis{display:inline-flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.vis{display:inline-flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:5px 12px;border-radius:8px;background:rgba(0,0,0,.22);border:1px solid rgba(229,167,59,.35);font-size:11.5px;color:#d6e5de}
 .vis b{color:var(--gold);font-weight:700}
-.vis i{font-style:normal;opacity:.5}
+.vis i{font-style:normal;opacity:.45}
 
 /* Modal (Place & Article) */
 .mod{position:fixed;inset:0;z-index:100;background:rgba(5,15,11,.78);backdrop-filter:blur(4px);display:none;align-items:flex-start;justify-content:center;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:30px 14px}
 .mod.on{display:flex}
 .art{background:var(--card);width:100%;max-width:740px;border-radius:14px;padding:30px clamp(18px,5vw,48px) 40px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
-.art h2{font:700 30px/1.25 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin:6px 0 4px}
-.art .body p{font:400 var(--fs,18px)/1.85 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;margin-top:16px;max-width:62ch}
+.art h2{font:700 30px/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:6px 0 4px}
+.art .body p{font:400 var(--fs,18px)/1.85 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-top:16px;max-width:62ch}
 .art .bar{display:flex;gap:6px;justify-content:space-between;align-items:center;color:var(--mut);font-size:13px}
 .art .bar button{border:1px solid var(--line);border-radius:6px;padding:4px 10px}
 .acts{display:flex;flex-wrap:wrap;gap:10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.chips button{padding:6px 16px;border:1px solid var(--g);border-radius:20px;font-size:13px}.chips button[aria-pressed=true]{background:var(--g);color:#fff}
 .gi{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;transition:.25s}.gi:hover{transform:translateY(-4px);box-shadow:var(--sh)}
-.ph{position:relative;height:160px;overflow:hidden}.ph img,.big img,.dthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gi span{display:block;padding:11px 13px;font:700 14.5px Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif}
+.ph{position:relative;height:160px;overflow:hidden}.ph img,.big img,.dthumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.gi span{display:block;padding:11px 13px;font:700 14.5px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif}
 .big{position:relative;height:320px;border-radius:10px;overflow:hidden;margin:14px 0}
 .pl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0 4px;padding:12px;background:var(--bg);border-radius:10px;font-size:13px}.pl .btn{margin:0}.pl select{padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink)}#vn{color:#b0562b;flex-basis:100%}.rd{background:rgba(229,167,59,.28);border-radius:6px;box-shadow:0 0 0 6px rgba(229,167,59,.28)}
 
@@ -470,8 +516,9 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .sk::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(90deg,transparent,rgba(255,255,255,.5),transparent);transform:translateX(-100%);animation:shim 1.3s infinite;pointer-events:none}
 .sk.ok::before{display:none}
 @keyframes shim{to{transform:translateX(100%)}}
-.ph img,.big img,.im img,.bg img,.dthumb img{opacity:0;transition:opacity .5s}
-.ph img.l,.big img.l,.im img.l,.bg img.l,.dthumb img.l{opacity:1}
+.ph img,.big img,.im img,.dthumb img{opacity:0;transition:opacity .5s}
+.ph img.l,.big img.l,.im img.l,.dthumb img.l{opacity:1}
+.bg img{opacity:.8;z-index:1}
 .im{position:relative;overflow:hidden}
 .im img,.bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
@@ -480,7 +527,11 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .adm-ov.on{display:flex}
 .adm-shell{width:100%;max-width:1240px;height:min(92vh,880px);background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 70px rgba(0,0,0,.5)}
 .adm-top{background:var(--g2);color:#fff;padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid rgba(255,255,255,.1)}
-.adm-top h2{font:700 17px Cinzel,serif;color:var(--gold);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.adm-top h2{font:700 17px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--gold);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+.adm-timer{font:600 12px/1 'Noto Sans',system-ui,sans-serif;padding:6px 11px;border-radius:8px;background:rgba(255,255,255,.08);border:1px solid rgba(229,167,59,.35);color:#d6e5de;white-space:nowrap;font-variant-numeric:tabular-nums}
+.adm-timer b{color:var(--gold)}
+.adm-timer.warn{border-color:#e56b5d;background:rgba(185,56,44,.25);color:#ffd6d1}
+.adm-timer.warn b{color:#ff9e92}
 .adm-body{flex:1;min-height:0;display:grid;grid-template-columns:230px 1fr}
 .adm-nav{background:var(--card);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:4px;overflow-y:auto}
 .adm-nav button{text-align:left;padding:10px 14px;border-radius:9px;font-size:13.5px;font-weight:600;color:var(--mut);display:flex;align-items:center;justify-content:space-between;gap:8px;transition:.15s}
@@ -490,10 +541,10 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .adm-nav button.on .pill{background:var(--gold);color:#11271f}
 .adm-main{padding:22px 26px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .adm-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:18px}
-.adm-card h3{font:700 17px Lora,serif;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adm-card h3{font:700 17px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .adm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .adm-stat{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px}
-.adm-stat b{display:block;font:700 24px Cinzel,serif;color:var(--g)}
+.adm-stat b{display:block;font:700 24px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g)}
 :root[data-theme="dark"] .adm-stat b{color:var(--gold)}
 .adm-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px}
 .adm-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
@@ -517,7 +568,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .style-opt span{font-size:12px;color:var(--mut)}
 .adm-login{max-width:400px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45)}
 .adm-login img{width:68px;height:68px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);margin:0 auto 10px;display:block;background:#fff}
-.adm-login h3{font:700 22px Cinzel,serif;color:var(--g);margin-bottom:6px}
+.adm-login h3{font:700 22px 'Noto Sans Display','Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,sans-serif;color:var(--g);margin-bottom:6px}
 :root[data-theme="dark"] .adm-login h3{color:var(--gold)}
 .toast{position:fixed;bottom:22px;right:22px;z-index:300;background:var(--g2);color:#fff;border:1px solid var(--gold);padding:10px 18px;border-radius:10px;font-size:13.5px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.35);opacity:0;transform:translateY(12px);pointer-events:none;transition:.25s}
 .toast.on{opacity:1;transform:none}
@@ -530,7 +581,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .ss-prog.run i{animation:ssprog var(--ssd,4s) linear forwards}
 @keyframes ssprog{from{width:0}to{width:100%}}
 .ss-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 18px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);z-index:2}
-.ss-cnt{font:600 13px Lora,serif;letter-spacing:.1em;color:#d6e3dd}
+.ss-cnt{font:600 13px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;letter-spacing:.1em;color:#d6e3dd}
 .ss-cnt b{color:var(--gold);font-size:16px}
 .ss-ctrls{display:flex;gap:8px;align-items:center}
 .ss-btn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:20px;padding:6px 14px;font-size:12.5px;font-weight:600;backdrop-filter:blur(4px);transition:.15s}
@@ -542,7 +593,7 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .ss-nav:hover{border-color:var(--gold);color:var(--gold)}
 .ss-nav.prev{left:12px}.ss-nav.next{right:12px}
 .ss-cap{padding:16px 24px 22px;background:linear-gradient(0deg,rgba(0,0,0,.88),rgba(0,0,0,.45) 75%,transparent);text-align:center}
-.ss-cap h3{font:700 clamp(18px,3vw,26px)/1.25 Lora,'Noto Serif Bengali','Noto Sans Devanagari',serif;color:#fff;margin:4px 0}
+.ss-cap h3{font:700 clamp(18px,3vw,26px)/1.25 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;color:#fff;margin:4px 0}
 .ss-cap p{font-size:13.5px;color:#d8e3de;max-width:62ch;margin:0 auto}
 @media(max-width:640px){.ss-stage{padding:8px 10px}.ss-nav{width:36px;height:36px;font-size:18px}.ss-cap{padding:12px 14px 18px}}
 
@@ -601,6 +652,58 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 .wa-float:hover{transform:scale(1.08);box-shadow:0 10px 26px rgba(37,211,102,.45)}
 .wa-float svg{width:28px;height:28px;fill:#fff}
 @media(max-width:640px){.wa-float{right:14px;bottom:14px;width:48px;height:48px}.wa-float svg{width:24px;height:24px}}
+/* ===== About Us ===== */
+:root{--serif:'Noto Serif','Noto Serif Bengali','Noto Serif Devanagari',Georgia,serif}
+.st{font-family:var(--serif)}
+#about{background:var(--card);border-block:1px solid var(--line);margin-top:48px}
+#about .wrap{padding-bottom:56px}
+.ab{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:56px;align-items:start;margin-top:8px}
+.ab-tag{font:600 17px/1.5 var(--serif);color:var(--gold2);margin-bottom:18px}
+.ab-text p{max-width:68ch;margin-bottom:16px;color:var(--mut);font-size:16px;line-height:1.85}
+.ab-text p.ab-lead{font:400 clamp(19px,2vw,23px)/1.7 var(--serif);color:var(--ink);margin-bottom:22px}
+.ab-text p.ab-vision{font:600 17px/1.7 var(--serif);color:var(--ink);background:var(--bg);border-left:4px solid var(--gold);border-radius:0 8px 8px 0;padding:18px 22px;margin-top:24px}
+.ab-side{border-top:3px solid var(--gold);background:var(--bg);border-radius:0 0 12px 12px;padding:22px 24px}
+.ab-side h3{font:700 18px/1.4 var(--serif);margin-bottom:8px}
+.ab-side ul{list-style:none}
+.ab-side li{padding:11px 0;border-bottom:1px solid var(--line);font-weight:500}
+.ab-side li:last-child{border-bottom:0}
+@media(max-width:860px){.ab{grid-template-columns:1fr;gap:28px}}
+.ab-body{position:relative;max-height:240px;overflow:hidden}
+.ab-body.open{max-height:none}
+.ab-body.cut::after{content:"";position:absolute;inset:auto 0 0;height:80px;background:linear-gradient(transparent,var(--card));pointer-events:none}
+.ab-more{margin-top:14px;min-height:42px;padding:8px 22px;border:1px solid var(--g);border-radius:8px;font-weight:700;font-size:13.5px}
+.ab-more:hover{background:var(--g);color:#fff}
+.ab-more[hidden]{display:none}
+/* Story chronology */
+.story .ch-item{padding:22px 26px 24px;border-radius:4px 16px 16px 4px;min-height:190px}
+.story .ch-item>*{transition:opacity .6s ease,transform .6s ease}
+.story .ch-chap{display:block;font:600 13px/1.4 var(--serif);color:var(--mut);margin-bottom:6px}
+.story .ch-when{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.story .ch-yr{font:700 clamp(26px,3vw,34px)/1.15 var(--serif);letter-spacing:0}
+.story .ch-era{margin:0}
+.story .ch-title{font:700 19px/1.45 var(--serif);margin:0 0 8px}
+.story .ch-desc{font-size:15px;line-height:1.8;max-width:65ch}
+.story .ch-item.lazy>*{opacity:0;transform:translateY(12px)}
+.story .ch-item.lazy::after{content:"";position:absolute;inset:24px 26px auto;height:120px;background:linear-gradient(var(--sand) 0 0) 0 0/28% 12px,linear-gradient(var(--sand) 0 0) 0 28px/42% 30px,linear-gradient(var(--sand) 0 0) 0 78px/75% 14px,linear-gradient(var(--sand) 0 0) 0 106px/100% 14px;background-repeat:no-repeat;animation:chLoad 1s ease-in-out infinite alternate}
+@keyframes chLoad{to{opacity:.45}}
+@media(max-width:640px){.story .ch-item{padding:18px}.story .ch-item.lazy::after{inset:20px 18px auto}}
+/* Vertical notice board */
+.nt-ctl[hidden]{display:none}
+.nt-view{overflow:hidden auto;scrollbar-width:thin;scrollbar-color:var(--gold) transparent;padding:0;background:var(--card);max-height:440px;position:relative}
+.nt-view::-webkit-scrollbar{display:block;width:8px}
+.nt-view::-webkit-scrollbar-thumb{background:var(--gold);border-radius:8px}
+.nt-list{display:block;width:auto;list-style:none}
+.nb-row{display:grid;grid-template-columns:82px minmax(0,1fr);gap:18px;padding:16px 20px;border-bottom:1px solid var(--line)}
+.nb-row:hover{background:var(--bg)}
+.nb-row.pinned{box-shadow:inset 4px 0 0 var(--gold)}
+.nb-date{align-self:start;text-align:center;background:var(--g);color:#fff;border-radius:8px;padding:9px 4px}
+.nb-date b{display:block;font:700 26px/1.1 var(--serif)}
+.nb-date span{display:block;font-size:11.5px;line-height:1.4}
+.nb-title{display:block;text-align:left;font:600 16.5px/1.5 var(--serif);margin-top:6px;overflow-wrap:anywhere}
+.nb-title:hover{color:var(--gold2);text-decoration:underline}
+.nb-new{font-size:11px;font-weight:700;color:#fff;background:var(--err);border-radius:4px;padding:1px 8px}
+.nb-row .nt-foot{border:0;padding:0;margin:0;justify-content:flex-start}
+@media(max-width:640px){.nb-row{grid-template-columns:62px minmax(0,1fr);gap:12px;padding:14px 12px}.nb-date b{font-size:21px}}
 </style>
 </head>
 <body>
@@ -630,8 +733,10 @@ img,svg{max-width:100%}body{overflow-x:clip;font-size:clamp(14px,.35vw + 13px,16
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>window.LF=window.L&&window.L.noConflict?window.L.noConflict():null;</script>
 <script>
-window.__AHS_STATE__ = <?= json_encode($publicState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
+window.__AHS_STATE__ = <?= json_encode($publicState, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 window.__AHS_AUTHED__ = <?= $isAdmin ? 'true' : 'false' ?>;
+window.__AHS_SESSION__ = <?= json_encode($sessionMeta) ?>;
+let ahsLoadedAt = <?= json_encode(microtime(true)) ?>;
 
 const T={
   tag:["Preserving the History, Heritage and Collective Memory of Alipurduar","আলিপুরদুয়ারের ইতিহাস, ঐতিহ্য ও সম্মিলিত স্মৃতির সংরক্ষণ","अलीपुरद्वार के इतिहास, विरासत और सामूहिक स्मृति का संरक्षण"],
@@ -671,9 +776,12 @@ const T={
   pubsLead:["Curated online publications, government portals, and research links.","নির্বাচিত অনলাইন প্রকাশনা, সরকারি পোর্টাল ও গবেষণার লিংক।","चयनित ऑनलाइन प्रकाशन, सरकारी पोर्टल और शोध लिंक।"],
   searchGal:["Search gallery...","গ্যালারি খুঁজুন...","गैलरी खोजें..."],
   slideshow:["▶ Automated Slideshow","▶ স্বয়ংক্রিয় স্লাইডশো","▶ स्वचालित स्लाइडशो"],
-  blogs:["Blogs","ব্লগ","ब्लॉग"],members:["Members","সদস্যবৃন্দ","सदस्य"],mou:["MOU","সমঝোতা স্মারক","समझौता ज्ञापन"]
+  blogs:["Blogs","ব্লগ","ब्लॉग"],members:["Members","সদস্যবৃন্দ","सदस्य"],mou:["MOU","সমঝোতা স্মারক","समझौता ज्ञापन"],
+  consultation:["Research & Academic Consultation","গবেষণা ও শিক্ষায়তনিক পরামর্শ","शोध एवं शैक्षणिक परामर्श"],
+  consultationNav:["Consultation","পরামর্শ","परामर्श"],
+  consultationLead:["Scholarly guidance, archival references, and institutional research collaboration for universities, scholars, and heritage projects.","বিশ্ববিদ্যালয়, গবেষক ও ঐতিহ্য প্রকল্পের জন্য শিক্ষায়তনিক পরামর্শ, সংগ্রহ-সহায়তা ও যৌথ গবেষণা উদ্যোগ।","विश्वविद्यालयों, शोधकर्ताओं और विरासत परियोजनाओं के लिए शैक्षणिक परामर्श, अभिलेखीय मार्गदर्शन और सहयोगात्मक शोध।"]
 };
-const AR={al:["Alipurduar district","আলিপুরদুয়ার জেলা","अलीपुरद्वार ज़िला"],cb:["Cooch Behar district","কোচবিহার জেলা","कूचबिहार ज़िला"]};
+const AR={al:["Alipurduar district","আলিপুরদুয়ার জেলা","अलीपुरद्वार ज़िला"]};
 const GC={all:["All","সব","सभी"],h:["Heritage","ঐতিহ্য","विरासत"],n:["Nature","প্রকৃতি","प्रकृति"],c:["Culture","সংস্কৃতি","संस्कृति"]};
 
 let S = window.__AHS_STATE__;
@@ -688,8 +796,9 @@ let VIS=null;
 const vnum=n=>Number(n).toLocaleString(["en-IN","bn-IN","hi-IN"][L]);
 function paintVisitors(){
   const el=document.getElementById("visStat");
-  if(!el||!VIS)return;
-  el.innerHTML=`👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b><i>|</i>${VT.pv[L]}: <b>${vnum(VIS.views)}</b>`;
+  if(!el)return;
+  if(!VIS){el.innerHTML=`👁 ${VT.pv[L]}: <b>—</b>`;return;}
+  el.innerHTML=`👁 ${VT.pv[L]}: <b>${vnum(VIS.views)}</b><i>|</i>👥 ${VT.v[L]}: <b>${vnum(VIS.total)}</b><i>|</i>${VT.td[L]}: <b>${vnum(VIS.today)}</b>`;
 }
 fetch("visitors.php?action=hit",{method:"POST",credentials:"same-origin"})
   .then(r=>r.json())
@@ -704,6 +813,9 @@ async function api(action, body = null, isForm = false) {
   }
   const res = await fetch(`api.php?action=${encodeURIComponent(action)}`, opts);
   const data = await res.json();
+  if (res.status === 401 && admAuthed && action !== "logout" && action !== "login") {
+    handleSessionExpired(data.error || "Session expired. Please log in again.");
+  }
   if (!res.ok || !data.ok) throw new Error(data.error || "Request failed");
   return data;
 }
@@ -711,7 +823,7 @@ async function api(action, body = null, isForm = false) {
 async function saveState() {
   if (!admAuthed) return;
   try {
-    await api("save_state", S);
+    await api("save_state", { ...S, _loadedAt: ahsLoadedAt });
   } catch (err) {
     toast(err.message || "Failed to save to server", true);
   }
@@ -747,7 +859,20 @@ const MS=[
 ["maps",["",""," "],[],[]],
 ["research",["Guides for students, researchers and educators.","শিক্ষার্থী, গবেষক ও শিক্ষকদের জন্য নির্দেশিকা।","विद्यार्थियों, शोधकर्ताओं और शिक्षकों के लिए मार्गदर्शिका।"],[["How to cite the archive","সংগ্রহ উদ্ধৃতি পদ্ধতি","अभिलेखागार का संदर्भ कैसे दें"],["Bibliography","গ্রন্থপঞ্জি","ग्रंथसूची"],["Request a scan","স্ক্যানের অনুরোধ","स्कैन का अनुरोध"]],[]]
 ];
-const WORK=[["Documentation","নথিভুক্তকরণ","दस्तावेज़ीकरण"],["Conservation","সংরক্ষণ","संरक्षण"],["Education","শিক্ষা","শিক্ষा"],["Community archives","সম্প্রদায়ের সংগ্রহ","सामुदायिक अभिलेख"]];
+const WORK=[
+  ["Documentation","নথিভুক্তকরণ","दस्तावेज़ीकरण"],
+  ["Conservation","সংরক্ষণ","संरक्षण"],
+  ["Education","শিক্ষা","शिक्षा"],
+  ["Community archives","সম্প্রদায়ের সংগ্রহ","सामुदायिक अभिलेख"],
+  ["Heritage Tourism","ঐতিহ্য পর্যটন","विरासत पर्यटन"]
+];
+const WORK_DESC=[
+  ["Recording local histories, photographs, and oral traditions of the Dooars.","ডুয়ার্সের স্থানীয় ইতিহাস, আলোকচিত্র ও মৌখিক ঐতিহ্য নথিভুক্তকরণ।","डुआर्स के स्थानीय इतिहास, छायाचित्रों और मौखिक परंपराओं का दस्तावेज़ीकरण।"],
+  ["Advocating preservation of historical forts, ruins, and ecological heritage.","ঐতিহাসিক দুর্গ, ধ্বংসাবশেষ ও পরিবেশগত ঐতিহ্য সংরক্ষণে উদ্যোগ।","ऐतिहासिक किलों, अवशेषों और पारिस्थितिक विरासत के संरक्षण की पहल।"],
+  ["Public awareness programmes, workshops, and student heritage initiatives.","জনসচেতনতা কর্মসূচি, কর্মশালা ও শিক্ষার্থীদের ঐতিহ্য-শিক্ষা উদ্যোগ।","जन-जागरूकता कार्यक्रम, कार्यशालाएँ और विद्यार्थियों की विरासत पहल।"],
+  ["Building shared community records across tea gardens and forest villages.","চা-বাগান ও বনগ্রামের সম্মিলিত সামাজিক নথি ও স্মৃতি সংরক্ষণ।","चाय बागानों और वन ग्रामों के सामुदायिक अभिलेखों का निर्माण।"],
+  ["Promoting responsible heritage trails across Buxa Fort, Nal Raja Garh, and Dooars.","বক্সা দুর্গ, নলরাজার গড় ও ডুয়ার্স জুড়ে দায়িত্বশীল ঐতিহ্য পর্যটন প্রসার।","बक्सा किला, नलराजा गढ़ और डुआर्स में उत्तरदायी विरासत पर्यटन का संवर्धन।"]
+];
 const PUB=[["Buxa: A Fort Remembered","বক্সা: স্মৃতির দুর্গ","बक्सा: स्मृति का किला"],["Dooars Railway Notes","ডুয়ার্স রেল নোটস","डुआर्स रेल नोट्स"],["Voices of the Tea Belt","চা-বলয়ের কণ্ঠস্বর","चाय पट्टी की आवाज़ें"]];
 const PUB_ART=[0,1,3],PUB_PH=["buxafort","junction","jaldapara"];
 const GT=["#2d6353,#e5a73b","#4a3b2a,#d9a45b","#8fb8a6,#144336","#34506b,#e5a73b","#6b4a34,#f0e2b0","#1d5a4a,#b9d6ca"];
@@ -755,7 +880,26 @@ const GT=["#2d6353,#e5a73b","#4a3b2a,#d9a45b","#8fb8a6,#144336","#34506b,#e5a73b
 const CM="https://commons.wikimedia.org/wiki/Special:FilePath/";
 function getPM(){return Object.fromEntries(S.places.map(p=>[p.id,p]))}
 function getHP(){return S.places.filter(p=>(p.f||p.url)&&p.gal!==false)}
-function getHeroPlaces(){const h=S.places.filter(p=>(p.f||p.url)&&p.hero!==false);return h.length?h:getHP()}
+const DEFAULT_RESEARCH=[
+  {id:"res1",t:["How to cite the archive","সংগ্রহ উদ্ধৃতি পদ্ধতি","अभिलेखागार का संदर्भ कैसे दें"],desc:["","",""],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:""},
+  {id:"res2",t:["Bibliography","গ্রন্থপঞ্জি","ग्रंथसूची"],desc:["","",""],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:""},
+  {id:"res3",t:["Request a scan","স্ক্যানের অনুরোধ","स्कैन का अनुरोध"],desc:["","",""],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:""}
+];
+function getResearchItems(){
+  if(!Array.isArray(S.research))S.research=JSON.parse(JSON.stringify(DEFAULT_RESEARCH));
+  return S.research;
+}
+function getHeroSlides(){
+  if(!Array.isArray(S.heroSlides)){
+    S.heroSlides=S.places.filter(p=>(p.f||p.url)&&p.hero!==false).map(p=>({
+      id:p.id,f:p.f||null,url:p.url||null,z:p.z||"al",
+      badge:"",photographer:p.photographer||S.settings.defaultPhotographer||"Alipurduar Heritage Society",
+      n:[...(p.n||[])],i:[...(p.i||[])],ctaLabel:"",ctaUrl:""
+    }));
+  }
+  return S.heroSlides;
+}
+function getHeroPlaces(){const hs=getHeroSlides().filter(p=>p.f||p.url);return hs.length?hs:getHP()}
 
 const psrc=(p,w)=>p.url?p.url:(CM+p.f+"?width="+w);
 const pset=(p)=>p.url?"":([640,1024,1600].map(w=>psrc(p,w)+" "+w+"w").join(", "));
@@ -872,52 +1016,107 @@ function galleryHtml(){
   return `<div class="gal-bar"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-gf="${k}" aria-pressed="${gf==k}">${GC[k][L]}</button>`).join("")}</div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input type="search" class="search-in" id="galSearch" placeholder="${t("searchGal")}" value="${esc(gSearch)}" aria-label="${t("searchGal")}"><button class="btn" style="margin:0" id="startSlideshow">${t("slideshow")}</button></div></div><div class="grid" id="gal">${galleryInner()}</div><p class="lead" style="margin-top:14px">${t("cred")}</p>`;
 }
 
+const CH_WORD=["Chapter","অধ্যায়","अध्याय"];
+let chIo=null;
+function initChronology(){
+  if(chIo)chIo.disconnect();
+  const cards=document.querySelectorAll(".story .ch-item.lazy");
+  const show=c=>c.classList.remove("lazy");
+  if(!("IntersectionObserver" in window)||matchMedia("(prefers-reduced-motion:reduce)").matches){cards.forEach(show);return}
+  chIo=new IntersectionObserver(es=>es.filter(e=>e.isIntersecting).forEach((e,i)=>{
+    chIo.unobserve(e.target);
+    setTimeout(()=>show(e.target),350+i*180);
+  }),{rootMargin:"0px 0px -8% 0px"});
+  cards.forEach(c=>chIo.observe(c));
+}
+
 function chronologyHtml(){
   const st=S.settings.chronologyStyle||"vertical";
   const styleNames={vertical:"Classic Vertical",zigzag:"Alternating Editorial",horizontal:"Horizontal Exhibition",grid:"Archival Grid"};
-  const items=S.timeline.map(x=>`<article class="ch-item"><div><span class="ch-yr">${esc(x.year)}</span>${x.era?`<span class="ch-era">${esc(x.era)}</span>`:""}</div>${x.t?`<h4 class="ch-title">${esc(x.t[L]||x.t[0])}</h4>`:""}<p class="ch-desc">${esc(x.d[L]||x.d[0])}</p></article>`).join("");
-  return `<div class="chrono-wrap" id="chronology"><div class="chrono-head"><h3>${t("chronoTitle")}</h3><span class="chrono-tag">${styleNames[st]||st}</span></div><div class="chrono-${st}">${items}</div></div>`;
+  const items=S.timeline.map((x,i)=>`<article class="ch-item lazy"><span class="ch-chap">${CH_WORD[L]} ${vnum(i+1)}</span><div class="ch-when"><span class="ch-yr">${esc(x.year)}</span>${x.era?`<span class="ch-era">${esc(x.era)}</span>`:""}</div>${x.t?`<h4 class="ch-title">${esc(x.t[L]||x.t[0])}</h4>`:""}<p class="ch-desc">${esc(x.d[L]||x.d[0])}</p></article>`).join("");
+  return `<div class="chrono-wrap" id="chronology"><div class="chrono-head"><h3>${t("chronoTitle")}</h3><span class="chrono-tag">${styleNames[st]||st}</span></div><div class="chrono-${st} story">${items}</div></div>`;
 }
 
-// function noticesHtml(){
-//   const list=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
-//   if(!list.length)return `<p class="lead">No active notices at this time.</p>`;
-//   return `<div class="notice-board">${list.map(n=>{
-//     const isUrg=/urgent/i.test(n.category||"");
-//     return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${n.media?`<div class="notice-media wm-wrap">${mediaHtml(n.media,n.mediaType,n.t[0],n.photographer)}</div>`:""}</article>`;
-//   }).join("")}</div>`;
-// }
+const NT={board:["Notice Board","বিজ্ঞপ্তি ফলক","सूचना पट्ट"],pin:["Pinned","পিন করা","पिन की गई"],more:["Read notice","বিজ্ঞপ্তি পড়ুন","सूचना पढ़ें"],down:["Download","ডাউনলোড","डाउनलोड"],prev:["Previous notice","আগের বিজ্ঞপ্তি","पिछली सूचना"],nxt:["Next notice","পরের বিজ্ঞপ্তি","अगली सूचना"]};
+const NB_NEW=["New","নতুন","नया"];
+let ntRaf=0,ntItems=[],ntPaused=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+const ntDate=v=>{const d=/^\d{4}-\d{2}-\d{2}$/.test(v||"")?new Date(v+"T00:00:00"):null;return d&&!isNaN(d)?d.toLocaleDateString(["en-IN","bn-IN","hi-IN"][L],{day:"numeric",month:"short",year:"numeric"}):(v||"")};
+const ntPdf=n=>n.pdf||(n.media&&/\.pdf(\?|$)/i.test(n.media)?n.media:"");
+const ntMeta=n=>`<div class="notice-meta">${n.pinned?`<span class="notice-pin">📌 ${NT.pin[L]}</span>`:""}<span class="notice-cat${/urgent/i.test(n.category||"")?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(ntDate(n.date))}</span></div>`;
+const ntLinks=n=>ntPdf(n)?`<span><a href="${esc(ntPdf(n))}" target="_blank" rel="noopener">📄 PDF</a><a href="${esc(ntPdf(n))}" download>⬇ ${NT.down[L]}</a></span>`:"";
+const AB_MORE=[["Read more","আরও পড়ুন","और पढ़ें"],["Show less","কম দেখুন","कम देखें"]];
+let abOpen=false,abWatch=null;
+function paintAbout(){
+  const box=document.getElementById("abBody"),btn=document.querySelector(".ab-more");
+  if(!box||!btn)return;
+  box.classList.toggle("open",abOpen);
+  const long=box.scrollHeight>264;
+  if(!long)box.classList.add("open");
+  box.classList.toggle("cut",long&&!abOpen);
+  btn.hidden=!long;
+  btn.textContent=AB_MORE[abOpen?1:0][L];
+  btn.setAttribute("aria-expanded",abOpen);
+}
+function initAbout(){
+  if(abWatch)abWatch.disconnect();
+  const box=document.getElementById("abBody");if(!box)return;
+  document.querySelector(".ab-more").onclick=()=>{
+    abOpen=!abOpen;paintAbout();
+    if(!abOpen)document.getElementById("about").scrollIntoView({behavior:"smooth"});
+  };
+  abWatch=new ResizeObserver(paintAbout);
+  abWatch.observe(box.parentElement);
+  document.fonts&&document.fonts.ready.then(paintAbout);
+  paintAbout();
+}
 
 function noticesHtml(){
-  const list=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
-  if(!list.length)return `<p class="lead">No active notices at this time.</p>`;
-  const card=n=>{
-    const isUrg=/urgent/i.test(n.category||"");
-    return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${n.media?`<div class="notice-media wm-wrap">${mediaHtml(n.media,n.mediaType,n.t[0],n.photographer)}</div>`:""}</article>`;
-  };
-  const items=list.map(card).join("");
-  return `<div class="nt-panel"><div class="nt-head"><span class="live">${t("notices")}</span><button type="button" id="ntToggle"></button></div><div class="nt-view" id="ntView" tabindex="0" aria-label="${t("notices")}"><div class="nt-list">${items}</div><div class="nt-list" id="ntClone" aria-hidden="true">${items}</div></div></div>`;
+  ntItems=[...(S.notices||[])].sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  if(!ntItems.length)return `<p class="lead">No active notices at this time.</p>`;
+  const items=ntItems.map((n,i)=>{
+    const d=new Date((n.date||"")+"T00:00:00"),ok=!isNaN(d),loc=["en-IN","bn-IN","hi-IN"][L];
+    const age=ok?(Date.now()-d)/864e5:99;
+    return `<li class="nb-row${n.pinned?" pinned":""}"><div class="nb-date">${ok?`<b>${vnum(d.getDate())}</b><span>${d.toLocaleDateString(loc,{month:"short"})} ${d.toLocaleDateString(loc,{year:"numeric"})}</span>`:`<span>${esc(n.date||"—")}</span>`}</div><div class="nb-main"><div class="notice-meta">${n.pinned?`<span class="notice-pin">📌 ${NT.pin[L]}</span>`:""}<span class="notice-cat${/urgent/i.test(n.category||"")?" urgent":""}">${esc(n.category||"Notice")}</span>${age>=0&&age<=15?`<span class="nb-new">${NB_NEW[L]}</span>`:""}</div><button type="button" class="nb-title" data-nt="${i}">${esc(n.t[L]||n.t[0])}</button><div class="nt-foot">${ntLinks(n)}</div></div></li>`;
+  }).join("");
+  return `<div class="nt-panel"><div class="nt-head"><div class="nt-title">${NT.board[L]}<span class="nt-count">${vnum(ntItems.length)}</span></div><div class="nt-ctl"><button type="button" data-ntd="-1" aria-label="${NT.prev[L]}">▲</button><button type="button" class="nt-play"></button><button type="button" data-ntd="1" aria-label="${NT.nxt[L]}">▼</button></div></div><div class="nt-view" tabindex="0"><ul class="nt-list">${items}</ul></div></div>`;
 }
-
-let ntRaf=0,ntPaused=false;
+function openNotice(i){
+  const n=ntItems[i];if(!n)return;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${NT.board[L]}</span><button data-x>${t("close")}</button></div><h2>${esc(n.t[L]||n.t[0])}</h2>${ntMeta(n)}<div class="body"><p style="white-space:pre-line">${esc(n.b[L]||n.b[0])}</p></div><div class="nt-foot" style="margin-top:20px">${ntLinks(n)}</div>`;
+  document.getElementById("mod").classList.add("on");
+}
 function initNoticeTicker(){
   cancelAnimationFrame(ntRaf);
-  const v=document.getElementById("ntView");if(!v)return;
-  const first=v.querySelector(".nt-list"),clone=document.getElementById("ntClone"),btn=document.getElementById("ntToggle"),gap=14;
-  if(first.offsetHeight<=v.clientHeight){if(clone)clone.remove();if(btn)btn.remove();return}
-  ntPaused=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;
-  let pos=v.scrollTop,last=0,hold=false,idle=0;
-  const label=()=>{btn.textContent=ntPaused?"▶ "+t("resume"):"⏸ "+t("pause")};
-  label();btn.onclick=()=>{ntPaused=!ntPaused;label()};
-  const touch=()=>{hold=true;clearTimeout(idle);idle=setTimeout(()=>{pos=v.scrollTop;hold=false},2500)};
-  ["wheel","touchstart","touchmove","pointerdown","keydown"].forEach(ev=>v.addEventListener(ev,touch,{passive:true}));
-  v.addEventListener("mouseenter",()=>{hold=true;clearTimeout(idle)});
-  v.addEventListener("mouseleave",()=>{pos=v.scrollTop;hold=false});
-  const step=ts=>{
-    const dt=last?Math.min(ts-last,50):16;last=ts;
-    const half=first.offsetHeight+gap;
-    if(!ntPaused&&!hold){pos+=dt*0.03;if(pos>=half)pos-=half;v.scrollTop=pos}
-    else if(v.scrollTop>=half){v.scrollTop-=half;pos=v.scrollTop}
+  const panel=document.querySelector(".nt-panel");if(!panel)return;
+  const view=panel.querySelector(".nt-view"),list=panel.querySelector(".nt-list"),play=panel.querySelector(".nt-play");
+  const rows=[...list.children];
+  let hover=false,focus=false,touch=false,pos=0,last=0,jump=0;
+  const label=()=>play.textContent=ntPaused?"▶ "+t("resume"):"⏸ "+t("pause");
+  label();
+  panel.onclick=e=>{
+    const m=e.target.closest("[data-nt]"),d=e.target.closest("[data-ntd]");
+    if(m)openNotice(+m.dataset.nt);
+    else if(e.target.closest(".nt-play")){ntPaused=!ntPaused;label()}
+    else if(d){
+      const h=rows[0].offsetHeight,dir=+d.dataset.ntd,one=rows.reduce((a,r)=>a+r.offsetHeight,0);
+      if(dir<0&&view.scrollTop<h)view.scrollTop+=one;
+      jump=performance.now()+600;view.scrollBy({top:dir*h,behavior:"smooth"});
+    }
+  };
+  if(rows.length<2){panel.querySelector(".nt-ctl").hidden=true;return}
+  rows.forEach(r=>{const c=r.cloneNode(true);c.setAttribute("aria-hidden","true");c.querySelectorAll("a,button").forEach(x=>x.tabIndex=-1);list.appendChild(c)});
+  view.onmouseenter=()=>hover=true;view.onmouseleave=()=>hover=false;
+  view.onfocusin=()=>focus=true;view.onfocusout=()=>focus=false;
+  view.ontouchstart=()=>touch=true;view.ontouchend=view.ontouchcancel=()=>{touch=false;jump=performance.now()+900};
+  const step=now=>{
+    const dt=last?Math.min(now-last,50):0;last=now;
+    const one=list.children[rows.length].offsetTop-rows[0].offsetTop;
+    const h=Math.min(440,one-48)+"px";
+    if(view.style.height!==h)view.style.height=h;
+    const busy=now<jump||touch;
+    if(!busy&&view.scrollTop>=one)view.scrollTop-=one;
+    if(busy||ntPaused||hover||focus||document.getElementById("mod").classList.contains("on"))pos=view.scrollTop;
+    else{pos+=dt*0.028;if(pos>=one)pos-=one;view.scrollTop=pos}
     ntRaf=requestAnimationFrame(step);
   };
   ntRaf=requestAnimationFrame(step);
@@ -1082,20 +1281,76 @@ function openBlog(id){
   document.getElementById("mod").classList.add("on");
 }
 
+let cpIdx=0,cpTimer=null;
 function membersHtml(){
   const list=S.members||[];
-  const groups=[["chief_patron","Chief Patron"],["distinguished","Distinguished Members"],["member","Society Members"]];
-  return groups.map(([gk,label])=>{
+  const chiefs=list.filter(m=>m.group==="chief_patron");
+  const committee=list.filter(m=>m.group==="committee");
+  const others=[["distinguished","Distinguished Members"],["member","Society Members"]].map(([gk,lbl])=>{
     const items=list.filter(m=>(m.group||"member")===gk);
     if(!items.length)return "";
-    return `<div class="mem-group"><h3>${label}</h3><div class="cols">${items.map(m=>`<article class="mem-card${gk==="chief_patron"?" chief":""}"><div class="mem-ph wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="width:90px;height:90px;border-radius:50%;position:static;opacity:.85">`}</div><div class="mem-bd"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p style="font-size:13px;color:var(--mut);margin-top:6px">${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`;
-  }).join("")||`<p class="lead">Member directory is being updated.</p>`;
+    return `<div class="mem-group"><h3>${lbl}</h3><div class="com-grid">${items.map(m=>`<article class="com-card"><div class="com-av wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="opacity:.85">`}</div><div class="com-info"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p>${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`;
+  }).join("");
+
+  if(cpIdx>=chiefs.length)cpIdx=0;
+  const chiefSlider=chiefs.length?`<div class="cp-box" id="cpBox">
+    <div class="cp-head"><div><h3>🏛️ Chief Patrons</h3><span style="font-size:12px;color:var(--mut);font-weight:600">Sub-Divisional Officer, Alipurduar &amp; Academic Patronage</span></div><div class="cp-nav">${chiefs.length>1?`<button type="button" id="cpPrev" aria-label="Previous Chief Patron">‹</button><span class="cp-cnt" id="cpCnt">${String(cpIdx+1).padStart(2,"0")} / ${String(chiefs.length).padStart(2,"0")}</span><button type="button" id="cpNext" aria-label="Next Chief Patron">›</button>`:""}</div></div>
+    <div class="cp-view">${chiefs.map((m,i)=>`<article class="cp-slide${i===cpIdx?" on":""}"><div class="cp-ph wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="width:74px;height:74px;border-radius:50%;opacity:.88">`}</div><div class="cp-bd"><div>${m.tenure?`<span class="cp-tenure">${esc(m.tenure)}</span>`:""}<span class="mem-desig">${esc(m.designation)}</span></div><h4>${esc(m.name)}</h4>${m.bio?`<p style="font-size:13px;color:var(--mut);margin-top:4px">${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div>
+    ${chiefs.length>1?`<div class="cp-dots">${chiefs.map((_,i)=>`<button type="button" class="${i===cpIdx?"on":""}" data-cp="${i}" aria-label="Chief Patron ${i+1}"></button>`).join("")}</div>`:""}
+  </div>`:"";
+
+  const comBlock=committee.length?`<div class="mem-group"><h3>Committee 2026 – 2027</h3><div class="com-grid">${committee.map(m=>`<article class="com-card"><div class="com-av wm-wrap">${m.photo?mediaHtml(m.photo,"image",m.name,m.photographer):`<img src="assets/logo.jpg" alt="${esc(m.name)}" style="opacity:.85">`}</div><div class="com-info"><span class="mem-desig">${esc(m.designation)}</span><h4>${esc(m.name)}</h4>${m.bio?`<p>${esc(m.bio)}</p>`:""}</div></article>`).join("")}</div></div>`:"";
+
+  const assocList=S.associates||[];
+  const assocBlock=`<div class="mem-group"><h3>Associate Organizations</h3>${assocList.length?`<div class="assoc-grid">${assocList.map(a=>`<article class="assoc-card"><div class="com-av wm-wrap">${a.logo?mediaHtml(a.logo,"image",a.name):`<img src="assets/logo.jpg" alt="${esc(a.name)}" style="opacity:.82">`}</div><div class="com-info">${a.type?`<span class="mem-desig">${esc(a.type)}</span>`:""}<h4>${a.url?`<a href="${esc(a.url)}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${esc(a.name)}</a>`:esc(a.name)}</h4>${a.note?`<p>${esc(a.note)}</p>`:""}</div></article>`).join("")}</div>`:`<div class="assoc-empty">🤝 Associate organizations block ready — add partner organizations anytime from the Admin Panel.</div>`}</div>`;
+
+  return `<div class="mem-stack">${chiefSlider}${comBlock}${others}${assocBlock}</div>`;
+}
+function initChiefSlider(){
+  clearInterval(cpTimer);
+  const box=document.getElementById("cpBox");if(!box)return;
+  const slides=box.querySelectorAll(".cp-slide"),dots=box.querySelectorAll(".cp-dots button"),cnt=document.getElementById("cpCnt");
+  if(slides.length<2)return;
+  const goCp=idx=>{
+    cpIdx=(idx+slides.length)%slides.length;
+    slides.forEach((s,k)=>s.classList.toggle("on",k===cpIdx));
+    dots.forEach((d,k)=>d.classList.toggle("on",k===cpIdx));
+    if(cnt)cnt.textContent=String(cpIdx+1).padStart(2,"0")+" / "+String(slides.length).padStart(2,"0");
+  };
+  document.getElementById("cpPrev")?.addEventListener("click",()=>{goCp(cpIdx-1);resetCp()});
+  document.getElementById("cpNext")?.addEventListener("click",()=>{goCp(cpIdx+1);resetCp()});
+  dots.forEach(d=>d.addEventListener("click",()=>{goCp(+d.dataset.cp);resetCp()}));
+  const resetCp=()=>{clearInterval(cpTimer);cpTimer=setInterval(()=>goCp(cpIdx+1),5000)};
+  box.addEventListener("mouseenter",()=>clearInterval(cpTimer));
+  box.addEventListener("mouseleave",resetCp);
+  resetCp();
 }
 
 function mouHtml(){
   const list=S.mous||[];
   if(!list.length)return `<p class="lead">No MOUs or agreements listed yet.</p>`;
   return `<div class="cols">${list.map(m=>`<article class="mou-card"><div class="notice-meta"><span class="notice-cat">${esc(m.status||"Active MOU")}</span><span>${esc(m.date||"")}</span></div><h4>${esc(m.title)}</h4><p style="font-size:13px;font-weight:600;color:var(--g)">Partner: ${esc(m.partner)}</p><p style="font-size:13.5px;color:var(--mut)">${esc(m.summary)}</p>${m.media?(/\.(pdf)$/i.test(m.media)?`<a class="btn" href="${esc(m.media)}" target="_blank" rel="noopener">📄 View MOU Document</a>`:`<div class="notice-media wm-wrap">${mediaHtml(m.media,m.mediaType,m.title,m.photographer)}</div>`):""}</article>`).join("")}</div>`;
+}
+
+const DEFAULT_CONSULTATIONS=[
+  {id:"con1",title:"University & Institutional Research Collaboration",category:"Academic Partnership",description:"Joint field surveys, ethnographic documentation, and academic research projects with universities, colleges, and scholars.",media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:"",ctaLabel:"Request Collaboration"},
+  {id:"con2",title:"Scholarly & Archival Consultation",category:"Research Support",description:"Consultation for MPhil/PhD scholars, historians, and students working on Dooars history, tea belt communities, and colonial records.",media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:"",ctaLabel:"Book Consultation"},
+  {id:"con3",title:"Conservation & Heritage Advisory",category:"Advisory Desk",description:"Academic advisory on archaeological sites such as Buxa Fort and Nal Raja Garh, community heritage, and responsible heritage tourism.",media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",pdf:"",ctaLabel:"Contact Advisory Desk"}
+];
+function getConsultations(){
+  if(!Array.isArray(S.consultations))S.consultations=JSON.parse(JSON.stringify(DEFAULT_CONSULTATIONS));
+  return S.consultations;
+}
+function consultationHtml(){
+  const list=getConsultations();
+  if(!list.length)return `<p class="lead">Consultation services are being updated.</p>`;
+  return `<div class="cols">${list.map(c=>`<article class="mou-card"><div class="notice-meta"><span class="notice-cat">${esc(c.category||"Consultation")}</span></div>${c.media?`<div class="media-box wm-wrap" style="border-radius:8px">${mediaHtml(c.media,c.mediaType,c.title,c.photographer)}</div>`:""}<h4>${esc(c.title)}</h4><p style="font-size:13.5px;color:var(--mut)">${esc(c.description)}</p><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:6px"><button type="button" class="btn" style="margin:0" onclick="requestConsult('${esc(c.title)}')">${esc(c.ctaLabel||"Request Consultation")}</button>${c.pdf?`<a class="btn" style="margin:0" href="${esc(c.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn" style="margin:0" href="${esc(c.pdf)}" download>⬇ Download</a>`:""}</div></article>`).join("")}</div>`;
+}
+function requestConsult(topic){
+  const el=document.getElementById("contact");
+  if(el)el.scrollIntoView({behavior:"smooth"});
+  const ta=document.querySelector('#cf textarea[name="cmsg"]');
+  if(ta){ta.value="Research & Academic Consultation Inquiry — "+topic+":\n";ta.focus();}
 }
 
 function customSectionsHtml(){
@@ -1110,7 +1365,7 @@ function reviewsHtml(){
   const cards=approved.map(r=>`<article class="rev-card${r.featured?" feat":""}">${r.featured?'<span class="rev-feat">Featured</span>':""}<div class="stars" aria-label="${r.rating} out of 5 stars">${stars(r.rating)}</div><p class="rev-text">“${esc(r.text)}”</p><div class="rev-meta"><div><div class="rev-author">${esc(r.name)}</div><div class="rev-role">${esc(r.role||"Visitor")}</div></div><span class="rev-role">${esc(r.date||"")}</span></div></article>`).join("");
   return `<div class="rev-summary"><div class="rev-score"><span class="rev-big">${avg}</span><div><div class="stars">${stars(Math.round(Number(avg)))}</div><span style="font-size:13px;color:var(--mut)">${approved.length} verified review${approved.length===1?"":"s"}</span></div></div><button class="btn" style="margin:0" id="toggleRevForm">✍ ${t("revWrite")}</button></div>
   <div class="rev-grid">${cards||'<p class="lead">No reviews yet. Be the first to share your thoughts.</p>'}</div>
-  <div class="rev-form-box" id="revFormBox" style="display:none"><h4 style="font:700 17px Lora,serif;margin-bottom:10px">${t("revWrite")}</h4><form id="revForm"><input name="rname" required placeholder="${t("nm")}"><input name="rrole" placeholder="Role / City (e.g. Researcher, Siliguri)"><div class="star-pick" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=revRating?"on":""}">★</button>`).join("")}</div><textarea name="rtext" rows="3" required placeholder="Share your experience with the archive..."></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="revOk" style="color:var(--ok);font-weight:600;font-size:13px"></p></form></div>`;
+  <div class="rev-form-box" id="revFormBox" style="display:none"><h4 style="font:700 17px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin-bottom:10px">${t("revWrite")}</h4><form id="revForm"><input name="rname" required placeholder="${t("nm")}"><input name="rrole" placeholder="Role / City (e.g. Researcher, Siliguri)"><div class="star-pick" role="group" aria-label="Rating">${[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=revRating?"on":""}">★</button>`).join("")}</div><textarea name="rtext" rows="3" required placeholder="Share your experience with the archive..."></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="revOk" style="color:var(--ok);font-weight:600;font-size:13px"></p></form></div>`;
 }
 
 function openPlace(id){
@@ -1131,9 +1386,9 @@ const GLY={
  n:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.05 8.05c-2.73 2.73-2.73 7.15-.02 9.88 1.47-3.4 4.09-6.24 7.36-7.93-2.77 2.34-4.71 5.61-5.39 9.32 2.6 1.23 5.8.78 7.95-1.37C19.9 14.9 21 5.5 21 5.5S11.6 6.6 6.05 8.05z"/></svg>',
  c:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.9L22 10l-5.5 4.7L18.2 22 12 18.3 5.8 22l1.7-7.3L2 10l7.1-1.1z"/></svg>'};
 const pinIcon=(p,on)=>LF.divIcon({className:"mkw",html:`<div class="mkd"><div class="mk ${p.z}${on?" on":""}"><i>${GLY[p.c]||GLY.h}</i></div></div>`,iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-22],tooltipAnchor:[0,-22]});
-const legendHtml=()=>`<div class="mleg"><b>${t("locs")}</b><div class="r"><span class="d al"></span>${AR.al[L]}</div><div class="r"><span class="d cb"></span>${AR.cb[L]}</div>${["h","n","c"].map(k=>`<div class="r">${GLY[k]}${GC[k][L]}</div>`).join("")}<div class="ap">${t("approx")}</div></div>`;
+const legendHtml=()=>`<div class="mleg"><b>${t("locs")}</b><div class="r"><span class="d al"></span>${AR.al[L]}</div>${["h","n","c"].map(k=>`<div class="r">${GLY[k]}${GC[k][L]}</div>`).join("")}<div class="ap">${t("approx")}</div></div>`;
 const noTiles=on=>{const e=document.getElementById("lmap");if(e)e.classList.toggle("notiles",on)};
-const popHtml=p=>`<div class="pop">${(p.f||p.url)?`<div class="pthumb sk">${pimg(p,"260px")}</div>`:""}<div class="pb"><b>${esc(p.n[L]||p.n[0])}</b><span>${GC[p.c][L]} · ${AR[p.z][L]}</span><div class="pa"><button class="pbtn" data-p="${esc(p.id)}">${t("more")}</button>${p.a!==undefined&&S.articles[p.a]?`<button class="pbtn g" data-art="${p.a}">${t("read")}</button>`:""}</div></div></div>`;
+const popHtml=p=>`<div class="pop">${(p.f||p.url)?`<div class="pthumb sk">${pimg(p,"260px")}</div>`:""}<div class="pb"><b>${esc(p.n[L]||p.n[0])}</b><span>${GC[p.c][L]}${AR[p.z]?` · ${AR[p.z][L]}`:""}</span><div class="pa"><button class="pbtn" data-p="${esc(p.id)}">${t("more")}</button>${p.a!==undefined&&S.articles[p.a]?`<button class="pbtn g" data-art="${p.a}">${t("read")}</button>`:""}</div></div></div>`;
 const TP={
  street:()=>["https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png","https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}","https://tile.openstreetmap.de/{z}/{x}/{y}.png","https://tile.openstreetmap.org/{z}/{x}/{y}.png",isDark()?"https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png":"https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"],
  terrain:()=>["https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png","https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}","https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"],
@@ -1245,11 +1500,11 @@ function render(){
   document.getElementById("tag").textContent=t("tag");
   document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===L));
   const customNav=(S.customSections||[]).filter(cs=>cs.visible!==false&&cs.showInNav!==false).map(cs=>`<a href="#${esc(cs.id)}" data-m="${esc(cs.id)}">${esc(cs.title)}</a>`).join("");
-  const navKeys=["home","about","work","museum","notices","blogs","members","mou","news","pubs","gallery","reviews","contact"].filter(k=>k==="home"||S.sections[k]!==false);
-  document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${t(k)}</a>`).join("")+customNav;
+  const navKeys=["home","about","work","museum","notices","blogs","members","mou","consultation","news","pubs","gallery","reviews","contact"].filter(k=>k==="home"||S.sections[k]!==false);
+  document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${k==="consultation"?t("consultationNav"):t(k)}</a>`).join("")+customNav;
   document.getElementById("sub").innerHTML=`<b>${t("museum")}</b>`+MS.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
   const n=HERO.length;
-  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap sk" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img data-src="${psrc(p,1600)}" data-srcset="${pset(p)}" sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${AR[p.z][L]}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p><button class="cta" data-p="${esc(p.id)}">${t("more")}</button><a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
+  const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img ${i===cur?`src="${psrc(p,1600)}" ${pset(p)?`srcset="${pset(p)}"`:""}`:`data-src="${psrc(p,1600)}" ${pset(p)?`data-srcset="${pset(p)}"`:""}`} sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${esc(p.badge||(AR[p.z]?AR[p.z][L]:AR.al[L]))}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p>${p.ctaUrl?`<a class="cta" href="${esc(p.ctaUrl)}">${esc(p.ctaLabel||t("more"))}</a>`:(PM[p.id]?`<button class="cta" data-p="${esc(p.id)}">${esc(p.ctaLabel||t("more"))}</button>`:"")}<a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
   <button class="arr" style="left:16px" data-d="-1" aria-label="Previous">‹</button><button class="arr" style="right:16px" data-d="1" aria-label="Next">›</button>
   <div class="dots">${HERO.map((p,i)=>`<button class="${i===cur?"on":""}" data-g="${i}" aria-label="${esc(p.n[L]||p.n[0])}"></button>`).join("")}</div><div class="cnt"><b id="cn">${String(cur+1).padStart(2,"0")}</b> / ${String(n).padStart(2,"0")}</div></section>`:"";
 
@@ -1263,40 +1518,60 @@ function render(){
   const sec=(id,ti,body,lead)=>`<section id="${id}"><div class="wrap"><h2 class="st">${ti}</h2>${lead?`<p class="lead">${lead}</p>`:""}${body}</div></section>`;
 
   const ms=S.sections.museum!==false?MS.map((m,mi)=>{
-    if(m[0]=="maps")return sec("maps",t("maps"),`<div class="mapbox"><div id="mapwrap" class="mwrap"><div class="mtools"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-mf="${k}" aria-pressed="${mfilter==k}">${GC[k][L]}</button>`).join("")}</div><div class="seg" role="group">${[["street","mst"],["terrain","mte"],["sat","msa"]].map(([k,l])=>`<button data-mb="${k}" aria-pressed="${base==k}">${t(l)}</button>`).join("")}</div></div><div class="map"><div id="lmap" role="region" aria-label="${t("maps")}"></div><div class="mctl"><button data-reset aria-label="${t("reset")}" title="${t("reset")}">⌖</button><button data-fs aria-label="${t("fs")}" title="${t("fs")}">⛶</button></div>${legendHtml()}<div class="mnote">${t("mapnotile")}</div></div><p class="legend"><span style="color:var(--g)">●</span> ${AR.al[L]} &nbsp; <span style="color:var(--cb)">●</span> ${AR.cb[L]} · ${t("approx")}</p></div><aside class="info" id="info" aria-live="polite">${info()}</aside></div>${chronologyHtml()}`);
+    if(m[0]=="maps")return sec("maps",t("maps"),`<div class="mapbox"><div id="mapwrap" class="mwrap"><div class="mtools"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-mf="${k}" aria-pressed="${mfilter==k}">${GC[k][L]}</button>`).join("")}</div><div class="seg" role="group">${[["street","mst"],["terrain","mte"],["sat","msa"]].map(([k,l])=>`<button data-mb="${k}" aria-pressed="${base==k}">${t(l)}</button>`).join("")}</div></div><div class="map"><div id="lmap" role="region" aria-label="${t("maps")}"></div><div class="mctl"><button data-reset aria-label="${t("reset")}" title="${t("reset")}">⌖</button><button data-fs aria-label="${t("fs")}" title="${t("fs")}">⛶</button></div>${legendHtml()}<div class="mnote">${t("mapnotile")}</div></div><p class="legend"><span style="color:var(--g)">●</span> ${AR.al[L]} · ${t("approx")}</p></div><aside class="info" id="info" aria-live="polite">${info()}</aside></div>${chronologyHtml()}`);
+    if(m[0]=="research"){
+      const rItems=getResearchItems();
+      const rCards=rItems.map((r,i)=>{
+        const title=r.t[L]||r.t[0];
+        const desc=r.desc?(r.desc[L]||r.desc[0]):"";
+        const med=r.media?`<div class="im wm-wrap">${mediaHtml(r.media,r.mediaType,title,r.photographer)}</div>`:tile(i+mi);
+        const pdfBtns=r.pdf?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><a class="btn" style="margin:0" href="${esc(r.pdf)}" target="_blank" rel="noopener">📄 View PDF</a><a class="btn" style="margin:0" href="${esc(r.pdf)}" download>⬇ Download</a></div>`:"";
+        return `<div class="c">${med}<div class="bd"><h4>${esc(title)}</h4>${desc?`<p>${esc(desc)}</p>`:""}${pdfBtns}</div></div>`;
+      }).join("");
+      return sec(m[0],t(m[0]),rCards?`<div class="grid">${rCards}</div>`:`<p class="lead">No research archive items yet.</p>`,m[1][L]);
+    }
     const items=m[2].length?m[2].map((x,i)=>({name:x[L],p:PM[m[3][i]]})):m[3].map(id=>PM[id]).filter(Boolean).map(p=>({name:p.n[L]||p.n[0],p}));
     return sec(m[0],t(m[0]),`<div class="grid">${items.map((x,i)=>card(x.name,i+mi,"",x.p)).join("")}</div>`,m[1][L]);
   }).join(""):"";
 
+  const aboutHtml=()=>{
+    const paras=String(t("aboutT")||"").split(/\n\s*\n/).map(p=>p.trim()).filter(Boolean);
+    const isVision=p=>/^(Vision|Mission|দৃষ্টিভঙ্গি|লক্ষ্য|दृष्टि|लक्ष्य)\s*:/i.test(p);
+    const body=paras.map((p,i)=>`<p class="${isVision(p)?"ab-vision":i===0?"ab-lead":""}">${esc(p)}</p>`).join("");
+    const tag=["A Society for Heritage, Research and Environment","ঐতিহ্য, গবেষণা ও পরিবেশ বিষয়ক সংস্থা","विरासत, शोध और पर्यावरण के लिए समर्पित संस्था"][L];
+    return `<div class="ab"><div class="ab-text"><div class="ab-tag">${tag}</div><div class="ab-body${abOpen?" open":""}" id="abBody">${body}</div><button type="button" class="ab-more" aria-controls="abBody" aria-expanded="${abOpen}" hidden>${AB_MORE[abOpen?1:0][L]}</button></div><aside class="ab-side"><h3>${t("work")}</h3><ul>${WORK.map(w=>`<li>${w[L]}</li>`).join("")}</ul></aside></div>`;
+  };
+
   document.getElementById("app").innerHTML=hero+stats+
-   (S.sections.about!==false?sec("about",t("about"),"",esc(t("aboutT"))):"")+
-   (S.sections.work!==false?sec("work",t("work"),`<div class="grid">${WORK.map((w,i)=>card(w[L],i)).join("")}</div>`):"")+
+   (S.sections.about!==false?sec("about",t("about"),aboutHtml()):"")+
+   (S.sections.work!==false?sec("work",t("work"),`<div class="grid">${WORK.map((w,i)=>card(w[L],i,WORK_DESC[i]?WORK_DESC[i][L]:"")).join("")}</div>`):"")+
    (S.sections.museum!==false?`<section id="museum"><div class="wrap" style="padding-bottom:0"><h2 class="st">${t("museum")}</h2><p class="lead">${t("note")}</p></div></section>`+ms:"")+
    (S.sections.notices!==false?sec("notices",t("notices"),noticesHtml(),t("noticesLead")):"")+
    (S.sections.blogs!==false?sec("blogs",t("blogs"),blogsHtml(),t("blogsLead")):"")+
    (S.sections.members!==false?sec("members",t("members"),membersHtml(),t("membersLead")):"")+
    (S.sections.mou!==false?sec("mou",t("mou"),mouHtml(),t("mouLead")):"")+
+   (S.sections.consultation!==false?sec("consultation",t("consultation"),consultationHtml(),t("consultationLead")):"")+
    customSectionsHtml()+
    (S.sections.news!==false?sec("news",t("news"),`<div class="cols">${S.news.map((x,i)=>`<div class="c">${tile(i+2)}<div class="bd"><span class="badge">${esc(x.d)}</span><h4>${esc(x.t[L]||x.t[0])}</h4>${x.s?`<p>${esc(x.s[L]||x.s[0])}</p>`:""}<a class="btn" href="#contact">${t("contact")}</a></div></div>`).join("")}</div>`):"")+
-   (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="cols">${(S.pubLinks||[]).map(pl=>`<div class="c"><div class="bd"><span class="badge">${esc(pl.source||"Online Publication")}</span><h4>${esc(pl.title)}</h4>${pl.summary?`<p>${esc(pl.summary)}</p>`:""}<a class="btn" href="${esc(pl.url)}" target="_blank" rel="noopener">↗ Open Online Link</a></div></div>`).join("")}</div><h3 style="font:700 20px Lora,serif;margin:24px 0 12px">Archival Reading &amp; Audio</h3><div class="grid">${S.articles.map((a,i)=>`<div class="c"><div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><button class="btn" data-art="${i}">${t("read")}</button> <button class="btn" data-art="${i}" data-play="1">▶ ${t("listen")}</button></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`,t("pubsLead")):"")+
+   (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="cols">${(S.pubLinks||[]).map(pl=>`<div class="c"><div class="bd"><span class="badge">${esc(pl.source||"Online Publication")}</span><h4>${esc(pl.title)}</h4>${pl.summary?`<p>${esc(pl.summary)}</p>`:""}<a class="btn" href="${esc(pl.url)}" target="_blank" rel="noopener">↗ Open Online Link</a></div></div>`).join("")}</div><h3 style="font:700 20px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:24px 0 12px">Archival Reading &amp; Audio</h3><div class="grid">${S.articles.map((a,i)=>`<div class="c">${a.media?`<div class="im wm-wrap">${mediaHtml(a.media,a.mediaType,a.t[L]||a.t[0],a.photographer)}</div>`:""}<div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn" style="margin:0" data-art="${i}">${t("read")}</button><button class="btn" style="margin:0" data-art="${i}" data-play="1">▶ ${t("listen")}</button>${a.pdf?`<a class="btn" style="margin:0" href="${esc(a.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn" style="margin:0" href="${esc(a.pdf)}" download>⬇ Download</a>`:""}</div></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`,t("pubsLead")):"")+
    (S.sections.gallery!==false?sec("gallery",t("gallery"),galleryHtml()):"")+
    (S.sections.reviews!==false?sec("reviews",t("reviews"),reviewsHtml(),t("revLead")):"")+
-   (S.sections.contact!==false?sec("contact",t("contact"),`<div class="cols"><div><form id="cf"><input name="cname" required placeholder="${t("nm")}" aria-label="${t("nm")}"><input name="cemail" type="email" required placeholder="${t("em")}" aria-label="${t("em")}"><textarea name="cmsg" rows="4" required placeholder="${t("ms")}" aria-label="${t("ms")}"></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="ok" style="color:var(--ok);font-weight:600"></p></form></div><div class="adm-card" style="height:fit-content"><h3>Society Office</h3><p style="font-size:13.5px;color:var(--mut);margin-bottom:8px">${esc(S.settings.contactAddress)}</p><p style="font-size:13.5px"><b>Email:</b> ${esc(S.settings.contactEmail)}</p><p style="font-size:13.5px"><b>Phone:</b> ${esc(S.settings.contactPhone)}</p></div></div>`):"");
+   (S.sections.contact!==false?sec("contact",t("contact"),`<div class="cols"><div><form id="cf"><input name="cname" required placeholder="${t("nm")}" aria-label="${t("nm")}"><input name="cemail" type="email" required placeholder="${t("em")}" aria-label="${t("em")}"><textarea name="cmsg" rows="4" required placeholder="${t("ms")}" aria-label="${t("ms")}"></textarea><button class="btn" style="width:fit-content;margin:0">${t("send")}</button><p id="ok" style="color:var(--ok);font-weight:600"></p></form></div><div class="adm-card" style="height:fit-content"><h3>Society Office</h3><p style="font-size:13.5px;color:var(--mut);margin-bottom:8px">${esc(S.settings.contactAddress)}</p><p style="font-size:13.5px"><b>Email:</b> <a href="mailto:${esc(S.settings.contactEmail)}" style="color:inherit;text-decoration:underline">${esc(S.settings.contactEmail)}</a></p><p style="font-size:13.5px"><b>Phone:</b> ${esc(S.settings.contactPhone)}</p></div></div>`):"");
 
   document.getElementById("siteFooter").innerHTML=`<div class="ft-grid">
-    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p>${esc(t("aboutT"))}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p>${socialLinksHtml()}</div>
+    <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p style="color:var(--gold);font-weight:600;font-size:12.5px;margin-bottom:6px">A Society for Heritage, Research and Environment</p><p>${esc((t("aboutT")||"").split(/\n+/)[0]||"")}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p>${socialLinksHtml()}</div>
     <div><h4>NAVIGATION</h4><ul>${navKeys.map(k=>`<li><a href="#${k}">${t(k)}</a></li>`).join("")}</ul></div>
     <div><h4>DIGITAL MUSEUM</h4><ul>${MS.slice(0,5).map(m=>`<li><a href="#${m[0]}">${t(m[0])}</a></li>`).join("")}</ul></div>
-    <div><h4>ADMIN &amp; ARCHIVE</h4><p>${esc(S.settings.contactEmail)}</p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
+    <div><h4>ADMIN &amp; ARCHIVE</h4><p><a href="mailto:${esc(S.settings.contactEmail)}">${esc(S.settings.contactEmail)}</a></p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
   </div>
   <div class="ft-gov"><b>OFFICIAL HERITAGE &amp; GOVERNMENT PORTALS</b><div class="ft-gov-links"><a href="https://icad.wb.gov.in/directorates/archaeology.php" target="_blank" rel="noopener">↗ Directorate of Archaeology &amp; Museums, WB</a><a href="https://wbhc.in/" target="_blank" rel="noopener">↗ West Bengal Heritage Commission</a></div></div>
     <div class="ft-bot"><span>${t("cred")}</span><span class="vis" id="visStat" aria-live="polite"></span><span>${esc(S.settings.copyright)}</span></div>`;
   
 
-  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();updateWaFloat();
+  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();initAbout();initChronology();initChiefSlider();updateWaFloat();
 }
 
-function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const im=s[(i+s.length)%s.length].querySelector("img[data-src]");if(im){im.srcset=im.dataset.srcset||"";im.src=im.dataset.src;im.removeAttribute("data-src")}}
+function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const sl=s[(i+s.length)%s.length];const im=sl.querySelector("img[data-src]");if(im){if(im.dataset.srcset)im.srcset=im.dataset.srcset;im.src=im.dataset.src;im.removeAttribute("data-src")}const img=sl.querySelector(".bg img");if(img&&img.complete&&img.naturalWidth>0){img.classList.add("l");img.parentElement&&img.parentElement.classList.add("ok")}}
 function go(i){const HERO=getHeroPlaces(),n=HERO.length;if(!n)return;cur=(i+n)%n;document.querySelectorAll(".sl").forEach((s,k)=>s.classList.toggle("on",k===cur));document.querySelectorAll(".dots button").forEach((d,k)=>{d.classList.remove("on");if(k===cur){void d.offsetWidth;d.classList.add("on")}});const c=document.getElementById("cn");if(c)c.textContent=String(cur+1).padStart(2,"0");loadSlide(cur);loadSlide(cur+1);clearInterval(timer);timer=setInterval(()=>go(cur+1),6000)}
 
 // ---------- article reader & Web Speech API ----------
@@ -1304,7 +1579,7 @@ let fs=18,shown=null;
 function openArt(i,play){showArt(i);if(play)speak([i]);else stopSpeak()}
 function showArt(i){shown=i;const a=S.articles[i];if(!a)return;document.getElementById("art").style.setProperty("--fs",fs+"px");
   const paras=a.p[L]||a.p[0]||[];
-  document.getElementById("art").innerHTML=`<div class="bar"><span>${t("museum")}</span><span><button data-f="-1" aria-label="Smaller text">A−</button> <button data-f="1" aria-label="Larger text">A+</button> <button data-x>${t("close")}</button></span></div><h2>${esc(a.t[L]||a.t[0])}</h2><div class="pl"><button class="btn" id="ppb" data-pp></button><button class="btn" data-st>■ ${t("stop")}</button><label>${t("spd")} <select data-sp>${[0.8,1,1.25,1.5].map(r=>`<option value="${r}"${r==rate?" selected":""}>${r}×</option>`).join("")}</select></label>${vsHtml()}<span id="vn"></span></div><div class="body">${paras.map((x,k)=>`<p id="p${k}">${esc(x)}</p>`).join("")}</div>`;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${t("museum")}</span><span><button data-f="-1" aria-label="Smaller text">A−</button> <button data-f="1" aria-label="Larger text">A+</button> <button data-x>${t("close")}</button></span></div><h2>${esc(a.t[L]||a.t[0])}</h2><div class="pl"><button class="btn" id="ppb" data-pp></button><button class="btn" data-st>■ ${t("stop")}</button><label>${t("spd")} <select data-sp>${[0.8,1,1.25,1.5].map(r=>`<option value="${r}"${r==rate?" selected":""}>${r}×</option>`).join("")}</select></label>${vsHtml()}<span id="vn"></span>${a.pdf?`<a class="btn" style="margin:0" href="${esc(a.pdf)}" target="_blank" rel="noopener">📄 View PDF</a><a class="btn" style="margin:0" href="${esc(a.pdf)}" download>⬇ Download PDF</a>`:""}</div>${a.media?`<div class="wm-wrap" style="margin:12px 0;border-radius:10px;overflow:hidden;max-height:360px">${mediaHtml(a.media,a.mediaType,a.t[L]||a.t[0],a.photographer)}</div>`:""}<div class="body">${paras.map((x,k)=>`<p id="p${k}">${esc(x)}</p>`).join("")}</div>`;
   document.getElementById("mod").classList.add("on");setBtn()}
 const closeArt=()=>{stopSpeak();document.getElementById("mod").classList.remove("on")};
 const SS=window.speechSynthesis,LC=["en-IN","bn-IN","hi-IN"];let Q=[],qi=0,pi=0,paused=false,rate=1,tok=0;
@@ -1350,12 +1625,15 @@ function renderAdmin(){
   const pendCount=S.reviews.filter(r=>r.status==="pending").length;
   const tabs=[
     ["dashboard","📊 Overview & Settings"],
+    ["hero","🎞️ Hero Section",getHeroSlides().length],
     ["sections","🧩 Custom Sections",(S.customSections||[]).length],
     ["members","👥 Patrons & Members",(S.members||[]).length],
     ["blogs","✍ Blogs",(S.blogs||[]).length],
     ["notices","📢 Notices",(S.notices||[]).length],
     ["mou","🤝 MOU / Agreements",(S.mous||[]).length],
+    ["consultation","🎓 Research Consultation",getConsultations().length],
     ["publinks","📚 Publications (Links)",(S.pubLinks||[]).length],
+    ["archives","📖 Research & Archives",(S.articles||[]).length],
     ["gallery","🖼️ Gallery & Media",S.places.length],
     ["chronology","🕰️ Chronology & Style",S.timeline.length],
     ["reviews","⭐ Reviews & Inquiries",pendCount?pendCount:null],
@@ -1365,7 +1643,8 @@ function renderAdmin(){
   ov.innerHTML=`<div class="adm-shell">
     <div class="adm-top">
       <h2>⚙ AHS Control Center</h2>
-      <div style="display:flex;gap:8px;align-items:center">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <span class="adm-timer" id="admTimer" title="1-hour session limit and 5-minute inactivity auto-logout"></span>
         <button class="abtn gold" onclick="downloadJsonBackup()">⬇ Quick Backup</button>
         <button class="abtn" onclick="admLogout()">Lock</button>
         <button class="abtn" onclick="closeAdmin()">✕ Close</button>
@@ -1376,7 +1655,58 @@ function renderAdmin(){
       <div class="adm-main" id="admMain">${renderAdmTab()}</div>
     </div>
   </div>`;
+  if(!admTimerId)startAdmTimers(window.__AHS_SESSION__);
+  updateAdmTimerUI();
 }
+const ADM_SESSION_MS=3600000,ADM_IDLE_MS=300000;
+let admSessionEnd=0,admIdleEnd=0,admTimerId=null,admLoggingOut=false;
+const fmtClock=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),sec=s%60;return String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
+function updateAdmTimerUI(){
+  const el=document.getElementById("admTimer");
+  if(!el||!admAuthed)return;
+  const now=Date.now();
+  const sessLeft=Math.max(0,admSessionEnd-now);
+  const idleLeft=Math.min(sessLeft,Math.max(0,admIdleEnd-now));
+  el.classList.toggle("warn",idleLeft<=60000||sessLeft<=300000);
+  el.innerHTML=`⏱ Session: <b>${fmtClock(sessLeft)}</b> · Idle: <b>${fmtClock(idleLeft)}</b>`;
+}
+function tickAdmTimer(){
+  if(!admAuthed){stopAdmTimers();return}
+  const now=Date.now();
+  if(now>=admSessionEnd){admAutoLogout("1-hour admin session expired. Please log in again.");return}
+  if(now>=admIdleEnd){admAutoLogout("Auto-logged out after 5 minutes of inactivity.");return}
+  updateAdmTimerUI();
+}
+function startAdmTimers(meta){
+  stopAdmTimers();
+  const now=Date.now();
+  admSessionEnd=(meta&&meta.sessionExpiresAt)?Number(meta.sessionExpiresAt):(now+ADM_SESSION_MS);
+  admIdleEnd=Math.min(admSessionEnd,now+ADM_IDLE_MS);
+  window.__AHS_SESSION__={sessionExpiresAt:admSessionEnd,sessionMaxMs:ADM_SESSION_MS,idleTimeoutMs:ADM_IDLE_MS};
+  admTimerId=setInterval(tickAdmTimer,1000);
+  updateAdmTimerUI();
+}
+function stopAdmTimers(){if(admTimerId){clearInterval(admTimerId);admTimerId=null}}
+function resetAdmIdle(){
+  if(!admAuthed)return;
+  admIdleEnd=Math.min(admSessionEnd||Date.now()+ADM_SESSION_MS,Date.now()+ADM_IDLE_MS);
+  updateAdmTimerUI();
+}
+function handleSessionExpired(msg){
+  stopAdmTimers();
+  admAuthed=false;
+  window.__AHS_SESSION__=null;
+  renderAdmin();
+  toast(msg,true);
+}
+async function admAutoLogout(msg){
+  if(admLoggingOut||!admAuthed)return;
+  admLoggingOut=true;
+  try{await api("logout",{})}catch{}
+  admLoggingOut=false;
+  handleSessionExpired(msg);
+}
+["click","keydown","input","change","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(admAuthed)resetAdmIdle()},true));
 function setAdmTab(id){admTab=id;editTarget=null;renderAdmin()}
 let editTarget=null;
 function startEdit(type,idx){editTarget={type,idx};renderAdmin();document.getElementById("admMain")?.scrollTo({top:0,behavior:"smooth"})}
@@ -1389,7 +1719,7 @@ async function uploadAdminMedia(fileInputId,photographer,bakeWatermark=true){
   const fd=new FormData();fd.append("media",f);
   return await api("upload_media",fd,true);
 }
-async function admLogout(){try{await api("logout")}catch{}admAuthed=false;renderAdmin()}
+async function admLogout(){stopAdmTimers();try{await api("logout",{})}catch{}admAuthed=false;window.__AHS_SESSION__=null;renderAdmin()}
 
 function renderAdmTab(){
   const ed=editTarget;
@@ -1414,9 +1744,9 @@ function renderAdmTab(){
           <div class="fld"><label>Tagline (HI)</label><input name="tag2" value="${esc(S.settings.tag[2])}"></div>
         </div>
         <div class="adm-row3">
-          <div class="fld"><label>About Us (EN)</label><textarea name="about0" rows="2">${esc(S.settings.about[0])}</textarea></div>
-          <div class="fld"><label>About Us (BN)</label><textarea name="about1" rows="2">${esc(S.settings.about[1])}</textarea></div>
-          <div class="fld"><label>About Us (HI)</label><textarea name="about2" rows="2">${esc(S.settings.about[2])}</textarea></div>
+          <div class="fld"><label>About Us / Bio (EN)</label><textarea name="about0" rows="6">${esc(S.settings.about[0])}</textarea></div>
+          <div class="fld"><label>About Us / Bio (BN)</label><textarea name="about1" rows="6">${esc(S.settings.about[1])}</textarea></div>
+          <div class="fld"><label>About Us / Bio (HI)</label><textarea name="about2" rows="6">${esc(S.settings.about[2])}</textarea></div>
         </div>
         <div class="adm-row3">
           <div class="fld"><label>Contact Email</label><input name="contactEmail" value="${esc(S.settings.contactEmail)}"></div>
@@ -1447,12 +1777,50 @@ function renderAdmTab(){
       <form id="admPassForm" style="max-width:100%">
         <div class="adm-row3">
           <div class="fld"><label>Current Password</label><input type="password" name="curPass" required placeholder="Current password"></div>
-          <div class="fld"><label>New Password</label><input type="password" name="newPass" required minlength="4" placeholder="New password"></div>
-          <div class="fld"><label>Confirm New Password</label><input type="password" name="confPass" required minlength="4" placeholder="Confirm password"></div>
+          <div class="fld"><label>New Password</label><input type="password" name="newPass" required minlength="8" placeholder="New password"></div>
+          <div class="fld"><label>Confirm New Password</label><input type="password" name="confPass" required minlength="8" placeholder="Confirm password"></div>
         </div>
         <button class="abtn pri" type="submit" style="width:fit-content">Update Password</button>
       </form>
     </div>`;
+
+  if(admTab==="hero"){
+    const hList=getHeroSlides();
+    const item=ed&&ed.type==="hero"?hList[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Hero Slide":"Add Hero Banner Slide (with Picture Upload)"}</h3>
+      <form id="admHeroForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Slide Title (EN)</label><input name="n0" required value="${esc(item?(item.n[0]||""):"")}" placeholder="e.g. Buxa Fort, Alipurduar"></div>
+          <div class="fld"><label>Slide Title (BN)</label><input name="n1" value="${esc(item?(item.n[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Slide Title (HI)</label><input name="n2" value="${esc(item?(item.n[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Badge / Eyebrow (optional)</label><input name="badge" value="${esc(item?(item.badge||""):"")}" placeholder="e.g. Alipurduar district"></div>
+          <div class="fld"><label>Picture URL or Wikimedia File</label><input name="url" value="${esc(item?(item.url||item.f||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Hero Picture (JPG, PNG, WEBP...)</label><input type="file" id="heroFileIn" accept="image/*"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Photographer Credit (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+          <div class="fld"><label>Button Label (optional)</label><input name="ctaLabel" value="${esc(item?(item.ctaLabel||""):"")}" placeholder="Default: Read more"></div>
+          <div class="fld"><label>Button Link URL (optional)</label><input name="ctaUrl" value="${esc(item?(item.ctaUrl||""):"")}" placeholder="e.g. #museum or #notices"></div>
+        </div>
+        <div class="fld"><label>Slide Caption / Description (EN)</label><textarea name="i0" rows="2" required placeholder="Short caption displayed over the hero banner...">${esc(item?(item.i[0]||""):"")}</textarea></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="abtn pri">${item?"Update Hero Slide":"Add Hero Slide"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:`<button type="button" class="abtn" onclick="resetHeroFromGallery()">↻ Sync from Gallery</button>`}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Active Hero Slides (${hList.length})</h3>
+      <div class="adm-list">${hList.map((p,i)=>`<div class="adm-item">
+        <img src="${esc(psrc(p,320))}" alt="" style="width:72px;height:46px;object-fit:cover;border-radius:6px;border:1px solid var(--line);flex:none">
+        <div class="adm-item-info"><b>${esc(p.n[0])}</b> <span style="font-size:12px;color:var(--mut)">${esc(p.badge||"Alipurduar district")} · 📷 ${esc(p.photographer||S.settings.defaultPhotographer)}</span><p style="font-size:12px;color:var(--mut);margin-top:2px">${esc(p.i[0]||"")}</p></div>
+        <div class="adm-item-acts">
+          ${i>0?`<button class="abtn" onclick="moveHero(${i},-1)">▲</button>`:""}
+          ${i<hList.length-1?`<button class="abtn" onclick="moveHero(${i},1)">▼</button>`:""}
+          <button class="abtn" onclick="startEdit('hero',${i})">Edit</button>
+          <button class="abtn dan" onclick="delHero(${i})">Delete</button>
+        </div>
+      </div>`).join("")||'<p style="color:var(--mut)">No hero slides configured.</p>'}</div>
+    </div>`;
+  }
 
   if(admTab==="sections"){
     const item=ed&&ed.type==="section"?S.customSections[ed.idx]:null;
@@ -1479,24 +1847,47 @@ function renderAdmTab(){
 
   if(admTab==="members"){
     const item=ed&&ed.type==="member"?S.members[ed.idx]:null;
-    return `<div class="adm-card"><h3>${item?"Edit Member":"Add Chief Patron / Distinguished Member"}</h3>
+    const assocItem=ed&&ed.type==="assoc"?(S.associates||[])[ed.idx]:null;
+    const gLbl={chief_patron:"Chief Patrons (Slider)",committee:"Committee 2026–2027",distinguished:"Distinguished Members",member:"Society Members"};
+    return `<div class="adm-card"><h3>${item?"Edit Patron / Committee Member":"Add Chief Patron, Committee (2026–2027) or Member"}</h3>
       <form id="admMemberForm" style="max-width:100%">
         <div class="adm-row3">
           <div class="fld"><label>Full Name</label><input name="name" required value="${esc(item?item.name:"")}" placeholder="Name"></div>
           <div class="fld"><label>Designation</label><input name="designation" required value="${esc(item?item.designation:"")}" placeholder="e.g. Chief Patron, President"></div>
-          <div class="fld"><label>Category</label><select name="group"><option value="chief_patron"${item&&item.group==="chief_patron"?" selected":""}>Chief Patron</option><option value="distinguished"${item&&item.group==="distinguished"?" selected":""}>Distinguished Members</option><option value="member"${item&&item.group==="member"?" selected":""}>Society Members</option></select></div>
+          <div class="fld"><label>Category</label><select name="group"><option value="chief_patron"${item&&item.group==="chief_patron"?" selected":""}>Chief Patrons (Slider)</option><option value="committee"${item&&item.group==="committee"?" selected":""}>Committee 2026–2027</option><option value="distinguished"${item&&item.group==="distinguished"?" selected":""}>Distinguished Members</option><option value="member"${item&&item.group==="member"?" selected":""}>Society Members</option></select></div>
         </div>
         <div class="adm-row3">
+          <div class="fld"><label>Tenure / Term (for Chief Patrons / SDOs)</label><input name="tenure" value="${esc(item?(item.tenure||""):"")}" placeholder="e.g. March 2026 to November 2026"></div>
           <div class="fld"><label>Photo URL (optional)</label><input name="photo" value="${esc(item?item.photo:"")}" placeholder="https://..."></div>
           <div class="fld"><label>Upload Member Photo</label><input type="file" id="memFileIn" accept="image/*"></div>
-          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
         </div>
-        <div class="fld"><label>Short Bio / Role</label><textarea name="bio" rows="2" placeholder="Contributions or background...">${esc(item?item.bio:"")}</textarea></div>
-        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Member":"Add Member"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+        <div class="adm-row">
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+          <div class="fld"><label>Short Bio / Role (optional)</label><input name="bio" value="${esc(item?item.bio:"")}" placeholder="Brief role or background..."></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Entry":"Add Entry"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
       </form>
     </div>
-    <div class="adm-card"><h3>Member Directory (${(S.members||[]).length})</h3>
-      <div class="adm-list">${(S.members||[]).map((m,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(m.name)}</b> — <span class="mem-desig">${esc(m.designation)}</span> <span style="font-size:12px;color:var(--mut)">(${esc(m.group)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('member',${i})">Edit</button><button class="abtn dan" onclick="delMember(${i})">Delete</button></div></div>`).join("")}</div>
+    <div class="adm-card"><h3>Patrons &amp; Committee Directory (${(S.members||[]).length})</h3>
+      <div class="adm-list">${(S.members||[]).map((m,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(m.name)}</b> — <span class="mem-desig">${esc(m.designation)}</span> ${m.tenure?`<span class="cp-tenure">${esc(m.tenure)}</span>`:""} <span style="font-size:12px;color:var(--mut)">(${esc(gLbl[m.group]||m.group)})</span></div><div class="adm-item-acts">${i>0?`<button class="abtn" onclick="moveMember(${i},-1)">▲</button>`:""}${i<(S.members||[]).length-1?`<button class="abtn" onclick="moveMember(${i},1)">▼</button>`:""}<button class="abtn" onclick="startEdit('member',${i})">Edit</button><button class="abtn dan" onclick="delMember(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>
+    <div class="adm-card"><h3>${assocItem?"Edit Associate Organization":"Add Associate Organization"}</h3>
+      <form id="admAssocForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Organization Name</label><input name="name" required value="${esc(assocItem?assocItem.name:"")}" placeholder="e.g. Alipurduar University"></div>
+          <div class="fld"><label>Type / Role (optional)</label><input name="type" value="${esc(assocItem?(assocItem.type||""):"")}" placeholder="e.g. Academic Partner"></div>
+          <div class="fld"><label>Website URL (optional)</label><input name="url" value="${esc(assocItem?(assocItem.url||""):"")}" placeholder="https://..."></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Logo URL (optional)</label><input name="logo" value="${esc(assocItem?(assocItem.logo||""):"")}" placeholder="https://..."></div>
+          <div class="fld"><label>Upload Logo</label><input type="file" id="assocFileIn" accept="image/*"></div>
+          <div class="fld"><label>Short Note (optional)</label><input name="note" value="${esc(assocItem?(assocItem.note||""):"")}" placeholder="Brief collaboration note..."></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${assocItem?"Update Organization":"Add Organization"}</button>${assocItem?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Associate Organizations (${(S.associates||[]).length})</h3>
+      <div class="adm-list">${(S.associates||[]).map((a,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(a.name)}</b> ${a.type?`<span class="mem-desig">${esc(a.type)}</span>`:""}</div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('assoc',${i})">Edit</button><button class="abtn dan" onclick="delAssoc(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No associate organizations added yet.</p>'}</div>
     </div>`;
   }
 
@@ -1550,6 +1941,34 @@ function renderAdmTab(){
     </div>`;
   }
 
+  if(admTab==="consultation"){
+    const cList=getConsultations();
+    const item=ed&&ed.type==="consultation"?cList[ed.idx]:null;
+    return `<div class="adm-card"><h3>${item?"Edit Consultation Service":"Add Research &amp; Academic Consultation Service"}</h3>
+      <form id="admConsultForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Title</label><input name="title" required value="${esc(item?item.title:"")}" placeholder="e.g. Scholarly & Archival Consultation"></div>
+          <div class="fld"><label>Category Badge</label><input name="category" value="${esc(item?(item.category||""):"Consultation")}" placeholder="e.g. Academic Partnership"></div>
+          <div class="fld"><label>Button Label</label><input name="ctaLabel" value="${esc(item?(item.ctaLabel||""):"Request Consultation")}" placeholder="Request Consultation"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Image / Video URL (optional)</label><input name="media" value="${esc(item?(item.media||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Image or Video</label><input type="file" id="conMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>Brochure / Guidelines PDF URL (optional)</label><input name="pdf" value="${esc(item?(item.pdf||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload PDF (.pdf)</label><input type="file" id="conPdfIn" accept=".pdf,application/pdf"></div>
+        </div>
+        <div class="fld"><label>Description</label><textarea name="description" rows="2" required placeholder="Describe the consultation scope...">${esc(item?(item.description||""):"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Service":"Add Service"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Research &amp; Academic Consultation Services (${cList.length})</h3>
+      <div class="adm-list">${cList.map((c,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(c.title)}</b> <span class="mem-desig">${esc(c.category||"Consultation")}</span> ${c.media?"🖼️":""} ${c.pdf?"📄 PDF":""}</div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('consultation',${i})">Edit</button><button class="abtn dan" onclick="delConsult(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No consultation services added yet.</p>'}</div>
+    </div>`;
+  }
+
   if(admTab==="publinks"){
     const item=ed&&ed.type==="publink"?S.pubLinks[ed.idx]:null;
     return `<div class="adm-card"><h3>${item?"Edit Online Publication Link":"Add Online Publication Link (No Upload)"}</h3>
@@ -1565,6 +1984,62 @@ function renderAdmTab(){
     </div>
     <div class="adm-card"><h3>Online Publication Links (${(S.pubLinks||[]).length})</h3>
       <div class="adm-list">${(S.pubLinks||[]).map((pl,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(pl.title)}</b> <span style="font-size:12px;color:var(--mut)">(${esc(pl.source)})</span><div style="font-size:12px;color:var(--g)">${esc(pl.url)}</div></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('publink',${i})">Edit</button><button class="abtn dan" onclick="delPubLink(${i})">Delete</button></div></div>`).join("")}</div>
+    </div>`;
+  }
+
+  if(admTab==="archives"){
+    const rList=getResearchItems();
+    const rItem=ed&&ed.type==="research"?rList[ed.idx]:null;
+    const item=ed&&ed.type==="archive"?S.articles[ed.idx]:null;
+    return `<div class="adm-card"><h3>${rItem?"Edit Research Archive Card":"Research Archive (#research) — Add / Edit Card (Image, Video & PDF)"}</h3>
+      <form id="admResearchForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Title (EN)</label><input name="t0" required value="${esc(rItem?(rItem.t[0]||""):"")}" placeholder="e.g. How to cite the archive"></div>
+          <div class="fld"><label>Title (BN)</label><input name="t1" value="${esc(rItem?(rItem.t[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Title (HI)</label><input name="t2" value="${esc(rItem?(rItem.t[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Image / Video URL (optional)</label><input name="media" value="${esc(rItem?(rItem.media||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Image or Video</label><input type="file" id="resMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer / Credit (Watermark)</label><input name="photographer" value="${esc(rItem&&rItem.photographer?rItem.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>PDF Document URL (optional)</label><input name="pdf" value="${esc(rItem?(rItem.pdf||""):"")}" placeholder="https://... or uploads/guide.pdf"></div>
+          <div class="fld"><label>Upload PDF Document (.pdf)</label><input type="file" id="resPdfIn" accept=".pdf,application/pdf"></div>
+        </div>
+        <div class="fld"><label>Short Description (EN — optional)</label><textarea name="d0" rows="2" placeholder="Short description shown on the card...">${esc(rItem&&rItem.desc?(rItem.desc[0]||""):"")}</textarea></div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${rItem?"Update Research Card":"Add Research Card"}</button>${rItem?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Research Archive Cards (${rList.length})</h3>
+      <div class="adm-list">${rList.map((r,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(r.t[0])}</b> <span style="font-size:12px;color:var(--mut)">${r.media?(r.mediaType==="video"?"🎬 Video":"🖼️ Image"):"🎨 Gradient"} ${r.pdf?"📄 PDF":""}</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('research',${i})">Edit</button><button class="abtn dan" onclick="delResearch(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No research archive cards yet.</p>'}</div>
+    </div>
+    <div class="adm-card"><h3>${item?"Edit Archival Reading Article":"Add Archival Reading &amp; Audio Article (Image, Video & PDF)"}</h3>
+      <form id="admArchiveForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Title (EN)</label><input name="t0" required value="${esc(item?(item.t[0]||""):"")}" placeholder="e.g. Buxa Fort: Gateway, Garrison, Prison"></div>
+          <div class="fld"><label>Title (BN)</label><input name="t1" value="${esc(item?(item.t[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Title (HI)</label><input name="t2" value="${esc(item?(item.t[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Image / Video URL (optional)</label><input name="media" value="${esc(item?(item.media||""):"")}" placeholder="https://... or uploads/..."></div>
+          <div class="fld"><label>Upload Image or Video</label><input type="file" id="archMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer / Credit (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>PDF Document URL (optional)</label><input name="pdf" value="${esc(item?(item.pdf||""):"")}" placeholder="https://... or uploads/archive.pdf"></div>
+          <div class="fld"><label>Upload PDF Document (.pdf)</label><input type="file" id="archPdfIn" accept=".pdf,application/pdf"></div>
+        </div>
+        <div class="fld"><label>Archive / Research Content (EN — separate paragraphs with a blank line)</label><textarea name="p0" rows="4" required placeholder="Write archival article or research notes...">${esc(item&&item.p&&item.p[0]?item.p[0].join("\n\n"):"")}</textarea></div>
+        <div class="adm-row">
+          <div class="fld"><label>Content (BN — optional)</label><textarea name="p1" rows="3" placeholder="Optional Bengali paragraphs...">${esc(item&&item.p&&item.p[1]?item.p[1].join("\n\n"):"")}</textarea></div>
+          <div class="fld"><label>Content (HI — optional)</label><textarea name="p2" rows="3" placeholder="Optional Hindi paragraphs...">${esc(item&&item.p&&item.p[2]?item.p[2].join("\n\n"):"")}</textarea></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Entry":"Save Archive Entry"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Research &amp; Archive Entries (${(S.articles||[]).length})</h3>
+      <div class="adm-list">${(S.articles||[]).map((a,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(a.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${(a.p&&a.p[0]?a.p[0].length:0)} paragraphs) ${a.media?(a.mediaType==="video"?"🎬 Video":"🖼️ Image"):""} ${a.pdf?"📄 PDF":""}</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('archive',${i})">Edit</button><button class="abtn dan" onclick="delArchive(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No archive entries yet.</p>'}</div>
     </div>`;
   }
 
@@ -1609,7 +2084,7 @@ function renderAdmTab(){
         </div>
         <div class="adm-row3">
           <div class="fld"><label>Category</label><select name="c"><option value="h"${item&&item.c==="h"?" selected":""}>Heritage</option><option value="n"${item&&item.c==="n"?" selected":""}>Nature</option><option value="c"${item&&item.c==="c"?" selected":""}>Culture</option></select></div>
-          <div class="fld"><label>District</label><select name="z"><option value="al"${item&&item.z==="al"?" selected":""}>Alipurduar</option><option value="cb"${item&&item.z==="cb"?" selected":""}>Cooch Behar</option></select></div>
+          <div class="fld"><label>District</label><select name="z"><option value="al"${!item||item.z==="al"?" selected":""}>Alipurduar</option></select></div>
           <div class="fld"><label>Photographer Name (Watermark)</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
         </div>
         <div class="adm-row">
@@ -1670,17 +2145,17 @@ function renderAdmTab(){
 
   if(admTab==="notices"){
     const item=ed&&ed.type==="notice"?S.notices[ed.idx]:null;
-    return `<div class="adm-card"><h3>${item?"Edit Notice":"Publish New Notice (with Picture Upload)"}</h3>
+    const itemPdf=item?(item.pdf||(item.media&&/\.pdf(\?|$)/i.test(item.media)?item.media:"")):"";
+    return `<div class="adm-card"><h3>${item?"Edit Notice":"Publish New Notice (with PDF Attachment)"}</h3>
       <form id="admAddNoticeForm" style="max-width:100%">
         <div class="adm-row3">
           <div class="fld"><label>Notice Title (EN)</label><input name="t0" required value="${esc(item?item.t[0]:"")}" placeholder="e.g. Archive Closed on Holiday"></div>
           <div class="fld"><label>Date</label><input name="date" required value="${esc(item?item.date:new Date().toISOString().slice(0,10))}"></div>
           <div class="fld"><label>Category</label><select name="category"><option value="Announcement"${item&&item.category==="Announcement"?" selected":""}>Announcement</option><option value="Event"${item&&item.category==="Event"?" selected":""}>Event</option><option value="Archive"${item&&item.category==="Archive"?" selected":""}>Archive</option><option value="Urgent"${item&&item.category==="Urgent"?" selected":""}>Urgent</option></select></div>
         </div>
-        <div class="adm-row3">
-          <div class="fld"><label>Notice Picture URL (optional)</label><input name="media" value="${esc(item?item.media:"")}" placeholder="https://..."></div>
-          <div class="fld"><label>Upload Notice Picture (any format)</label><input type="file" id="noticeFileIn" accept="image/*,video/*"></div>
-          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        <div class="adm-row">
+          <div class="fld"><label>Notice PDF URL (optional)</label><input name="pdf" value="${esc(itemPdf)}" placeholder="https://... or uploads/notice.pdf"></div>
+          <div class="fld"><label>Upload Notice PDF (.pdf)</label><input type="file" id="noticeFileIn" accept=".pdf,application/pdf"></div>
         </div>
         <div class="fld"><label>Notice Details (EN)</label><textarea name="b0" rows="2" required placeholder="Full notice message...">${esc(item?item.b[0]:"")}</textarea></div>
         <label style="display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:8px"><input type="checkbox" name="pinned" ${item&&item.pinned?"checked":""}> Pin notice to top</label>
@@ -1689,7 +2164,7 @@ function renderAdmTab(){
     </div>
     <div class="adm-card"><h3>Manage Notices (${(S.notices||[]).length})</h3>
       <div class="adm-list">${(S.notices||[]).map((n,i)=>`<div class="adm-item">
-        <div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.category||"Notice")} · ${esc(n.date||"")}) ${n.pinned?"📌 PINNED":""}</span><p style="font-size:12.5px;color:var(--mut);margin-top:3px">${esc(n.b[0])}</p></div>
+        <div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.category||"Notice")} · ${esc(n.date||"")}) ${n.pinned?"📌 PINNED":""} ${(n.pdf||(n.media&&/\.pdf(\?|$)/i.test(n.media)))?"📄 PDF":""}</span><p style="font-size:12.5px;color:var(--mut);margin-top:3px">${esc(n.b[0])}</p></div>
         <div class="adm-item-acts">
           <button class="abtn" onclick="startEdit('notice',${i})">Edit</button>
           <button class="abtn gold" onclick="toggleNoticePin(${i})">${n.pinned?"Unpin":"Pin"}</button>
@@ -1751,9 +2226,17 @@ async function delNews(i){S.news.splice(i,1);await saveState();render();renderAd
 async function toggleCustomSec(i){S.customSections[i].visible=S.customSections[i].visible===false?true:false;await saveState();render();renderAdmin();toast("Section updated")}
 async function delCustomSec(i){S.customSections.splice(i,1);await saveState();render();renderAdmin();toast("Section deleted")}
 async function delMember(i){S.members.splice(i,1);await saveState();render();renderAdmin();toast("Member removed")}
+async function moveMember(i,d){const j=i+d;[S.members[i],S.members[j]]=[S.members[j],S.members[i]];await saveState();render();renderAdmin()}
+async function delAssoc(i){(S.associates||[]).splice(i,1);await saveState();render();renderAdmin();toast("Associate organization removed")}
 async function delBlog(i){S.blogs.splice(i,1);await saveState();render();renderAdmin();toast("Blog deleted")}
 async function delMou(i){S.mous.splice(i,1);await saveState();render();renderAdmin();toast("MOU deleted")}
 async function delPubLink(i){S.pubLinks.splice(i,1);await saveState();render();renderAdmin();toast("Publication link deleted")}
+async function delArchive(i){S.articles.splice(i,1);await saveState();render();renderAdmin();toast("Archive entry deleted")}
+async function delResearch(i){getResearchItems().splice(i,1);await saveState();render();renderAdmin();toast("Research archive card deleted")}
+async function delConsult(i){getConsultations().splice(i,1);await saveState();render();renderAdmin();toast("Consultation service deleted")}
+async function moveHero(i,d){const h=getHeroSlides(),j=i+d;[h[i],h[j]]=[h[j],h[i]];await saveState();render();renderAdmin()}
+async function delHero(i){getHeroSlides().splice(i,1);await saveState();render();renderAdmin();toast("Hero slide removed")}
+async function resetHeroFromGallery(){delete S.heroSlides;getHeroSlides();await saveState();render();renderAdmin();toast("Hero slides synced from Gallery")}
 async function resetFactory(){
   if(!confirm("Reset all content, reviews, and settings to factory defaults?"))return;
   try{const res=await api("reset_factory",{});S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}
@@ -1862,7 +2345,7 @@ document.addEventListener("submit",async e=>{
       document.getElementById("revOk").textContent=t("revThanks");f.reset();toast("Review submitted for approval");
     }else if(f.id==="admLoginForm"){
       const res=await api("login",{password:document.getElementById("admPassIn").value});
-      S=res.state;admAuthed=true;render();renderAdmin();
+      S=res.state;ahsLoadedAt=res.loadedAt;admAuthed=true;startAdmTimers(res.session);render();renderAdmin();
     }else if(f.id==="admSettingsForm"){
       S.settings.brandTitle=f.brandTitle.value;
       S.settings.footerMotto=f.footerMotto.value;
@@ -1897,9 +2380,16 @@ document.addEventListener("submit",async e=>{
       const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
       const up=await uploadAdminMedia("memFileIn",pg,true);
       const item=editTarget&&editTarget.type==="member"?S.members[editTarget.idx]:null;
-      const obj={id:item?item.id:"m"+Date.now(),name:f.name.value.trim(),designation:f.designation.value.trim(),group:f.group.value,bio:f.bio.value.trim(),photo:up?up.url:f.photo.value.trim(),photographer:pg};
+      const obj={id:item?item.id:"m"+Date.now(),name:f.name.value.trim(),designation:f.designation.value.trim(),group:f.group.value,tenure:f.tenure.value.trim(),bio:f.bio.value.trim(),photo:up?up.url:f.photo.value.trim(),photographer:pg};
       if(item)S.members[editTarget.idx]=obj;else S.members.push(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Member saved");
+    }else if(f.id==="admAssocForm"){
+      if(!S.associates)S.associates=[];
+      const up=await uploadAdminMedia("assocFileIn",S.settings.defaultPhotographer,false);
+      const item=editTarget&&editTarget.type==="assoc"?S.associates[editTarget.idx]:null;
+      const obj={id:item?item.id:"a"+Date.now(),name:f.name.value.trim(),type:f.type.value.trim(),url:f.url.value.trim(),logo:up?up.url:f.logo.value.trim(),note:f.note.value.trim()};
+      if(item)S.associates[editTarget.idx]=obj;else S.associates.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Associate organization saved");
     }else if(f.id==="admBlogForm"){
       if(!S.blogs)S.blogs=[];
       const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
@@ -1917,12 +2407,65 @@ document.addEventListener("submit",async e=>{
       const obj={id:item?item.id:"mou"+Date.now(),title:f.title.value.trim(),partner:f.partner.value.trim(),date:f.date.value.trim(),status:f.status.value.trim(),summary:f.summary.value.trim(),media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:"image",photographer:pg};
       if(item)S.mous[editTarget.idx]=obj;else S.mous.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("MOU saved");
+    }else if(f.id==="admConsultForm"){
+      const list=getConsultations();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("conMediaIn",pg,true);
+      const upPdf=await uploadAdminMedia("conPdfIn","",false);
+      const item=editTarget&&editTarget.type==="consultation"?list[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const obj={id:item?item.id:"con"+Date.now(),title:f.title.value.trim(),category:f.category.value.trim()||"Consultation",ctaLabel:f.ctaLabel.value.trim()||"Request Consultation",description:f.description.value.trim(),media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
+      if(item)list[editTarget.idx]=obj;else list.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Consultation service saved");
     }else if(f.id==="admPubLinkForm"){
       if(!S.pubLinks)S.pubLinks=[];
       const item=editTarget&&editTarget.type==="publink"?S.pubLinks[editTarget.idx]:null;
       const obj={id:item?item.id:"pl"+Date.now(),title:f.title.value.trim(),source:f.source.value.trim(),url:f.url.value.trim(),summary:f.summary.value.trim()};
       if(item)S.pubLinks[editTarget.idx]=obj;else S.pubLinks.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Publication link saved");
+    }else if(f.id==="admArchiveForm"){
+      if(!S.articles)S.articles=[];
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("archMediaIn",pg,true);
+      const upPdf=await uploadAdminMedia("archPdfIn","",false);
+      const item=editTarget&&editTarget.type==="archive"?S.articles[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const splitP=v=>v.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+      const p0=splitP(f.p0.value);
+      const p1=splitP(f.p1.value);
+      const p2=splitP(f.p2.value);
+      const t0=f.t0.value.trim();
+      const obj={t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],p:[p0,p1.length?p1:p0,p2.length?p2:p0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
+      if(item)S.articles[editTarget.idx]=obj;else S.articles.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Archive entry saved");
+    }else if(f.id==="admResearchForm"){
+      const list=getResearchItems();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("resMediaIn",pg,true);
+      const upPdf=await uploadAdminMedia("resPdfIn","",false);
+      const item=editTarget&&editTarget.type==="research"?list[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const t0=f.t0.value.trim();
+      const d0=f.d0.value.trim();
+      const obj={id:item?item.id:"res"+Date.now(),t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],desc:[d0,item&&item.desc&&item.desc[1]?item.desc[1]:d0,item&&item.desc&&item.desc[2]?item.desc[2]:d0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
+      if(item)list[editTarget.idx]=obj;else list.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Research archive card saved");
+    }else if(f.id==="admHeroForm"){
+      const list=getHeroSlides();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("heroFileIn",pg,true);
+      const item=editTarget&&editTarget.type==="hero"?list[editTarget.idx]:null;
+      const imgVal=up?up.url:f.url.value.trim();
+      if(!imgVal){toast("Please provide a picture URL or upload an image",true);return;}
+      const isUrl=/^https?:|^uploads\//i.test(imgVal);
+      const n0=f.n0.value.trim();
+      const i0=f.i0.value.trim();
+      const obj={id:item?item.id:"hero"+Date.now(),f:isUrl?null:imgVal,url:isUrl?imgVal:null,z:item?item.z:"al",badge:f.badge.value.trim(),photographer:pg,ctaLabel:f.ctaLabel.value.trim(),ctaUrl:f.ctaUrl.value.trim(),n:[n0,f.n1.value.trim()||(item&&item.n[1])||n0,f.n2.value.trim()||(item&&item.n[2])||n0],i:[i0,(item&&item.i[1])||i0,(item&&item.i[2])||i0]};
+      if(item)list[editTarget.idx]=obj;else list.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Hero slide saved");
     }else if(f.id==="admAddRevForm"){
       S.reviews.unshift({id:"r"+Date.now(),name:f.name.value.trim(),role:f.role.value.trim()||"Guest",rating:+f.rating.value,status:"approved",featured:false,date:new Date().toISOString().slice(0,10),text:f.text.value.trim()});
       await saveState();render();renderAdmin();toast("Review added");
@@ -1942,10 +2485,10 @@ document.addEventListener("submit",async e=>{
       editTarget=null;await saveState();render();renderAdmin();toast("Milestone saved");
     }else if(f.id==="admAddNoticeForm"){
       if(!S.notices)S.notices=[];
-      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
-      const up=await uploadAdminMedia("noticeFileIn",pg,true);
+      const up=await uploadAdminMedia("noticeFileIn","",false);
       const item=editTarget&&editTarget.type==="notice"?S.notices[editTarget.idx]:null;
-      const obj={id:item?item.id:"n"+Date.now(),date:f.date.value.trim(),category:f.category.value,pinned:f.pinned.checked,media:up?up.url:f.media.value.trim(),mediaType:up?up.mediaType:(isVid(f.media.value)?"video":"image"),photographer:pg,t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],b:[f.b0.value.trim(),f.b0.value.trim(),f.b0.value.trim()]};
+      const pdfUrl=up?up.url:f.pdf.value.trim();
+      const obj={id:item?item.id:"n"+Date.now(),date:f.date.value.trim(),category:f.category.value,pinned:f.pinned.checked,pdf:pdfUrl,media:"",mediaType:pdfUrl?"doc":"",t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],b:[f.b0.value.trim(),f.b0.value.trim(),f.b0.value.trim()]};
       if(item)S.notices[editTarget.idx]=obj;else S.notices.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Notice saved");
     }else if(f.id==="admAddNewsForm"){
