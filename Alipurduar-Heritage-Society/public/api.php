@@ -136,8 +136,9 @@ if ($action === 'upload_image' || $action === 'upload_media') {
     $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     $imgExts = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'svg', 'avif'];
     $vidExts = ['mp4', 'webm', 'ogg', 'mov', 'm4v', 'avi', 'mkv'];
+    $audExts = ['mp3', 'wav', 'm4a', 'aac', 'flac', 'oga', 'opus'];
     $docExts = ['pdf'];
-    if (!in_array($ext, array_merge($imgExts, $vidExts, $docExts), true)) {
+    if (!in_array($ext, array_merge($imgExts, $vidExts, $audExts, $docExts), true)) {
         json_out(['ok' => false, 'error' => 'Unsupported file format'], 400);
     }
     ensure_dirs();
@@ -146,7 +147,7 @@ if ($action === 'upload_image' || $action === 'upload_media') {
     if (!move_uploaded_file($file['tmp_name'], $dest)) {
         json_out(['ok' => false, 'error' => 'Failed to save uploaded file'], 500);
     }
-    $mediaType = in_array($ext, $vidExts, true) ? 'video' : (in_array($ext, $docExts, true) ? 'doc' : 'image');
+    $mediaType = in_array($ext, $vidExts, true) ? 'video' : (in_array($ext, $audExts, true) ? 'audio' : (in_array($ext, $docExts, true) ? 'doc' : 'image'));
     $bytes = @file_get_contents($dest);
     $mime = guess_media_mime($filename, (string)($file['type'] ?? 'application/octet-stream'));
     $savedSql = is_string($bytes) ? save_media_to_sql($filename, $mime, $mediaType, $bytes) : false;

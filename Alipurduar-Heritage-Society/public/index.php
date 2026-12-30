@@ -541,6 +541,10 @@ footer{margin-top:68px;background:var(--g2);color:#c9dbd3;padding:42px 28px 24px
 .fld label{font-size:12px;font-weight:600;color:var(--mut)}
 .adm-list{display:grid;gap:10px}
 .adm-item{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px}
+.nav-vis-row{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:11px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.nav-vis-toggles{display:flex;flex-wrap:wrap;gap:14px;align-items:center;font-size:12.5px}
+.nav-vis-toggles label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;font-weight:600}
+.nav-vis-toggles label.dis{opacity:.45;cursor:not-allowed}
 .adm-item-info{flex:1;min-width:200px}
 .adm-item-acts{display:flex;flex-wrap:wrap;gap:6px}
 .abtn{padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);transition:.15s}
@@ -786,9 +790,9 @@ function toast(msg, err) {
 }
 
 const MS=[
-["photos",["Rare and unpublished photographs of the district.","জেলার দুর্লভ ও অপ্রকাশিত আলোকচিত্র।","ज़िले के दुर्लभ और अप्रकाशित छायाचित्र।"],[],["buxatr","buxafort","jaldapara","mahakal"]],
+["photos",["Rare and unpublished photographs of the district.","জেলার দুর্লভ ও অপ্রকাশিত আলোকচিত্র।","ज़िले के दुर्लभ और अप्रकाशित छायाचित्र।"],[],["buxafort","nalrajagarh","ahs150launch","buxatr","jaldapara","mahakal"]],
 ["docs",["Maps, reports and letters from the colonial and post-colonial record.","ঔপনিবেশিক ও উত্তর-ঔপনিবেশিক নথির মানচিত্র, প্রতিবেদন ও চিঠি।","औपनिवेशिक और उत्तर-औपनिवेशिक अभिलेखों के मानचित्र, रिपोर्ट और पत्र।"],[["Survey maps","জরিপ মানচিত্র","सर्वेक्षण मानचित्र"],["Treaty papers","চুক্তিপত্র","संधि पत्र"],["Tea estate records","চা-বাগানের নথি","चाय बागान अभिलेख"]],[]],
-["sites",["Forts, stations, ruins and temples across the region.","অঞ্চলজুড়ে দুর্গ, স্টেশন, ধ্বংসাবশেষ ও মন্দির।","पूरे क्षेत्र के किले, स्टेशन, खंडहर और मंदिर।"],[],["buxafort","chilapata","rajabhat","madanmohan","baneswar"]],
+["sites",["Forts, stations, ruins and heritage sites across the region.","অঞ্চলজুড়ে দুর্গ, স্টেশন, ধ্বংসাবশেষ ও ঐতিহ্যবাহী স্থান।","पूरे क्षेत्र के किले, स्टेशन, खंडहर और विरासत स्थल।"],[],["buxafort","nalrajagarh","chilapata","rajabhat","junction","jayanti"]],
 ["oral",["Memories from people who lived through the changes.","পরিবর্তনের সাক্ষী মানুষের স্মৃতিকথা।","बदलावों के साक्षी लोगों की यादें।"],[["Railway families","রেল পরিবারের কথা","रेल परिवारों की बातें"],["Tea garden workers","চা-শ্রমিকের কথা","चाय श्रमिकों की बातें"],["Border traders","সীমান্ত ব্যবসায়ী","सीमा व्यापारी"]],[]],
 ["comm",["Toto, Mech, Rabha, Rajbanshi, Santhal, Oraon, Nepali and Drukpa communities.","টোটো, মেচ, রাভা, রাজবংশী, সাঁওতাল, ওরাওঁ, নেপালি ও ড্রুকপা জনগোষ্ঠী।","तोतो, मेच, राभा, राजबंशी, संथाल, उराँव, नेपाली और ड्रुकपा समुदाय।"],[["Toto","টোটো","तोतो"],["Mech","মেচ","मेच"],["Rajbanshi","রাজবংশী","राजबंशी"],["Santhal","সাঁওতাল","संथाल"]],["totopara","","",""]],
 ["pers",["Profiles of people who shaped the region. Profiles are being compiled.","এই অঞ্চল গড়ার মানুষদের পরিচিতি। তথ্য সংকলন চলছে।","क्षेत्र को गढ़ने वाले लोगों के परिचय। संकलन जारी है।"],[["Freedom fighters","স্বাধীনতা সংগ্রামী","स्वतंत्रता सेनानी"],["Educators","শিক্ষাবিদ","शिक्षाविद"],["Naturalists","প্রকৃতিবিদ","प्रकृतिवादी"]],[]],
@@ -825,6 +829,35 @@ function getResearchItems(){
   if(!Array.isArray(S.research))S.research=JSON.parse(JSON.stringify(DEFAULT_RESEARCH));
   return S.research;
 }
+const DEFAULT_COMMUNITIES=[
+  {id:"comm1",t:["Toto","টোটো","तोतो"],desc:["Indigenous community of Totopara near the Bhutan border, recognized as a Particularly Vulnerable Tribal Group.","ভুটান সীমান্তের কাছে টোটোপাড়ায় বসবাসকারী ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায়।","भूटान सीमा के पास तोतोपाड़ा में रहने वाला प्रमुख जनजातीय समुदाय।"],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",placeId:"totopara",pdf:""},
+  {id:"comm2",t:["Mech","মেচ","मेच"],desc:["Bodo-Kachari indigenous community historically settled across the forest edges and river valleys of the Dooars.","ডুয়ার্সের বনাঞ্চল ও নদী উপত্যকায় ঐতিহাসিকভাবে বসবাসকারী বোড়ো-কাছাড়ি জনগোষ্ঠী।","डुआर्स के वन क्षेत्रों और नदी घाटियों में ऐतिहासिक रूप से बसा बोडो-कछारी समुदाय।"],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",placeId:"",pdf:""},
+  {id:"comm3",t:["Rajbanshi","রাজবংশী","राजबंशी"],desc:["Indigenous community of North Bengal and the Dooars celebrated for Bhawaiya folk songs, agrarian traditions, and regional heritage.","উত্তরবঙ্গ ও ডুয়ার্সের ভূমিপুত্র জনগোষ্ঠী; ভাওয়াইয়া সংগীত ও লোকঐতিহ্যের ধারক।","उत्तर बंगाल और डुआर्स का मूल समुदाय, जो भवाईया लोकगीतों और समृद्ध सांस्कृतिक परंपराओं के लिए प्रसिद्ध है।"],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",placeId:"",pdf:""},
+  {id:"comm4",t:["Santhal","সাঁওতাল","संथाल"],desc:["Vibrant community across the Dooars tea belt preserving Sohrai wall art, Karam festivities, and rich oral heritage.","ডুয়ার্সের চা-বাগান অঞ্চলে সহরাই শিল্প, করম উৎসব ও সমৃদ্ধ মৌখিক ঐতিহ্যের ধারক জনগোষ্ঠী।","डुआर्स के चाय बागान क्षेत्र में सोहराई कला, करम उत्सव और समृद्ध मौखिक परंपराओं को संजोए हुए समुदाय।"],media:"",mediaType:"image",photographer:"Alipurduar Heritage Society",placeId:"",pdf:""}
+];
+function getCommunityItems(){
+  if(!Array.isArray(S.communities))S.communities=JSON.parse(JSON.stringify(DEFAULT_COMMUNITIES));
+  return S.communities;
+}
+function getCommLead(){
+  const d=MS.find(m=>m[0]==="comm");
+  const cl=S.settings&&Array.isArray(S.settings.commLead)?S.settings.commLead:null;
+  return cl?(cl[L]||cl[0]||""):(d?d[1][L]:"");
+}
+const DEFAULT_ORAL=[
+  {id:"oral1",t:["Railway families","রেল পরিবারের কথা","रेल परिवारों की बातें"],narrator:"Alipurduar Junction Elders",place:"Alipurduar Junction",year:"1950s–1980s",desc:["Personal recollections of locomotive drivers, station masters, and railway colony families who shaped Alipurduar Junction.","আলিপুরদুয়ার জংশন গড়ে তোলা রেল চালক, স্টেশন মাস্টার ও রেল কলোনির পরিবারের স্মৃতিকথা।","अलीपुरद्वार जंक्शन को आकार देने वाले रेल चालकों, स्टेशन मास्टरों और रेल कॉलोनी के परिवारों की यादें।"],media:"",mediaType:"image",audio:"",pdf:"",photographer:"Alipurduar Heritage Society"},
+  {id:"oral2",t:["Tea garden workers","চা-শ্রমিকের কথা","चाय श्रमिकों की बातें"],narrator:"Dooars Tea Estate Voices",place:"Kalchini & Madarihat Tea Belt",year:"1940s–1970s",desc:["Spoken memories of Santhal, Oraon, Munda, and Nepali families working across historic Dooars tea estates.","ডুয়ার্সের ঐতিহাসিক চা-বাগানের সাঁওতাল, ওরাওঁ, মুন্ডা ও নেপালি পরিবারের জীবন-অভিজ্ঞতা ও স্মৃতিকথা।","ऐतिहासिक डुआर्स चाय बागानों में काम करने वाले संथाल, उराँव, मुंडा और नेपाली परिवारों की मौखिक स्मृतियाँ।"],media:"",mediaType:"image",audio:"",pdf:"",photographer:"Alipurduar Heritage Society"},
+  {id:"oral3",t:["Border traders","সীমান্ত ব্যবসায়ী","सीमा व्यापारी"],narrator:"Buxa & Jaigaon Trade Archive",place:"Buxa Duar & Jaigaon",year:"Pre-1960s",desc:["Accounts of cross-foothill trade routes connecting Alipurduar, Buxa, and Bhutan across generations.","আলিপুরদুয়ার, বক্সা ও ভুটানের মধ্যকার ঐতিহাসিক সীমান্ত বাণিজ্য পথের স্মৃতি ও বিবরণ।","अलीपुरद्वार, बक्सा और भूटान को जोड़ने वाले पारंपरिक सीमा व्यापार मार्गों के संस्मरण।"],media:"",mediaType:"image",audio:"",pdf:"",photographer:"Alipurduar Heritage Society"}
+];
+function getOralItems(){
+  if(!Array.isArray(S.oralHistory))S.oralHistory=JSON.parse(JSON.stringify(DEFAULT_ORAL));
+  return S.oralHistory;
+}
+function getOralLead(){
+  const d=MS.find(m=>m[0]==="oral");
+  const ol=S.settings&&Array.isArray(S.settings.oralLead)?S.settings.oralLead:null;
+  return ol?(ol[L]||ol[0]||""):(d?d[1][L]:"");
+}
 function getHeroSlides(){
   if(!Array.isArray(S.heroSlides)){
     S.heroSlides=S.places.filter(p=>(p.f||p.url)&&p.hero!==false).map(p=>({
@@ -841,6 +874,7 @@ const psrc=(p,w)=>p.url?p.url:(CM+p.f+"?width="+w);
 const pset=(p)=>p.url?"":([640,1024,1600].map(w=>psrc(p,w)+" "+w+"w").join(", "));
 const palt=p=>(p.n[L]||p.n[0])+", "+(AR[p.z]?AR[p.z][L]:"");
 const isVid=u=>/\.(mp4|webm|ogg|mov|m4v|avi|mkv)(\?.*)?$/i.test(u||"");
+const isAud=u=>/\.(mp3|wav|m4a|aac|flac|oga|opus)(\?.*)?$/i.test(u||"");
 const getPhotog=x=>(x&&x.photographer)||S.settings.defaultPhotographer||"Alipurduar Heritage Society";
 function wmOverlay(photographer){
   if(S.settings.watermarkEnabled===false)return "";
@@ -854,7 +888,10 @@ function mediaHtml(src,mediaType,alt,photographer,sizes,w){
   if(mediaType==="video"||isVid(src)){
     return `<video src="${esc(src)}" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video>${wmOverlay(photographer)}`;
   }
-  return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(photographer)}`;
+  if(mediaType==="audio"||isAud(src)){
+    return `<div style="position:absolute;inset:0;display:grid;place-items:center;padding:14px;background:linear-gradient(135deg,#144336,#0a241d);color:#fff;text-align:center"><div><div style="font-size:26px;margin-bottom:6px">🎙️</div><audio src="${esc(src)}" controls controlsList="nodownload" oncontextmenu="return false" style="width:100%;max-width:240px"></audio></div></div>`;
+  }
+  return `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(photographer)}`;
 }
 const pimg=(p,sizes,w)=>{
   if(!p||(!p.f&&!p.url))return "";
@@ -863,7 +900,7 @@ const pimg=(p,sizes,w)=>{
     return `<video src="${esc(src)}" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video>${wmOverlay(getPhotog(p))}`;
   }
   const ss=pset(p);
-  return `<img src="${src}"${ss?` srcset="${ss}" sizes="${sizes}"`:""} alt="${esc(palt(p))}" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false">${wmOverlay(getPhotog(p))}`;
+  return `<img src="${src}"${ss?` srcset="${ss}" sizes="${sizes}"`:""} alt="${esc(palt(p))}" loading="lazy" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(getPhotog(p))}`;
 };
 async function watermarkUploadFile(file,photographer){
   if(!file||!file.type.startsWith("image/")||file.type==="image/svg+xml"||file.type==="image/gif"||S.settings.watermarkEnabled===false)return file;
@@ -1225,6 +1262,40 @@ function openPlace(id){
   document.getElementById("art").innerHTML=`<div class="bar"><span>${AR[p.z]?AR[p.z][L]:""}</span><button data-x>${t("close")}</button></div><div class="big wm-wrap${(p.f||p.url)?" sk":""}">${scene(p.s)}${pimg(p,"(max-width:760px) 100vw, 720px",1024)}</div><h2>${esc(p.n[L]||p.n[0])}</h2><p style="color:var(--mut);margin-bottom:6px">${GC[p.c]?GC[p.c][L]:""} · 📷 ${esc(getPhotog(p))}</p><p>${esc(p.i[L]||p.i[0])}</p><div class="acts">${p.a!==undefined&&S.articles[p.a]?`<button class="btn" data-art="${p.a}">${t("read")}</button>`:""}${p.ll?`<button class="btn" data-map="${esc(p.id)}">${t("showmap")}</button>`:""}${p.f?`<a class="btn" target="_blank" rel="noopener" href="${esc(imgSrc)}">${t("crl")}</a>`:""}</div>`;
   document.getElementById("mod").classList.add("on");
 }
+function openNews(i){
+  const x=(S.news||[])[i];if(!x)return;
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${esc(x.d||t("news"))}</span><button data-x>${t("close")}</button></div>${x.media?`<div class="wm-wrap" style="margin:12px 0;border-radius:10px;overflow:hidden;background:#0c1b15;text-align:center">${isVid(x.media)||x.mediaType==="video"?`<video src="${esc(x.media)}" controls playsinline style="width:100%;max-height:76vh"></video>`:`<img src="${esc(x.media)}" alt="${esc(x.t[L]||x.t[0])}" style="width:100%;max-height:76vh;object-fit:contain;display:block;margin:0 auto" draggable="false" oncontextmenu="return false">`}${wmOverlay(getPhotog(x))}</div>`:""}<h2>${esc(x.t[L]||x.t[0])}</h2><p style="color:var(--mut);margin-bottom:8px">${esc(x.d||"")} · 📷 ${esc(getPhotog(x))}</p>${(x.s&&(x.s[L]||x.s[0]))?`<p>${esc(x.s[L]||x.s[0])}</p>`:""}<div class="acts"><a class="btn" href="#contact" onclick="closeArt()">${t("contact")}</a></div>`;
+  document.getElementById("mod").classList.add("on");
+}
+function openCommunity(i){
+  const c=getCommunityItems()[i];if(!c)return;
+  const PM=getPM(),linked=c.placeId&&PM[c.placeId]?PM[c.placeId]:null;
+  const title=c.t[L]||c.t[0];
+  const desc=c.desc?(c.desc[L]||c.desc[0]):(linked?(linked.i[L]||linked.i[0]):"");
+  const med=c.media?`<div class="wm-wrap" style="margin:12px 0;border-radius:10px;overflow:hidden;background:#0c1b15;text-align:center">${mediaHtml(c.media,c.mediaType,title,c.photographer)}</div>`:(linked&&(linked.f||linked.url)?`<div class="big wm-wrap sk">${scene(linked.s)}${pimg(linked,"(max-width:760px) 100vw, 720px",1024)}</div>`:"");
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${t("comm")}</span><button data-x>${t("close")}</button></div>${med}<h2>${esc(title)}</h2><p style="color:var(--mut);margin-bottom:6px">${t("museum")} · 📷 ${esc(getPhotog(c))}</p><p>${esc(desc||"Community heritage documentation in progress.")}</p><div class="acts">${linked&&linked.ll?`<button class="btn" data-map="${esc(linked.id)}">${t("showmap")}</button>`:""}${c.pdf?`<a class="btn" target="_blank" rel="noopener" href="${esc(c.pdf)}">📄 View PDF</a><a class="btn sec" download href="${esc(c.pdf)}">⬇ Download</a>`:""}</div>`;
+  document.getElementById("mod").classList.add("on");
+}
+function openOral(i){
+  const o=getOralItems()[i];if(!o)return;
+  const title=o.t[L]||o.t[0];
+  const desc=o.desc?(o.desc[L]||o.desc[0]):"";
+  const med=o.media?`<div class="wm-wrap" style="margin:12px 0;border-radius:10px;overflow:hidden;background:#0c1b15;min-height:140px;position:relative">${mediaHtml(o.media,o.mediaType,title,o.photographer)}</div>`:"";
+  const audPlayer=o.audio?`<div style="margin:12px 0;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--line)"><b style="display:block;font-size:12px;color:var(--g);margin-bottom:6px">🎙️ Oral History Audio Recording</b><audio src="${esc(o.audio)}" controls controlsList="nodownload" oncontextmenu="return false" style="width:100%"></audio></div>`:"";
+  const meta=[o.narrator,o.place,o.year].filter(Boolean).map(esc).join(" · ");
+  document.getElementById("art").innerHTML=`<div class="bar"><span>${t("oral")}</span><button data-x>${t("close")}</button></div>${med}<h2>${esc(title)}</h2><p style="color:var(--mut);margin-bottom:8px">${meta?meta+" · ":""}🎙️ ${esc(getPhotog(o))}</p>${audPlayer}<p style="line-height:1.75">${esc(desc||"Oral history transcript is being compiled.")}</p><div class="acts">${desc?`<button type="button" class="btn" data-oral-speak="${i}">▶ ${t("listen")}</button>`:""}${o.pdf?`<a class="btn sec" target="_blank" rel="noopener" href="${esc(o.pdf)}">📄 Transcript PDF</a><a class="btn sec" download href="${esc(o.pdf)}">⬇ Download</a>`:""}</div>`;
+  document.getElementById("mod").classList.add("on");
+}
+function speakOral(i){
+  const o=getOralItems()[i];if(!o)return;
+  if(!SS){alert(t("nov"));return;}
+  stopSpeak();
+  const title=o.t[L]||o.t[0],desc=o.desc?(o.desc[L]||o.desc[0]):"";
+  const txt=[title,o.narrator,desc].filter(Boolean).join(". ");
+  const u=new SpeechSynthesisUtterance(nat(txt)),v=voice();
+  u.lang=v?v.lang:LC[L];if(v)u.voice=v;u.rate=L?rate*.9:rate;
+  SS.speak(u);
+}
 
 // ---------- interactive map ----------
 const LF=window.LF;
@@ -1343,6 +1414,8 @@ function updateWaFloat(){
   wa.href=`https://wa.me/${encodeURIComponent(num)}?text=${msg}`;
   wa.style.display="inline-flex";
 }
+function isSecOn(k){return !S.sections||S.sections[k]!==false}
+function isNavOn(k){return isSecOn(k)&&(!S.navButtons||S.navButtons[k]!==false)}
 function render(){
   const PM=getPM(),HP=getHP(),HERO=getHeroPlaces();
   if(cur>=HERO.length)cur=0;
@@ -1350,10 +1423,23 @@ function render(){
   document.getElementById("brandTitle").innerHTML=S.settings.brandTitle;
   document.getElementById("tag").textContent=t("tag");
   document.querySelectorAll("#lang button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.l===L));
+  const langEl=document.getElementById("lang");if(langEl)langEl.style.display=isSecOn("langSwitcher")?"flex":"none";
+  const themeEl=document.getElementById("themeBtn");if(themeEl)themeEl.style.display=isSecOn("themeBtn")?"inline-flex":"none";
   const customNav=(S.customSections||[]).filter(cs=>cs.visible!==false&&cs.showInNav!==false).map(cs=>`<a href="#${esc(cs.id)}" data-m="${esc(cs.id)}">${esc(cs.title)}</a>`).join("");
-  const navKeys=["home","about","work","museum","notices","blogs","members","mou","consultation","news","pubs","gallery","reviews","contact"].filter(k=>k==="home"||S.sections[k]!==false);
-  document.getElementById("mnav").innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${k==="consultation"?t("consultationNav"):t(k)}</a>`).join("")+customNav;
-  document.getElementById("sub").innerHTML=`<b>${t("museum")}</b>`+MS.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
+  const navKeys=["home","about","work","museum","notices","blogs","members","mou","consultation","news","pubs","gallery","reviews","contact"].filter(isNavOn);
+  const mnavEl=document.getElementById("mnav");
+  mnavEl.innerHTML=navKeys.map(k=>`<a href="#${k}" data-m="${k}">${k==="consultation"?t("consultationNav"):t(k)}</a>`).join("")+customNav;
+  const menuEl=document.getElementById("menu");if(menuEl)menuEl.style.display=(navKeys.length||customNav)?"":"none";
+  const visMS=MS.filter(m=>isSecOn(m[0]));
+  const visSubNav=visMS.filter(m=>!S.navButtons||S.navButtons[m[0]]!==false);
+  const subEl=document.getElementById("sub");
+  if(isSecOn("museum")&&visSubNav.length){
+    subEl.style.display="flex";
+    subEl.innerHTML=`<b>${t("museum")}</b>`+visSubNav.map(m=>`<a href="#${m[0]}" data-s="${m[0]}">${t(m[0])}</a>`).join("");
+  }else{
+    subEl.style.display="none";
+    subEl.innerHTML="";
+  }
   const n=HERO.length;
   const hero=S.sections.hero!==false?`<section class="hero" aria-roledescription="carousel">${HERO.map((p,i)=>`<div class="sl${i===cur?" on":""}" role="group" aria-roledescription="slide" aria-label="${i+1} / ${n}"><div class="bg wm-wrap" style="background:${SB[i%4]}"><svg viewBox="0 0 800 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 300V150L120 90 230 160 360 60 520 150 650 80 800 140V300Z" fill="#1f4a3c" opacity=".85"/><path d="M0 300V210C200 170 400 240 800 190V300Z" fill="#0d2d24"/></svg><img ${i===cur?`src="${psrc(p,1600)}" ${pset(p)?`srcset="${pset(p)}"`:""}`:`data-src="${psrc(p,1600)}" ${pset(p)?`data-srcset="${pset(p)}"`:""}`} sizes="100vw" alt="${esc(palt(p))}" decoding="async" draggable="false" oncontextmenu="return false" onload="this.classList.add('l');this.parentElement&&this.parentElement.classList.add('ok')">${wmOverlay(getPhotog(p))}</div><div class="tx"><span class="chipa">${esc(p.badge||(AR[p.z]?AR[p.z][L]:AR.al[L]))}</span><h2>${esc(p.n[L]||p.n[0])}</h2><p>${esc(p.i[L]||p.i[0])}</p>${p.ctaUrl?`<a class="cta" href="${esc(p.ctaUrl)}">${esc(p.ctaLabel||t("more"))}</a>`:(PM[p.id]?`<button class="cta" data-p="${esc(p.id)}">${esc(p.ctaLabel||t("more"))}</button>`:"")}<a class="cta g" href="#gallery">${t("explore")}</a></div></div>`).join("")}
   <button class="arr" style="left:16px" data-d="-1" aria-label="Previous">‹</button><button class="arr" style="right:16px" data-d="1" aria-label="Next">›</button>
@@ -1368,8 +1454,35 @@ function render(){
 
   const sec=(id,ti,body,lead)=>`<section id="${id}"><div class="wrap"><h2 class="st">${ti}</h2>${lead?`<p class="lead">${lead}</p>`:""}${body}</div></section>`;
 
-  const ms=S.sections.museum!==false?MS.map((m,mi)=>{
+  const ms=isSecOn("museum")?visMS.map((m,mi)=>{
     if(m[0]=="maps")return sec("maps",t("maps"),`<div class="mapbox"><div id="mapwrap" class="mwrap"><div class="mtools"><div class="chips" role="group">${Object.keys(GC).map(k=>`<button data-mf="${k}" aria-pressed="${mfilter==k}">${GC[k][L]}</button>`).join("")}</div><div class="seg" role="group">${[["street","mst"],["terrain","mte"],["sat","msa"]].map(([k,l])=>`<button data-mb="${k}" aria-pressed="${base==k}">${t(l)}</button>`).join("")}</div></div><div class="map"><div id="lmap" role="region" aria-label="${t("maps")}"></div><div class="mctl"><button data-reset aria-label="${t("reset")}" title="${t("reset")}">⌖</button><button data-fs aria-label="${t("fs")}" title="${t("fs")}">⛶</button></div>${legendHtml()}<div class="mnote">${t("mapnotile")}</div></div><p class="legend"><span style="color:var(--g)">●</span> ${AR.al[L]} · ${t("approx")}</p></div><aside class="info" id="info" aria-live="polite">${info()}</aside></div>${chronologyHtml()}`);
+    if(m[0]=="oral"){
+      const oItems=getOralItems();
+      const oCards=oItems.map((o,i)=>{
+        const title=o.t[L]||o.t[0];
+        const desc=o.desc?(o.desc[L]||o.desc[0]):"";
+        const med=o.media?`<div class="im wm-wrap">${mediaHtml(o.media,o.mediaType,title,o.photographer)}</div>`:tile(i+mi);
+        const badgeTxt=[o.narrator,o.year].filter(Boolean).join(" · ");
+        const audEl=o.audio?`<audio src="${esc(o.audio)}" controls controlsList="nodownload" oncontextmenu="return false" style="width:100%;height:34px;margin-top:8px"></audio>`:"";
+        const pdfBtns=o.pdf?`<a class="btn sec" style="margin:0" href="${esc(o.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn sec" style="margin:0" href="${esc(o.pdf)}" download>⬇ Download</a>`:"";
+        return `<div class="c">${med}<div class="bd">${badgeTxt?`<span class="badge">🎙️ ${esc(badgeTxt)}</span>`:""}<h4>${esc(title)}</h4>${desc?`<p>${esc(desc)}</p>`:""}${audEl}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button type="button" class="btn" style="margin:0" data-oral="${i}">${o.audio?"🎙️ Listen &amp; Transcript":t("read")}</button>${pdfBtns}</div></div></div>`;
+      }).join("");
+      return sec(m[0],t(m[0]),oCards?`<div class="grid">${oCards}</div>`:`<p class="lead">No oral history records yet.</p>`,getOralLead());
+    }
+    if(m[0]=="comm"){
+      const cItems=getCommunityItems();
+      const cCards=cItems.map((c,i)=>{
+        const title=c.t[L]||c.t[0];
+        const desc=c.desc?(c.desc[L]||c.desc[0]):"";
+        const linked=c.placeId&&PM[c.placeId]?PM[c.placeId]:null;
+        const med=c.media
+          ?`<div class="im wm-wrap">${mediaHtml(c.media,c.mediaType,title,c.photographer)}</div>`
+          :(linked&&(linked.f||linked.url)?`<div class="im wm-wrap sk" style="background:linear-gradient(135deg,${GT[(i+mi)%6]})">${pimg(linked,"(max-width:640px) 50vw, 25vw")}</div>`:tile(i+mi));
+        const pdfBtns=c.pdf?`<a class="btn" style="margin:0" href="${esc(c.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn sec" style="margin:0" href="${esc(c.pdf)}" download>⬇ Download</a>`:"";
+        return `<div class="c">${med}<div class="bd"><h4>${esc(title)}</h4>${desc?`<p>${esc(desc)}</p>`:""}<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button type="button" class="btn" style="margin:0" data-comm="${i}">${t("more")}</button>${pdfBtns}</div></div></div>`;
+      }).join("");
+      return sec(m[0],t(m[0]),cCards?`<div class="grid">${cCards}</div>`:`<p class="lead">No community entries yet.</p>`,getCommLead());
+    }
     if(m[0]=="research"){
       const rItems=getResearchItems();
       const rCards=rItems.map((r,i)=>{
@@ -1400,7 +1513,7 @@ function render(){
    (S.sections.mou!==false?sec("mou",t("mou"),mouHtml(),t("mouLead")):"")+
    (S.sections.consultation!==false?sec("consultation",t("consultation"),consultationHtml(),t("consultationLead")):"")+
    customSectionsHtml()+
-   (S.sections.news!==false?sec("news",t("news"),`<div class="cols">${S.news.map((x,i)=>`<div class="c">${tile(i+2)}<div class="bd"><span class="badge">${esc(x.d)}</span><h4>${esc(x.t[L]||x.t[0])}</h4>${x.s?`<p>${esc(x.s[L]||x.s[0])}</p>`:""}<a class="btn" href="#contact">${t("contact")}</a></div></div>`).join("")}</div>`):"")+
+   (S.sections.news!==false?sec("news",t("news"),`<div class="cols">${S.news.map((x,i)=>`<div class="c">${x.media?`<div class="media-box wm-wrap" style="height:210px;cursor:pointer" data-news="${i}">${mediaHtml(x.media,x.mediaType,x.t[L]||x.t[0],x.photographer)}</div>`:tile(i+2)}<div class="bd"><span class="badge">${esc(x.d)}</span><h4>${esc(x.t[L]||x.t[0])}</h4>${x.s?`<p>${esc(x.s[L]||x.s[0])}</p>`:""}<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${x.media?`<button type="button" class="btn" style="margin:0" data-news="${i}">🔍 View Photo / Clipping</button>`:""}<a class="btn${x.media?" sec":""}" style="margin:0" href="#contact">${t("contact")}</a></div></div></div>`).join("")}</div>`):"")+
    (S.sections.pubs!==false?sec("pubs",t("pubs"),`<div class="cols">${(S.pubLinks||[]).map(pl=>`<div class="c"><div class="bd"><span class="badge">${esc(pl.source||"Online Publication")}</span><h4>${esc(pl.title)}</h4>${pl.summary?`<p>${esc(pl.summary)}</p>`:""}<a class="btn" href="${esc(pl.url)}" target="_blank" rel="noopener">↗ Open Online Link</a></div></div>`).join("")}</div><h3 style="font:700 20px 'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari',system-ui,-apple-system,sans-serif;margin:24px 0 12px">Archival Reading &amp; Audio</h3><div class="grid">${S.articles.map((a,i)=>`<div class="c">${a.media?`<div class="im wm-wrap">${mediaHtml(a.media,a.mediaType,a.t[L]||a.t[0],a.photographer)}</div>`:""}<div class="bd"><h4>${esc(a.t[L]||a.t[0])}</h4><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px"><button class="btn" style="margin:0" data-art="${i}">${t("read")}</button><button class="btn" style="margin:0" data-art="${i}" data-play="1">▶ ${t("listen")}</button>${a.pdf?`<a class="btn" style="margin:0" href="${esc(a.pdf)}" target="_blank" rel="noopener">📄 PDF</a><a class="btn" style="margin:0" href="${esc(a.pdf)}" download>⬇ Download</a>`:""}</div></div></div>`).join("")}</div><button class="btn" data-bull>▶ ${t("bull")}</button>`,t("pubsLead")):"")+
    (S.sections.gallery!==false?sec("gallery",t("gallery"),galleryHtml()):"")+
    (S.sections.reviews!==false?sec("reviews",t("reviews"),reviewsHtml(),t("revLead")):"")+
@@ -1408,15 +1521,15 @@ function render(){
 
   document.getElementById("siteFooter").innerHTML=`<div class="ft-grid">
     <div><div class="ft-brand"><img src="assets/logo.jpg" alt="AHS Logo"><h4>ALIPURDUAR HERITAGE SOCIETY</h4></div><p style="color:var(--gold);font-weight:600;font-size:12.5px;margin-bottom:6px">A Society for Heritage, Research and Environment</p><p>${esc((t("aboutT")||"").split(/\n+/)[0]||"")}</p><p style="margin-top:8px;color:var(--gold);font-style:italic">${esc(S.settings.footerMotto)}</p>${socialLinksHtml()}</div>
-    <div><h4>NAVIGATION</h4><ul>${navKeys.map(k=>`<li><a href="#${k}">${t(k)}</a></li>`).join("")}</ul></div>
-    <div><h4>DIGITAL MUSEUM</h4><ul>${MS.slice(0,5).map(m=>`<li><a href="#${m[0]}">${t(m[0])}</a></li>`).join("")}</ul></div>
+    <div><h4>NAVIGATION</h4><ul>${navKeys.map(k=>`<li><a href="#${k}">${k==="consultation"?t("consultationNav"):t(k)}</a></li>`).join("")}${(S.customSections||[]).filter(cs=>cs.visible!==false&&cs.showInNav!==false).map(cs=>`<li><a href="#${esc(cs.id)}">${esc(cs.title)}</a></li>`).join("")}</ul></div>
+    <div><h4>DIGITAL MUSEUM</h4><ul>${(isSecOn("museum")?visMS.slice(0,5):[]).map(m=>`<li><a href="#${m[0]}">${t(m[0])}</a></li>`).join("")}</ul></div>
     <div><h4>ADMIN &amp; ARCHIVE</h4><p><a href="mailto:${esc(S.settings.contactEmail)}">${esc(S.settings.contactEmail)}</a></p><p style="margin-top:8px"><button class="abtn gold" onclick="openAdmin()">⚙ Open Admin Panel</button></p></div>
   </div>
   <div class="ft-gov"><b>OFFICIAL HERITAGE &amp; GOVERNMENT PORTALS</b><div class="ft-gov-links"><a href="https://icad.wb.gov.in/directorates/archaeology.php" target="_blank" rel="noopener">↗ Directorate of Archaeology &amp; Museums, WB</a><a href="https://wbhc.in/" target="_blank" rel="noopener">↗ West Bengal Heritage Commission</a></div></div>
     <div class="ft-bot"><span>${t("cred")}</span><span class="vis" id="visStat" aria-live="polite"></span><span>${esc(S.settings.copyright)}</span></div>`;
   
 
-  loadSlide(cur);loadSlide(cur+1);spy();if(S.sections.museum!==false)initMap();paintVisitors();initNoticeTicker();initChiefSlider();updateWaFloat();
+  loadSlide(cur);loadSlide(cur+1);spy();if(isSecOn("museum")&&isSecOn("maps"))initMap();paintVisitors();initNoticeTicker();initChiefSlider();updateWaFloat();
 }
 
 function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const sl=s[(i+s.length)%s.length];const im=sl.querySelector("img[data-src]");if(im){if(im.dataset.srcset)im.srcset=im.dataset.srcset;im.src=im.dataset.src;im.removeAttribute("data-src")}const img=sl.querySelector(".bg img");if(img&&img.complete&&img.naturalWidth>0){img.classList.add("l");img.parentElement&&img.parentElement.classList.add("ok")}}
@@ -1473,6 +1586,7 @@ function renderAdmin(){
   const pendCount=S.reviews.filter(r=>r.status==="pending").length;
   const tabs=[
     ["dashboard","📊 Overview & Settings"],
+    ["navigation","🧭 Navbar & Sections"],
     ["hero","🎞️ Hero Section",getHeroSlides().length],
     ["sections","🧩 Custom Sections",(S.customSections||[]).length],
     ["members","👥 Patrons & Members",(S.members||[]).length],
@@ -1482,10 +1596,12 @@ function renderAdmin(){
     ["consultation","🎓 Research Consultation",getConsultations().length],
     ["publinks","📚 Publications (Links)",(S.pubLinks||[]).length],
     ["archives","📖 Research & Archives",(S.articles||[]).length],
+    ["oral","🎙️ Oral History",getOralItems().length],
+    ["communities","🏘️ Communities",getCommunityItems().length],
     ["gallery","🖼️ Gallery & Media",S.places.length],
     ["chronology","🕰️ Chronology & Style",S.timeline.length],
     ["reviews","⭐ Reviews & Inquiries",pendCount?pendCount:null],
-    ["content","📰 News & Visibility"],
+    ["content","📰 News & Events",(S.news||[]).length],
     ["backup","💾 Database & Backup"]
   ];
   ov.innerHTML=`<div class="adm-shell">
@@ -1898,6 +2014,104 @@ function renderAdmTab(){
     </div>`;
   }
 
+  if(admTab==="communities"){
+    const cList=getCommunityItems();
+    const item=ed&&ed.type==="community"?cList[ed.idx]:null;
+    const dMS=MS.find(m=>m[0]==="comm");
+    const cl=(S.settings&&Array.isArray(S.settings.commLead))?S.settings.commLead:(dMS?dMS[1]:["","",""]);
+    return `<div class="adm-card"><h3>Communities Section Intro / Lead Text</h3>
+      <form id="admCommLeadForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Intro Text (EN)</label><input name="cl0" required value="${esc(cl[0]||"")}" placeholder="e.g. Toto, Mech, Rabha..."></div>
+          <div class="fld"><label>Intro Text (BN)</label><input name="cl1" value="${esc(cl[1]||"")}" placeholder="Optional Bengali intro"></div>
+          <div class="fld"><label>Intro Text (HI)</label><input name="cl2" value="${esc(cl[2]||"")}" placeholder="Optional Hindi intro"></div>
+        </div>
+        <button class="abtn pri" style="width:fit-content">Save Intro Text</button>
+      </form>
+    </div>
+    <div class="adm-card"><h3>${item?"Edit Community Card":"Add Community to Digital Museum (#comm)"}</h3>
+      <form id="admCommunityForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Community Name (EN)</label><input name="t0" required value="${esc(item?(item.t[0]||""):"")}" placeholder="e.g. Rabha"></div>
+          <div class="fld"><label>Community Name (BN)</label><input name="t1" value="${esc(item?(item.t[1]||""):"")}" placeholder="Optional Bengali name"></div>
+          <div class="fld"><label>Community Name (HI)</label><input name="t2" value="${esc(item?(item.t[2]||""):"")}" placeholder="Optional Hindi name"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Description (EN)</label><textarea name="d0" rows="2" placeholder="Community history, culture, and heritage notes...">${esc(item&&item.desc?(item.desc[0]||""):"")}</textarea></div>
+          <div class="fld"><label>Description (BN — optional)</label><textarea name="d1" rows="2" placeholder="Optional Bengali notes...">${esc(item&&item.desc?(item.desc[1]||""):"")}</textarea></div>
+          <div class="fld"><label>Description (HI — optional)</label><textarea name="d2" rows="2" placeholder="Optional Hindi notes...">${esc(item&&item.desc?(item.desc[2]||""):"")}</textarea></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Image / Video URL (optional)</label><input name="media" value="${esc(item?(item.media||""):"")}" placeholder="assets/ahs/... or uploads/..."></div>
+          <div class="fld"><label>Upload Image or Video</label><input type="file" id="commMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer Credit</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>PDF / Monograph URL (optional)</label><input name="pdf" value="${esc(item?(item.pdf||""):"")}" placeholder="https://... or uploads/community.pdf"></div>
+          <div class="fld"><label>Upload PDF Document (.pdf)</label><input type="file" id="commPdfIn" accept=".pdf,application/pdf"></div>
+          <div class="fld"><label>Link Map Location (optional)</label><select name="placeId"><option value="">— None —</option>${S.places.map(p=>`<option value="${esc(p.id)}"${item&&item.placeId===p.id?" selected":""}>${esc(p.n[0])}</option>`).join("")}</select></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Community":"Add Community"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Manage Communities (${cList.length})</h3>
+      <div class="adm-list">${cList.map((c,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(c.t[0])}</b> ${c.t[1]&&c.t[1]!==c.t[0]?`<span style="font-size:12px;color:var(--mut)">(${esc(c.t[1])})</span>`:""} ${c.media?(c.mediaType==="video"?"🎬 Video":"🖼️ Image"):(c.placeId?"📍 "+esc(c.placeId):"🎨 Gradient")} ${c.pdf?"📄 PDF":""}<p style="font-size:12.5px;color:var(--mut);margin-top:3px">${esc((c.desc&&c.desc[0])||"")}</p></div><div class="adm-item-acts">${i>0?`<button class="abtn" onclick="moveCommunity(${i},-1)">▲</button>`:""}${i<cList.length-1?`<button class="abtn" onclick="moveCommunity(${i},1)">▼</button>`:""}<button class="abtn" onclick="startEdit('community',${i})">Edit</button><button class="abtn dan" onclick="delCommunity(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No communities added yet.</p>'}</div>
+    </div>`;
+  }
+
+  if(admTab==="oral"){
+    const oList=getOralItems();
+    const item=ed&&ed.type==="oral"?oList[ed.idx]:null;
+    const dMS=MS.find(m=>m[0]==="oral");
+    const ol=(S.settings&&Array.isArray(S.settings.oralLead))?S.settings.oralLead:(dMS?dMS[1]:["","",""]);
+    return `<div class="adm-card"><h3>Oral History Section Intro / Lead Text</h3>
+      <form id="admOralLeadForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Intro Text (EN)</label><input name="ol0" required value="${esc(ol[0]||"")}" placeholder="e.g. Memories from people who lived through the changes."></div>
+          <div class="fld"><label>Intro Text (BN)</label><input name="ol1" value="${esc(ol[1]||"")}" placeholder="Optional Bengali intro"></div>
+          <div class="fld"><label>Intro Text (HI)</label><input name="ol2" value="${esc(ol[2]||"")}" placeholder="Optional Hindi intro"></div>
+        </div>
+        <button class="abtn pri" style="width:fit-content">Save Intro Text</button>
+      </form>
+    </div>
+    <div class="adm-card"><h3>${item?"Edit Oral History Record":"Add Oral History Interview (Audio, Video, Photo & Transcript PDF)"}</h3>
+      <form id="admOralForm" style="max-width:100%">
+        <div class="adm-row3">
+          <div class="fld"><label>Story / Topic Title (EN)</label><input name="t0" required value="${esc(item?(item.t[0]||""):"")}" placeholder="e.g. Railway families"></div>
+          <div class="fld"><label>Title (BN)</label><input name="t1" value="${esc(item?(item.t[1]||""):"")}" placeholder="Optional Bengali title"></div>
+          <div class="fld"><label>Title (HI)</label><input name="t2" value="${esc(item?(item.t[2]||""):"")}" placeholder="Optional Hindi title"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Narrator / Elder Name</label><input name="narrator" value="${esc(item?(item.narrator||""):"")}" placeholder="e.g. Sri Ramesh Roy (Age 82)"></div>
+          <div class="fld"><label>Location / Tea Garden / Village</label><input name="place" value="${esc(item?(item.place||""):"")}" placeholder="e.g. Alipurduar Junction"></div>
+          <div class="fld"><label>Era / Recording Year</label><input name="year" value="${esc(item?(item.year||""):"")}" placeholder="e.g. 1950s–1980s"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Portrait Photo / Video URL (optional)</label><input name="media" value="${esc(item?(item.media||""):"")}" placeholder="assets/ahs/... or uploads/..."></div>
+          <div class="fld"><label>Upload Photo / Video</label><input type="file" id="oralMediaIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Interviewer / Credit</label><input name="photographer" value="${esc(item&&item.photographer?item.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>Audio Interview URL (MP3/WAV/M4A — optional)</label><input name="audio" value="${esc(item?(item.audio||""):"")}" placeholder="uploads/interview.mp3"></div>
+          <div class="fld"><label>Upload Audio Recording (.mp3, .wav, .m4a, .ogg)</label><input type="file" id="oralAudioIn" accept="audio/*"></div>
+        </div>
+        <div class="adm-row">
+          <div class="fld"><label>Transcript PDF URL (optional)</label><input name="pdf" value="${esc(item?(item.pdf||""):"")}" placeholder="uploads/transcript.pdf"></div>
+          <div class="fld"><label>Upload Transcript PDF (.pdf)</label><input type="file" id="oralPdfIn" accept=".pdf,application/pdf"></div>
+        </div>
+        <div class="adm-row3">
+          <div class="fld"><label>Memory Excerpt / Transcript (EN)</label><textarea name="d0" rows="3" placeholder="Recorded memory notes or transcript excerpt...">${esc(item&&item.desc?(item.desc[0]||""):"")}</textarea></div>
+          <div class="fld"><label>Transcript (BN — optional)</label><textarea name="d1" rows="3" placeholder="Optional Bengali notes...">${esc(item&&item.desc?(item.desc[1]||""):"")}</textarea></div>
+          <div class="fld"><label>Transcript (HI — optional)</label><textarea name="d2" rows="3" placeholder="Optional Hindi notes...">${esc(item&&item.desc?(item.desc[2]||""):"")}</textarea></div>
+        </div>
+        <div style="display:flex;gap:8px"><button class="abtn pri">${item?"Update Record":"Add Oral History"}</button>${item?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
+      </form>
+    </div>
+    <div class="adm-card"><h3>Manage Oral History Records (${oList.length})</h3>
+      <div class="adm-list">${oList.map((o,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(o.t[0])}</b> ${o.narrator?`<span class="mem-desig">${esc(o.narrator)}</span>`:""} ${o.media?(o.mediaType==="video"?"🎬 Video":"🖼️ Photo"):""} ${o.audio?"🎙️ Audio":""} ${o.pdf?"📄 PDF":""}<p style="font-size:12.5px;color:var(--mut);margin-top:3px">${esc((o.desc&&o.desc[0])||"")}</p></div><div class="adm-item-acts">${i>0?`<button class="abtn" onclick="moveOral(${i},-1)">▲</button>`:""}${i<oList.length-1?`<button class="abtn" onclick="moveOral(${i},1)">▼</button>`:""}<button class="abtn" onclick="startEdit('oral',${i})">Edit</button><button class="abtn dan" onclick="delOral(${i})">Delete</button></div></div>`).join("")||'<p style="color:var(--mut)">No oral history records added yet.</p>'}</div>
+    </div>`;
+  }
+
   if(admTab==="reviews")return `
     <div class="adm-card"><h3>Visitor Reviews Moderation</h3>
       <div class="adm-list">${S.reviews.map(r=>`<div class="adm-item">
@@ -2029,18 +2243,101 @@ function renderAdmTab(){
     </div>`;
   }
 
+  if(admTab==="navigation"){
+    const mainRows=[
+      ["home","Home Button & Hero Banner","hero"],
+      ["about","About Us","about"],
+      ["work","Our Work","work"],
+      ["museum","Digital Museum (+ Sub-Navbar)","museum"],
+      ["notices","Notices","notices"],
+      ["blogs","Blogs","blogs"],
+      ["members","Members (Chief Patrons & Committee)","members"],
+      ["mou","MOU / Agreements","mou"],
+      ["consultation","Consultation (Research & Academic)","consultation"],
+      ["news","News & Events","news"],
+      ["pubs","Publications","pubs"],
+      ["gallery","Gallery","gallery"],
+      ["reviews","Reviews","reviews"],
+      ["contact","Contact Us","contact"]
+    ];
+    const rowHtml=([navK,lbl,secK])=>{
+      const secOn=isSecOn(secK),navOn=isSecOn(secK)&&isNavOn(navK);
+      return `<div class="nav-vis-row">
+        <div><b>${esc(lbl)}</b> <span style="font-size:11.5px;color:var(--mut)">#${esc(secK)}</span></div>
+        <div class="nav-vis-toggles">
+          <label><input type="checkbox" ${secOn?"checked":""} onchange="togglePairVisibility('${navK}','${secK}',this.checked)"> Show Section &amp; Button</label>
+          <label class="${secOn?"":"dis"}"><input type="checkbox" ${navOn?"checked":""} ${secOn?"":"disabled"} onchange="toggleNavBtnOnly('${navK}',this.checked)"> Show in Navbar</label>
+        </div>
+      </div>`;
+    };
+    const subRows=MS.map(m=>{
+      const k=m[0],secOn=isSecOn(k),navOn=secOn&&(!S.navButtons||S.navButtons[k]!==false);
+      return `<div class="nav-vis-row">
+        <div><b>${esc(T[k]?T[k][0]:k)}</b> <span style="font-size:11.5px;color:var(--mut)">#${esc(k)}</span></div>
+        <div class="nav-vis-toggles">
+          <label><input type="checkbox" ${secOn?"checked":""} onchange="togglePairVisibility('${k}','${k}',this.checked)"> Show Sub-Section &amp; Button</label>
+          <label class="${secOn?"":"dis"}"><input type="checkbox" ${navOn?"checked":""} ${secOn?"":"disabled"} onchange="toggleNavBtnOnly('${k}',this.checked)"> Show in Sub-Navbar</label>
+        </div>
+      </div>`;
+    }).join("");
+    const csList=(S.customSections||[]).map((cs,i)=>{
+      const vis=cs.visible!==false,inNav=vis&&cs.showInNav!==false;
+      return `<div class="nav-vis-row">
+        <div><b>${esc(cs.title)}</b> <span style="font-size:11.5px;color:var(--mut)">Custom Section #${esc(cs.id)}</span></div>
+        <div class="nav-vis-toggles">
+          <label><input type="checkbox" ${vis?"checked":""} onchange="toggleCustomSec(${i})"> Show Section</label>
+          <label class="${vis?"":"dis"}"><input type="checkbox" ${inNav?"checked":""} ${vis?"":"disabled"} onchange="toggleCustomNav(${i})"> Show in Navbar</label>
+        </div>
+      </div>`;
+    }).join("");
+    return `<div class="adm-card">
+      <h3>Main Navigation Bar &amp; Page Sections
+        <span style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="abtn pri" onclick="setAllNavVisibility(true)">✓ Show All</button><button type="button" class="abtn" onclick="setAllNavVisibility(false)">Minimal Mode (Home + Contact)</button></span>
+      </h3>
+      <p style="font-size:13px;color:var(--mut);margin-bottom:12px">Uncheck <b>Show Section &amp; Button</b> to hide both the section and its navigation bar button together, or uncheck <b>Show in Navbar</b> to hide only the button from the navigation bar.</p>
+      <div class="adm-list">${mainRows.map(rowHtml).join("")}
+        <div class="nav-vis-row">
+          <div><b>Heritage Stats Counter Bar</b> <span style="font-size:11.5px;color:var(--mut)">Summary Strip under Hero</span></div>
+          <div class="nav-vis-toggles"><label><input type="checkbox" ${isSecOn("stats")?"checked":""} onchange="toggleSection('stats',this.checked)"> Show Stats Bar</label></div>
+        </div>
+      </div>
+    </div>
+    <div class="adm-card"><h3>Digital Museum Sub-Navbar &amp; Sub-Sections (${MS.length})</h3>
+      <div class="adm-list">${subRows}</div>
+    </div>
+    <div class="adm-card"><h3>Custom Sections &amp; Header Toolbar Buttons</h3>
+      <div class="adm-list">
+        ${csList}
+        <div class="nav-vis-row">
+          <div><b>Language Switcher Buttons</b> <span style="font-size:11.5px;color:var(--mut)">বাংলা / हिन्दी / English</span></div>
+          <div class="nav-vis-toggles"><label><input type="checkbox" ${isSecOn("langSwitcher")?"checked":""} onchange="toggleSection('langSwitcher',this.checked)"> Show Language Buttons</label></div>
+        </div>
+        <div class="nav-vis-row">
+          <div><b>Theme Toggle Button</b> <span style="font-size:11.5px;color:var(--mut)">☀ Light / 🌙 Dark</span></div>
+          <div class="nav-vis-toggles"><label><input type="checkbox" ${isSecOn("themeBtn")?"checked":""} onchange="toggleSection('themeBtn',this.checked)"> Show Theme Button</label></div>
+        </div>
+      </div>
+    </div>`;
+  }
+
   if(admTab==="content"){
     const nItem=ed&&ed.type==="news"?S.news[ed.idx]:null;
-    return `<div class="adm-card"><h3>Section Visibility Control</h3>
-      <div class="adm-grid">${Object.keys(S.sections).map(k=>`<label class="adm-item" style="cursor:pointer"><span><b>${k.toUpperCase()}</b></span><input type="checkbox" ${S.sections[k]?"checked":""} onchange="toggleSection('${k}',this.checked)"></label>`).join("")}</div>
+    return `<div class="adm-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px">
+      <div><h3 style="margin-bottom:4px">Navigation Bar &amp; Section Visibility</h3><p style="font-size:13px;color:var(--mut)">Show or hide every navbar button, Digital Museum sub-nav button, and section from the dedicated Visibility tab.</p></div>
+      <button type="button" class="abtn pri" onclick="setAdmTab('navigation')">🧭 Open Navbar &amp; Sections Control</button>
     </div>
     <div class="adm-card"><h3>${nItem?"Edit News Item":"News &amp; Events"} (${S.news.length})</h3>
       <form id="admAddNewsForm" style="max-width:100%;margin-bottom:14px">
         <div class="adm-row"><input name="t0" required value="${esc(nItem?nItem.t[0]:"")}" placeholder="News / Event Title (EN)"><input name="d" required value="${esc(nItem?nItem.d:"")}" placeholder="Date (e.g. 15 Feb 2027)"></div>
+        <div class="adm-row3">
+          <div class="fld"><label>Photo / Clipping URL (optional)</label><input name="media" value="${esc(nItem&&nItem.media?nItem.media:"")}" placeholder="assets/ahs/... or uploads/..."></div>
+          <div class="fld"><label>Upload Photo / Press Clipping</label><input type="file" id="newsFileIn" accept="image/*,video/*"></div>
+          <div class="fld"><label>Photographer / Source Credit</label><input name="photographer" value="${esc(nItem&&nItem.photographer?nItem.photographer:(S.settings.defaultPhotographer||"Alipurduar Heritage Society"))}"></div>
+        </div>
         <input name="s0" value="${esc(nItem&&nItem.s?nItem.s[0]:"")}" placeholder="Short summary (EN)">
         <div style="display:flex;gap:8px"><button class="abtn pri">${nItem?"Update News":"Add News Item"}</button>${nItem?`<button type="button" class="abtn" onclick="cancelEdit()">Cancel</button>`:""}</div>
       </form>
-      <div class="adm-list">${S.news.map((n,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.d)})</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('news',${i})">Edit</button><button class="abtn dan" onclick="delNews(${i})">Delete</button></div></div>`).join("")}</div>
+      <div class="adm-list">${S.news.map((n,i)=>`<div class="adm-item"><div class="adm-item-info"><b>${esc(n.t[0])}</b> <span style="font-size:12px;color:var(--mut)">(${esc(n.d)}) ${n.media?"🖼️":""}</span></div><div class="adm-item-acts"><button class="abtn" onclick="startEdit('news',${i})">Edit</button><button class="abtn dan" onclick="delNews(${i})">Delete</button></div></div>`).join("")}</div>
     </div>`;
   }
 
@@ -2074,7 +2371,36 @@ async function delPlace(i){if(confirm("Delete this item?")){S.places.splice(i,1)
 async function setChronoStyle(k){S.settings.chronologyStyle=k;await saveState();render();renderAdmin();toast("Chronology style: "+k)}
 async function moveChrono(i,d){const j=i+d;[S.timeline[i],S.timeline[j]]=[S.timeline[j],S.timeline[i]];await saveState();render();renderAdmin()}
 async function delChrono(i){S.timeline.splice(i,1);await saveState();render();renderAdmin();toast("Milestone deleted")}
-async function toggleSection(k,v){S.sections[k]=v;await saveState();render();toast(k+" "+(v?"shown":"hidden"))}
+async function toggleSection(k,v){if(!S.sections)S.sections={};S.sections[k]=v;await saveState();render();renderAdmin();toast(k+" "+(v?"shown":"hidden"))}
+async function togglePairVisibility(navK,secK,v){
+  if(!S.sections)S.sections={};
+  if(!S.navButtons)S.navButtons={};
+  S.sections[secK]=v;
+  S.navButtons[navK]=v;
+  await saveState();render();renderAdmin();toast((T[navK]?T[navK][0]:navK)+" & section "+(v?"shown":"hidden"));
+}
+async function toggleNavBtnOnly(navK,v){
+  if(!S.navButtons)S.navButtons={};
+  S.navButtons[navK]=v;
+  await saveState();render();renderAdmin();toast((T[navK]?T[navK][0]:navK)+" navbar button "+(v?"shown":"hidden"));
+}
+async function toggleCustomNav(i){
+  const cs=(S.customSections||[])[i];if(!cs)return;
+  cs.showInNav=cs.showInNav===false?true:false;
+  await saveState();render();renderAdmin();toast("Custom navbar link "+(cs.showInNav?"shown":"hidden"));
+}
+async function setAllNavVisibility(showAll){
+  if(!S.sections)S.sections={};
+  S.navButtons={};
+  const allKeys=["home","hero","stats","about","work","museum","notices","blogs","members","mou","consultation","news","pubs","gallery","reviews","contact","langSwitcher","themeBtn",...MS.map(m=>m[0])];
+  if(showAll){
+    allKeys.forEach(k=>{S.sections[k]=true;S.navButtons[k]=true});
+    (S.customSections||[]).forEach(cs=>{cs.visible=true;cs.showInNav=true});
+  }else{
+    allKeys.forEach(k=>{S.sections[k]=(k==="home"||k==="hero"||k==="contact"||k==="langSwitcher"||k==="themeBtn");S.navButtons[k]=(k==="home"||k==="contact")});
+  }
+  await saveState();render();renderAdmin();toast(showAll?"All sections & nav buttons shown":"Minimal mode enabled");
+}
 async function toggleNoticePin(i){S.notices[i].pinned=!S.notices[i].pinned;await saveState();render();renderAdmin();toast("Notice updated")}
 async function delNotice(i){S.notices.splice(i,1);await saveState();render();renderAdmin();toast("Notice deleted")}
 async function delNews(i){S.news.splice(i,1);await saveState();render();renderAdmin();toast("News item deleted")}
@@ -2088,6 +2414,10 @@ async function delMou(i){S.mous.splice(i,1);await saveState();render();renderAdm
 async function delPubLink(i){S.pubLinks.splice(i,1);await saveState();render();renderAdmin();toast("Publication link deleted")}
 async function delArchive(i){S.articles.splice(i,1);await saveState();render();renderAdmin();toast("Archive entry deleted")}
 async function delResearch(i){getResearchItems().splice(i,1);await saveState();render();renderAdmin();toast("Research archive card deleted")}
+async function moveCommunity(i,d){const c=getCommunityItems(),j=i+d;[c[i],c[j]]=[c[j],c[i]];await saveState();render();renderAdmin()}
+async function delCommunity(i){getCommunityItems().splice(i,1);await saveState();render();renderAdmin();toast("Community deleted")}
+async function moveOral(i,d){const o=getOralItems(),j=i+d;[o[i],o[j]]=[o[j],o[i]];await saveState();render();renderAdmin()}
+async function delOral(i){getOralItems().splice(i,1);await saveState();render();renderAdmin();toast("Oral history record deleted")}
 async function delConsult(i){getConsultations().splice(i,1);await saveState();render();renderAdmin();toast("Consultation service deleted")}
 async function moveHero(i,d){const h=getHeroSlides(),j=i+d;[h[i],h[j]]=[h[j],h[i]];await saveState();render();renderAdmin()}
 async function delHero(i){getHeroSlides().splice(i,1);await saveState();render();renderAdmin();toast("Hero slide removed")}
@@ -2115,6 +2445,10 @@ document.addEventListener("click",e=>{const q=s=>e.target.closest(s);let x;
   else if(x=q("[data-art]"))openArt(+x.dataset.art,x.dataset.play);
   else if(x=q("[data-gf]")){gf=x.dataset.gf;document.querySelectorAll("[data-gf]").forEach(b=>b.setAttribute("aria-pressed",b===x));document.getElementById("gal").innerHTML=galleryInner()}
   else if(x=q("[data-p]"))openPlace(x.dataset.p);
+  else if(x=q("[data-comm]"))openCommunity(+x.dataset.comm);
+  else if(x=q("[data-oral]"))openOral(+x.dataset.oral);
+  else if(x=q("[data-oral-speak]"))speakOral(+x.dataset.oralSpeak);
+  else if(x=q("[data-news]"))openNews(+x.dataset.news);
   else if(q("[data-pp]"))toggleSpeak();
   else if(q("[data-st]"))stopSpeak();
   else if(q("[data-bull]"))speak(S.articles.map((_,i)=>i));
@@ -2308,6 +2642,40 @@ document.addEventListener("submit",async e=>{
       const obj={id:item?item.id:"res"+Date.now(),t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],desc:[d0,item&&item.desc&&item.desc[1]?item.desc[1]:d0,item&&item.desc&&item.desc[2]?item.desc[2]:d0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,pdf:pdfVal};
       if(item)list[editTarget.idx]=obj;else list.push(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Research archive card saved");
+    }else if(f.id==="admCommLeadForm"){
+      const c0=f.cl0.value.trim();
+      S.settings.commLead=[c0,f.cl1.value.trim()||c0,f.cl2.value.trim()||c0];
+      await saveState();render();renderAdmin();toast("Communities intro text updated");
+    }else if(f.id==="admCommunityForm"){
+      const list=getCommunityItems();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("commMediaIn",pg,true);
+      const upPdf=await uploadAdminMedia("commPdfIn","",false);
+      const item=editTarget&&editTarget.type==="community"?list[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const t0=f.t0.value.trim(),d0=f.d0.value.trim();
+      const obj={id:item?item.id:"comm"+Date.now(),t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],desc:[d0,f.d1.value.trim()||(item&&item.desc&&item.desc[1])||d0,f.d2.value.trim()||(item&&item.desc&&item.desc[2])||d0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":(isAud(mediaVal)?"audio":"image")),photographer:pg,placeId:f.placeId.value,pdf:pdfVal};
+      if(item)list[editTarget.idx]=obj;else list.push(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Community saved");
+    }else if(f.id==="admOralLeadForm"){
+      const o0=f.ol0.value.trim();
+      S.settings.oralLead=[o0,f.ol1.value.trim()||o0,f.ol2.value.trim()||o0];
+      await saveState();render();renderAdmin();toast("Oral History intro text updated");
+    }else if(f.id==="admOralForm"){
+      const list=getOralItems();
+      const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
+      const upMedia=await uploadAdminMedia("oralMediaIn",pg,true);
+      const upAudio=await uploadAdminMedia("oralAudioIn","",false);
+      const upPdf=await uploadAdminMedia("oralPdfIn","",false);
+      const item=editTarget&&editTarget.type==="oral"?list[editTarget.idx]:null;
+      const mediaVal=upMedia?upMedia.url:f.media.value.trim();
+      const audioVal=upAudio?upAudio.url:f.audio.value.trim();
+      const pdfVal=upPdf?upPdf.url:f.pdf.value.trim();
+      const t0=f.t0.value.trim(),d0=f.d0.value.trim();
+      const obj={id:item?item.id:"oral"+Date.now(),t:[t0,f.t1.value.trim()||t0,f.t2.value.trim()||t0],narrator:f.narrator.value.trim(),place:f.place.value.trim(),year:f.year.value.trim(),desc:[d0,f.d1.value.trim()||(item&&item.desc&&item.desc[1])||d0,f.d2.value.trim()||(item&&item.desc&&item.desc[2])||d0],media:mediaVal,mediaType:upMedia?upMedia.mediaType:(isVid(mediaVal)?"video":(isAud(mediaVal)?"audio":"image")),audio:audioVal,pdf:pdfVal,photographer:pg};
+      if(item)list[editTarget.idx]=obj;else list.unshift(obj);
+      editTarget=null;await saveState();render();renderAdmin();toast("Oral history record saved");
     }else if(f.id==="admHeroForm"){
       const list=getHeroSlides();
       const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
@@ -2315,7 +2683,7 @@ document.addEventListener("submit",async e=>{
       const item=editTarget&&editTarget.type==="hero"?list[editTarget.idx]:null;
       const imgVal=up?up.url:f.url.value.trim();
       if(!imgVal){toast("Please provide a picture URL or upload an image",true);return;}
-      const isUrl=/^https?:|^uploads\//i.test(imgVal);
+      const isUrl=/^https?:|^uploads\/|^assets\//i.test(imgVal);
       const n0=f.n0.value.trim();
       const i0=f.i0.value.trim();
       const obj={id:item?item.id:"hero"+Date.now(),f:isUrl?null:imgVal,url:isUrl?imgVal:null,z:item?item.z:"al",badge:f.badge.value.trim(),photographer:pg,ctaLabel:f.ctaLabel.value.trim(),ctaUrl:f.ctaUrl.value.trim(),n:[n0,f.n1.value.trim()||(item&&item.n[1])||n0,f.n2.value.trim()||(item&&item.n[2])||n0],i:[i0,(item&&item.i[1])||i0,(item&&item.i[2])||i0]};
@@ -2328,7 +2696,7 @@ document.addEventListener("submit",async e=>{
       const pg=f.photographer.value.trim()||S.settings.defaultPhotographer;
       const up=await uploadAdminMedia("galFileIn",pg,true);
       let imgVal=up?up.url:f.url.value.trim();
-      const isUrl=/^https?:|^uploads\//i.test(imgVal);
+      const isUrl=/^https?:|^uploads\/|^assets\//i.test(imgVal);
       const item=editTarget&&editTarget.type==="place"?S.places[editTarget.idx]:null;
       const obj={id:item?item.id:"p"+Date.now(),f:isUrl?null:(imgVal||null),url:isUrl?imgVal:null,mediaType:up?up.mediaType:(isVid(imgVal)?"video":"image"),photographer:pg,z:f.z.value,c:f.c.value,s:item?item.s:0,ll:item?item.ll:null,hero:f.hero.checked,gal:item?item.gal!==false:true,n:[f.n0.value.trim(),f.n1.value.trim()||f.n0.value.trim(),f.n2.value.trim()||f.n0.value.trim()],i:[f.i0.value.trim(),f.i0.value.trim(),f.i0.value.trim()]};
       if(item)S.places[editTarget.idx]=obj;else S.places.unshift(obj);
@@ -2347,8 +2715,12 @@ document.addEventListener("submit",async e=>{
       if(item)S.notices[editTarget.idx]=obj;else S.notices.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("Notice saved");
     }else if(f.id==="admAddNewsForm"){
+      const pg=f.photographer?f.photographer.value.trim()||S.settings.defaultPhotographer:S.settings.defaultPhotographer;
+      const up=await uploadAdminMedia("newsFileIn",pg,true);
       const item=editTarget&&editTarget.type==="news"?S.news[editTarget.idx]:null;
-      const obj={t:[f.t0.value.trim(),f.t0.value.trim(),f.t0.value.trim()],d:f.d.value.trim(),s:[f.s0.value.trim(),f.s0.value.trim(),f.s0.value.trim()]};
+      const mediaVal=up?up.url:(f.media?f.media.value.trim():"");
+      const t0=f.t0.value.trim(),s0=f.s0.value.trim();
+      const obj={t:[t0,(item&&item.t&&item.t[1])||t0,(item&&item.t&&item.t[2])||t0],d:f.d.value.trim(),media:mediaVal,mediaType:up?up.mediaType:(isVid(mediaVal)?"video":"image"),photographer:pg,s:[s0,(item&&item.s&&item.s[1])||s0,(item&&item.s&&item.s[2])||s0]};
       if(item)S.news[editTarget.idx]=obj;else S.news.unshift(obj);
       editTarget=null;await saveState();render();renderAdmin();toast("News saved");
     }
@@ -2374,10 +2746,11 @@ let io,mio;
 function spy(){
   if(io)io.disconnect();if(mio)mio.disconnect();
   const sub=document.getElementById("sub");
+  const visMS=MS.filter(m=>isSecOn(m[0]));
   io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)document.querySelectorAll("#sub a").forEach(a=>{const on=a.dataset.s===en.target.id;a.classList.toggle("on",on);if(on&&sub)sub.scrollTo({left:Math.max(0,a.offsetLeft-sub.clientWidth/2+a.offsetWidth/2),behavior:"smooth"})})}),{rootMargin:"-45% 0px -50% 0px"});
-  MS.forEach(m=>{const el=document.getElementById(m[0]);if(el)io.observe(el)});
+  visMS.forEach(m=>{const el=document.getElementById(m[0]);if(el)io.observe(el)});
   mio=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){const id=MS.some(m=>m[0]==en.target.id)?"museum":en.target.id;document.querySelectorAll("#mnav a").forEach(a=>a.classList.toggle("on",a.dataset.m===id))}}),{rootMargin:"-45% 0px -50% 0px"});
-  ["home","about","work","museum","photos","docs","sites","oral","comm","pers","maps","research","notices","blogs","members","mou","news","pubs","gallery","reviews","contact"].forEach(i=>{const n=document.getElementById(i);if(n)mio.observe(n)});
+  ["home","about","work","museum","photos","docs","sites","oral","comm","pers","maps","research","notices","blogs","members","mou","consultation","news","pubs","gallery","reviews","contact",...(S.customSections||[]).map(cs=>cs.id)].forEach(i=>{const n=document.getElementById(i);if(n)mio.observe(n)});
 }
 document.addEventListener("click",e=>{const m=document.getElementById("mnav");if(e.target.closest("#menu")){const o=m.classList.toggle("open");document.getElementById("menu").setAttribute("aria-expanded",o)}else if(e.target.closest("#mnav a"))m.classList.remove("open")});
 let tx0=null,ssx0=null;

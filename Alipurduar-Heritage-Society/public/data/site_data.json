@@ -27,49 +27,56 @@
     "socialInstagram": "",
     "socialYoutube": "",
     "socialTwitter": "",
+    "commLead": [
+      "Toto, Mech, Rabha, Rajbanshi, Santhal, Oraon, Nepali and Drukpa communities.",
+      "টোটো, মেচ, রাভা, রাজবংশী, সাঁওতাল, ওরাওঁ, নেপালি ও ড্রুকপা জনগোষ্ঠী।",
+      "तोतो, मेच, राभा, राजबंशी, संथाल, उराँव, नेपाली और ड्रुकपा समुदाय।"
+    ],
+    "oralLead": [
+      "Memories from people who lived through the changes.",
+      "পরিবর্তনের সাক্ষী মানুষের স্মৃতিকথা।",
+      "बदलावों के साक्षी लोगों की यादें।"
+    ],
     "adminPass": "admin2026"
   },
   "sections": {
+    "home": true,
     "hero": true,
     "stats": true,
     "about": true,
     "work": true,
     "museum": true,
+    "photos": true,
+    "docs": false,
+    "sites": true,
+    "oral": false,
+    "comm": false,
+    "pers": false,
+    "maps": true,
+    "research": false,
     "notices": true,
-    "blogs": true,
+    "blogs": false,
     "members": true,
     "mou": true,
+    "consultation": true,
     "news": true,
-    "pubs": true,
+    "pubs": false,
     "gallery": true,
     "reviews": true,
     "contact": true,
-    "consultation": true
+    "langSwitcher": true,
+    "themeBtn": true
+  },
+  "navButtons": {
+    "comm": false,
+    "oral": false,
+    "pubs": false,
+    "pers": false,
+    "blogs": false,
+    "research": false,
+    "docs": false
   },
   "places": [
-    {
-      "id": "p1797790516343",
-      "f": null,
-      "url": "uploads/med_1797790516341_f767fe.jpg",
-      "mediaType": "image",
-      "photographer": "Alipurduar Heritage Society",
-      "z": "al",
-      "c": "h",
-      "s": 0,
-      "ll": null,
-      "hero": true,
-      "gal": true,
-      "n": [
-        "anime village",
-        "anime village",
-        "anime village"
-      ],
-      "i": [
-        "a old village near apd",
-        "a old village near apd",
-        "a old village near apd"
-      ]
-    },
     {
       "id": "buxatr",
       "f": "Buxa_Tiger_Reserve_forest_2014.jpg",
@@ -95,7 +102,10 @@
     },
     {
       "id": "buxafort",
-      "f": "Buxa_Fort%2C_Alipurduar.jpg",
+      "f": null,
+      "url": "assets/ahs/buxa_fort_archival.jpg",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
       "z": "al",
       "c": "h",
       "s": 0,
@@ -103,18 +113,43 @@
         26.7967,
         89.5878
       ],
-      "a": 0,
       "hero": true,
       "gal": true,
       "n": [
-        "Buxa Fort",
-        "বক্সা দুর্গ",
-        "बक्सा किला"
+        "Buxa Fort (Archival View)",
+        "বক্সা দুর্গ (ঐতিহাসিক আলোকচিত্র)",
+        "बक्सा किला (ऐतिहासिक छायाचित्र)"
       ],
       "i": [
-        "Hill fort inside Buxa Tiger Reserve, later a colonial detention camp.",
-        "বক্সা ব্যাঘ্র প্রকল্পের ভেতরের শৈল-দুর্গ, পরে ঔপনিবেশিক বন্দিশিবির।",
-        "बक्सा टाइगर रिज़र्व के भीतर पहाड़ी किला, बाद में औपनिवेशिक बंदी शिविर।"
+        "Historic barracks and hill ridge at Buxa Fort inside Buxa Tiger Reserve, later a colonial detention camp.",
+        "বক্সা ব্যাঘ্র প্রকল্পের ভেতরের শৈল-দুর্গ ও ব্যারাকের ঐতিহাসিক আলোকচিত্র, পরে ঔপনিবেশিক বন্দিশিবির।",
+        "बक्सा टाइगर रिज़र्व के भीतर ऐतिहासिक बक्सा किला और बैरक का दुर्लभ छायाचित्र।"
+      ]
+    },
+    {
+      "id": "nalrajagarh",
+      "f": null,
+      "url": "assets/ahs/nal_raja_garh.jpg",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "z": "al",
+      "c": "h",
+      "s": 3,
+      "ll": [
+        26.565,
+        89.383
+      ],
+      "hero": true,
+      "gal": true,
+      "n": [
+        "Nal Raja Garh, Chilapata",
+        "নলরাজার গড়, চিলাপাতা",
+        "नलराजा गढ़, चिलापाता"
+      ],
+      "i": [
+        "Ancient brick fortification ruins (5th century Gupta period) deep inside Chilapata Forest.",
+        "চিলাপাতা বনের গভীরে প্রাচীন ইটের তৈরি দুর্গ ও তোরণের ধ্বংসাবশেষ।",
+        "चिलापाता वन के भीतर प्राचीन ईंट किलेबंदी (गुप्त काल) के अवशेष।"
       ]
     },
     {
@@ -326,6 +361,32 @@
         "ভুটানের ফুন্টশোলিং-এর মুখোমুখি সীমান্ত শহর।",
         "भूटान के फुन्टशोलिंग के सामने स्थित सीमावर्ती नगर।"
       ]
+    },
+    {
+      "id": "ahs150launch",
+      "f": null,
+      "url": "assets/ahs/ahs_150_launch.jpg",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "z": "al",
+      "c": "c",
+      "s": 1,
+      "ll": [
+        26.489,
+        89.527
+      ],
+      "hero": false,
+      "gal": true,
+      "n": [
+        "Alipurduar 150 Years & Digital Archive Launch",
+        "আলিপুরদুয়ার সার্ধশতবর্ষ ও ডিজিটাল আর্কাইভ উদ্বোধন",
+        "अलीपुरद्वार 150 वर्ष एवं डिजिटल अभिलेखागार लोकार्पण"
+      ],
+      "i": [
+        "Inauguration of the commemorative volume 'Smritite O Oitijhye Alipurduar 150' and the AHS Digital Archive & Website (29 Nov 2026).",
+        "আলিপুরদুয়ার মহকুমার গৌরবময় ১৫০ বছর (১৮৭৬–২০২৬) উপলক্ষে স্মারক গ্রন্থ 'স্মৃতিতে ও ঐতিহ্যে আলিপুরদুয়ার ১৫০' ও ডিজিটাল আর্কাইভের উদ্বোধন।",
+        "अलीपुरद्वार उपखंड के 150 वर्षों (1876–2026) पर स्मारक ग्रंथ एवं डिजिटल अभिलेखागार का लोकार्पण।"
+      ]
     }
   ],
   "articles": [
@@ -355,7 +416,7 @@
           "आज यह बक्सा टाइगर रिज़र्व के भीतर ट्रेकिंग का गंतव्य है।"
         ]
       ],
-      "media": "",
+      "media": "assets/ahs/buxa_fort_archival.jpg",
       "mediaType": "image",
       "photographer": "Alipurduar Heritage Society",
       "pdf": ""
@@ -532,41 +593,66 @@
   "news": [
     {
       "t": [
-        "Heritage walk at the old station",
-        "পুরনো স্টেশনে হেরিটেজ ওয়াক",
-        "पुराने स्टेशन पर हेरिटेज वॉक"
+        "Alipurduar 150 Years: Commemorative Volume & Digital Archive Launch",
+        "আলিপুরদুয়ার মহকুমার ১৫০ বছর: স্মারক গ্রন্থ ও ডিজিটাল আর্কাইভের উদ্বোধন",
+        "अलीपुरद्वार के 150 वर्ष: स्मारक ग्रंथ एवं डिजिटल अभिलेखागार का लोकार्पण"
       ],
-      "d": "12 Nov 2026",
+      "d": "29 Nov 2026",
+      "media": "assets/ahs/ahs_150_launch.jpg",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
       "s": [
-        "Guided morning walk exploring Alipurduar Junction's colonial railway architecture.",
-        "আলিপুরদুয়ার জংশনের ঐতিহাসিক রেল স্থাপত্য নিয়ে প্রভাতী হেরিটেজ ভ্রমণ।",
-        "अलीपुरद्वार जंक्शन की ऐतिहासिक रेल वास्तुकला पर निर्देशित भ्रमण।"
+        "Alipurduar Heritage Society inaugurated the commemorative volume 'Smritite O Oitijhye Alipurduar 150 (1876–2026)' alongside the official Digital Museum & Archive portal.",
+        "আলিপুরদুয়ার হেরিটেজ সোসাইটির উদ্যোগে 'মহকুমা থেকে জেলায় উত্তরণ: গৌরবময় ১৫০ (১৮৭৬–২০২৬)' অনুষ্ঠানে স্মারক গ্রন্থ ও ডিজিটাল আর্কাইভ উদ্বোধন করা হয়।",
+        "अलीपुरद्वार हेरिटेज सोसाइटी द्वारा 150 वर्ष के उपलक्ष्य में स्मारक ग्रंथ एवं डिजिटल संग्रहालय पोर्टल का लोकार्पण किया गया।"
       ]
     },
     {
       "t": [
-        "Call for family photographs",
-        "Call for family photographs",
-        "Call for family photographs"
+        "Uttarer Saradin: Sardhashatabarsha Utsav & Online Heritage Archive",
+        "উত্তরের সারাদিন: সার্ধশতবর্ষ উদযাপন ও ডিজিটাল মিউজিয়াম",
+        "उत्तरर सारादिन: सार्धशतवर्ष उत्सव और डिजिटल संग्रहालय"
       ],
-      "d": "03 Dec 2026",
+      "d": "25 Nov 2026",
+      "media": "assets/ahs/press_uttarer_saradin.jpg",
+      "mediaType": "image",
+      "photographer": "Uttarer Saradin Press Archive",
       "s": [
-        "Contribute pre-1980 family and town photographs to our community digital archive.",
-        "Contribute pre-1980 family and town photographs to our community digital archive.",
-        "Contribute pre-1980 family and town photographs to our community digital archive."
+        "Regional daily coverage announcing AHS's 29 November celebration, publication of 'Smritite O Oitijhye Alipurduar 150', and the dedicated online museum.",
+        "২৯ নভেম্বর সার্ধশতবর্ষ উৎসব, স্মারক গ্রন্থ প্রকাশ ও জেলার নিজস্ব ডিজিটাল মিউজিয়াম নিয়ে উত্তরের সারাদিন পত্রিকার প্রতিবেদন।",
+        "29 नवंबर के सार्धशतवर्ष समारोह, पुस्तक विमोचन और ऑनलाइन डिजिटल संग्रहालय पर समाचार पत्र की रिपोर्ट।"
       ]
     },
     {
       "t": [
-        "Oral history workshop",
-        "মৌখিক ইতিহাস কর্মশালা",
-        "मौखिक इतिहास कार्यशाला"
+        "Himalaya Darpan: Alipurduar 150-Year Celebration & Research Volume",
+        "হিমালয় দর্পণ: আলিপুরদুয়ারের ১৫০ বছর উদযাপন ও গবেষণা গ্রন্থ",
+        "हिमालय दर्पण: अलीपुरद्वार के 150 वर्ष एवं शोध ग्रंथ की चर्चा"
       ],
-      "d": "20 Jan 2027",
+      "d": "26 Nov 2026",
+      "media": "assets/ahs/press_himalaya_darpan.jpg",
+      "mediaType": "image",
+      "photographer": "Himalaya Darpan (Siliguri Edition)",
       "s": [
-        "Training volunteers to record elder memories across tea gardens and forest villages.",
-        "চা-বাগান ও বনগ্রামের প্রবীণদের স্মৃতিকথা সংরক্ষণে স্বেচ্ছাসেবক প্রশিক্ষণ।",
-        "चाय बागानों और वन ग्रामों के बुजुर्गों की यादें सहेजने हेतु कार्यशाला।"
+        "Siliguri Edition (Page 11) report highlighting AHS Founding Secretary Dr. Subhamay Dutta, scholarly contributors, and the Digital Archive launch.",
+        "শিলিগুড়ি সংস্করণে (পৃষ্ঠা ১১) আলিপুরদুয়ার হেরিটেজ সোসাইটির ১৫০ বছর উদযাপন ও ডিজিটাল সংগ্রহশালার প্রতিবেদন প্রকাশিত হয়েছে।",
+        "सिलीगुड़ी संस्करण (पृष्ठ 11) में 150 वर्ष समारोह और डिजिटल अभिलेखागार के शुभारंभ पर प्रकाशित विशेष समाचार।"
+      ]
+    },
+    {
+      "t": [
+        "Preparatory Convention at Red Cross Bhavan: 150 Years of Subdivision",
+        "মহকুমার সার্ধশতবর্ষ উদযাপনের প্রস্তুতি সভা (রেড ক্রস ভবন)",
+        "अनुमंडल के 150 वर्ष समारोह की तैयारी बैठक (रेड क्रॉस भवन)"
+      ],
+      "d": "05 Nov 2026",
+      "media": "assets/ahs/press_mahakuma_150.jpg",
+      "mediaType": "image",
+      "photographer": "Damini Saha · Press Archive",
+      "s": [
+        "Feature report on the preparatory meeting convened by AHS at Red Cross Bhavan, Alipurduar, uniting researchers and historians.",
+        "আলিপুরদুয়ার রেড ক্রস ভবনে হেরিটেজ সোসাইটির প্রস্তুতি সভা ও ১৫০ বছরের ইতিহাস সংরক্ষণের উদ্যোগ নিয়ে দামিনী সাহার প্রতিবেদন।",
+        "रेड क्रॉस भवन में अलीपुरद्वार हेरिटेज सोसाइटी की तैयारी बैठक और ऐतिहासिक दस्तावेज़ीकरण पहल पर प्रकाशित लेख।"
       ]
     }
   ],
@@ -771,6 +857,7 @@
       "photographer": "Alipurduar Heritage Society"
     }
   ],
+  "associates": [],
   "mous": [
     {
       "id": "mou1",
@@ -797,6 +884,145 @@
       "source": "West Bengal Heritage Commission",
       "url": "https://wbhc.in/",
       "summary": "State heritage registry, notifications, and conservation guidelines."
+    }
+  ],
+  "communities": [
+    {
+      "id": "comm1",
+      "t": [
+        "Toto",
+        "টোটো",
+        "तोतो"
+      ],
+      "desc": [
+        "Indigenous community of Totopara near the Bhutan border, recognized as a Particularly Vulnerable Tribal Group.",
+        "ভুটান সীমান্তের কাছে টোটোপাড়ায় বসবাসকারী ভারতের অন্যতম ক্ষুদ্র আদিবাসী সম্প্রদায়।",
+        "भूटान सीमा के पास तोतोपाड़ा में रहने वाला प्रमुख जनजातीय समुदाय।"
+      ],
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "placeId": "totopara",
+      "pdf": ""
+    },
+    {
+      "id": "comm2",
+      "t": [
+        "Mech",
+        "মেচ",
+        "मेच"
+      ],
+      "desc": [
+        "Bodo-Kachari indigenous community historically settled across the forest edges and river valleys of the Dooars.",
+        "ডুয়ার্সের বনাঞ্চল ও নদী উপত্যকায় ঐতিহাসিকভাবে বসবাসকারী বোড়ো-কাছাড়ি জনগোষ্ঠী।",
+        "डुआर्स के वन क्षेत्रों और नदी घाटियों में ऐतिहासिक रूप से बसा बोडो-कछारी समुदाय।"
+      ],
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "placeId": "",
+      "pdf": ""
+    },
+    {
+      "id": "comm3",
+      "t": [
+        "Rajbanshi",
+        "রাজবংশী",
+        "राजबंशी"
+      ],
+      "desc": [
+        "Indigenous community of North Bengal and the Dooars celebrated for Bhawaiya folk songs, agrarian traditions, and regional heritage.",
+        "উত্তরবঙ্গ ও ডুয়ার্সের ভূমিপুত্র জনগোষ্ঠী; ভাওয়াইয়া সংগীত ও লোকঐতিহ্যের ধারক।",
+        "उत्तर बंगाल और डुआर्स का मूल समुदाय, जो भवाईया लोकगीतों और समृद्ध सांस्कृतिक परंपराओं के लिए प्रसिद्ध है।"
+      ],
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "placeId": "",
+      "pdf": ""
+    },
+    {
+      "id": "comm4",
+      "t": [
+        "Santhal",
+        "সাঁওতাল",
+        "संथाल"
+      ],
+      "desc": [
+        "Vibrant community across the Dooars tea belt preserving Sohrai wall art, Karam festivities, and rich oral heritage.",
+        "ডুয়ার্সের চা-বাগান অঞ্চলে সহরাই শিল্প, করম উৎসব ও সমৃদ্ধ মৌখিক ঐতিহ্যের ধারক জনগোষ্ঠী।",
+        "डुआर्स के चाय बागान क्षेत्र में सोहराई कला, करम उत्सव और समृद्ध मौखिक परंपराओं को संजोए हुए समुदाय।"
+      ],
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "placeId": "",
+      "pdf": ""
+    }
+  ],
+  "oralHistory": [
+    {
+      "id": "oral1",
+      "t": [
+        "Railway families",
+        "রেল পরিবারের কথা",
+        "रेल परिवारों की बातें"
+      ],
+      "narrator": "Alipurduar Junction Elders",
+      "place": "Alipurduar Junction",
+      "year": "1950s–1980s",
+      "desc": [
+        "Personal recollections of locomotive drivers, station masters, and railway colony families who shaped Alipurduar Junction.",
+        "আলিপুরদুয়ার জংশন গড়ে তোলা রেল চালক, স্টেশন মাস্টার ও রেল কলোনির পরিবারের স্মৃতিকথা।",
+        "अलीपुरद्वार जंक्शन को आकार देने वाले रेल चालकों, स्टेशन मास्टरों और रेल कॉलोनी के परिवारों की यादें।"
+      ],
+      "media": "",
+      "mediaType": "image",
+      "audio": "",
+      "pdf": "",
+      "photographer": "Alipurduar Heritage Society"
+    },
+    {
+      "id": "oral2",
+      "t": [
+        "Tea garden workers",
+        "চা-শ্রমিকের কথা",
+        "चाय श्रमिकों की बातें"
+      ],
+      "narrator": "Dooars Tea Estate Voices",
+      "place": "Kalchini & Madarihat Tea Belt",
+      "year": "1940s–1970s",
+      "desc": [
+        "Spoken memories of Santhal, Oraon, Munda, and Nepali families working across historic Dooars tea estates.",
+        "ডুয়ার্সের ঐতিহাসিক চা-বাগানের সাঁওতাল, ওরাওঁ, মুন্ডা ও নেপালি পরিবারের জীবন-অভিজ্ঞতা ও স্মৃতিকথা।",
+        "ऐतिहासिक डुआर्स चाय बागानों में काम करने वाले संथाल, उराँव, मुंडा और नेपाली परिवारों की मौखिक स्मृतियाँ।"
+      ],
+      "media": "",
+      "mediaType": "image",
+      "audio": "",
+      "pdf": "",
+      "photographer": "Alipurduar Heritage Society"
+    },
+    {
+      "id": "oral3",
+      "t": [
+        "Border traders",
+        "সীমান্ত ব্যবসায়ী",
+        "सीमा व्यापारी"
+      ],
+      "narrator": "Buxa & Jaigaon Trade Archive",
+      "place": "Buxa Duar & Jaigaon",
+      "year": "Pre-1960s",
+      "desc": [
+        "Accounts of cross-foothill trade routes connecting Alipurduar, Buxa, and Bhutan through generations.",
+        "আলিপুরদুয়ার, বক্সা ও ভুটানের মধ্যকার ঐতিহাসিক সীমান্ত বাণিজ্য পথের স্মৃতি ও বিবরণ।",
+        "अलीपुरद्वार, बक्सा और भूटान को जोड़ने वाले पारंपरिक सीमा व्यापार मार्गों के संस्मरण।"
+      ],
+      "media": "",
+      "mediaType": "image",
+      "audio": "",
+      "pdf": "",
+      "photographer": "Alipurduar Heritage Society"
     }
   ],
   "contacts": [],
@@ -855,21 +1081,61 @@
   ],
   "heroSlides": [
     {
-      "id": "p1797790516343",
+      "id": "ahs150launch",
       "f": null,
-      "url": "uploads/med_1797790516341_f767fe.jpg",
+      "url": "assets/ahs/ahs_150_launch.jpg",
       "z": "al",
-      "badge": "",
+      "badge": "150 YEARS OF ALIPURDUAR · 1876–2026",
       "photographer": "Alipurduar Heritage Society",
       "n": [
-        "anime village",
-        "anime village",
-        "anime village"
+        "Alipurduar 150 Years & Digital Archive Launch",
+        "আলিপুরদুয়ার সার্ধশতবর্ষ ও ডিজিটাল আর্কাইভ উদ্বোধন",
+        "अलीपुरद्वार 150 वर्ष एवं डिजिटल अभिलेखागार लोकार्पण"
       ],
       "i": [
-        "a old village near apd",
-        "a old village near apd",
-        "a old village near apd"
+        "Inauguration of the commemorative volume 'Smritite O Oitijhye Alipurduar 150' and the AHS Digital Archive & Website (29 Nov 2026).",
+        "আলিপুরদুয়ার মহকুমার গৌরবময় ১৫০ বছর (১৮৭৬–২০২৬) উপলক্ষে স্মারক গ্রন্থ 'স্মৃতিতে ও ঐতিহ্যে আলিপুরদুয়ার ১৫০' ও ডিজিটাল আর্কাইভের উদ্বোধন।",
+        "अलीपुरद्वार उपखंड के 150 वर्षों (1876–2026) पर स्मारक ग्रंथ एवं डिजिटल अभिलेखागार का लोकार्पण।"
+      ],
+      "ctaLabel": "Read Event Report",
+      "ctaUrl": "#news"
+    },
+    {
+      "id": "buxafort",
+      "f": null,
+      "url": "assets/ahs/buxa_fort_archival.jpg",
+      "z": "al",
+      "badge": "ARCHIVAL PHOTOGRAPH · BUXA FORT",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Buxa Fort (Archival View)",
+        "বক্সা দুর্গ (ঐতিহাসিক আলোকচিত্র)",
+        "बक्सा किला (ऐतिहासिक छायाचित्र)"
+      ],
+      "i": [
+        "Historic barracks and hill ridge at Buxa Fort inside Buxa Tiger Reserve, later a colonial detention camp.",
+        "বক্সা ব্যাঘ্র প্রকল্পের ভেতরের শৈল-দুর্গ ও ব্যারাকের ঐতিহাসিক আলোকচিত্র, পরে ঔপনিবেশিক বন্দিশিবির।",
+        "बक्सा टाइगर रिज़र्व के भीतर ऐतिहासिक बक्सा किला और बैरक का दुर्लभ छायाचित्र।"
+      ],
+      "ctaLabel": "",
+      "ctaUrl": ""
+    },
+    {
+      "id": "nalrajagarh",
+      "f": null,
+      "url": "assets/ahs/nal_raja_garh.jpg",
+      "z": "al",
+      "badge": "ANCIENT ARCHAEOLOGY · CHILAPATA",
+      "photographer": "Alipurduar Heritage Society",
+      "n": [
+        "Nal Raja Garh, Chilapata",
+        "নলরাজার গড়, চিলাপাতা",
+        "नलराजा गढ़, चिलापाता"
+      ],
+      "i": [
+        "Ancient brick fortification ruins (5th century Gupta period) deep inside Chilapata Forest.",
+        "চিলাপাতা বনের গভীরে প্রাচীন ইটের তৈরি দুর্গ ও তোরণের ধ্বংসাবশেষ।",
+        "चिलापाता वन के भीतर प्राचीन ईंट किलेबंदी (गुप्त काल) के अवशेष।"
       ],
       "ctaLabel": "",
       "ctaUrl": ""
@@ -890,26 +1156,6 @@
         "Forested Himalayan foothills on the Bhutan border, home to tigers, elephants and many birds.",
         "ভুটান সীমান্তের হিমালয়-পাদদেশের অরণ্য; বাঘ, হাতি ও বহু পাখির আবাস।",
         "भूटान सीमा पर हिमालय की तलहटी का वन; बाघ, हाथी और कई पक्षियों का घर।"
-      ],
-      "ctaLabel": "",
-      "ctaUrl": ""
-    },
-    {
-      "id": "buxafort",
-      "f": "Buxa_Fort%2C_Alipurduar.jpg",
-      "url": null,
-      "z": "al",
-      "badge": "",
-      "photographer": "Alipurduar Heritage Society",
-      "n": [
-        "Buxa Fort",
-        "বক্সা দুর্গ",
-        "बक्सा किला"
-      ],
-      "i": [
-        "Hill fort inside Buxa Tiger Reserve, later a colonial detention camp.",
-        "বক্সা ব্যাঘ্র প্রকল্পের ভেতরের শৈল-দুর্গ, পরে ঔপনিবেশিক বন্দিশিবির।",
-        "बक्सा टाइगर रिज़र्व के भीतर पहाड़ी किला, बाद में औपनिवेशिक बंदी शिविर।"
       ],
       "ctaLabel": "",
       "ctaUrl": ""
@@ -1055,5 +1301,39 @@
       "ctaUrl": ""
     }
   ],
-  "associates": []
+  "consultations": [
+    {
+      "id": "con1",
+      "title": "University & Institutional Research Collaboration",
+      "category": "Academic Partnership",
+      "description": "Joint field surveys, ethnographic documentation, and academic research projects with universities, colleges, and scholars.",
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "pdf": "",
+      "ctaLabel": "Request Collaboration"
+    },
+    {
+      "id": "con2",
+      "title": "Scholarly & Archival Consultation",
+      "category": "Research Support",
+      "description": "Consultation for MPhil/PhD scholars, historians, and students working on Dooars history, tea belt communities, and colonial records.",
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "pdf": "",
+      "ctaLabel": "Book Consultation"
+    },
+    {
+      "id": "con3",
+      "title": "Conservation & Heritage Advisory",
+      "category": "Advisory Desk",
+      "description": "Academic advisory on archaeological sites such as Buxa Fort and Nal Raja Garh, community heritage, and responsible heritage tourism.",
+      "media": "",
+      "mediaType": "image",
+      "photographer": "Alipurduar Heritage Society",
+      "pdf": "",
+      "ctaLabel": "Contact Advisory Desk"
+    }
+  ]
 }
