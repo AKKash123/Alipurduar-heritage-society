@@ -49,6 +49,11 @@ if ($action === 'logout') {
     json_out(['ok' => true]);
 }
 
+if ($action === 'ping') {
+    require_admin();
+    json_out(['ok' => true, 'session' => admin_session_meta()]);
+}
+
 if ($action === 'submit_review') {
     $body = read_json_body();
     $name = trim((string)($body['name'] ?? ''));

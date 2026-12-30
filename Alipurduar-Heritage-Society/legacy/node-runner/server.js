@@ -274,6 +274,10 @@ const server = http.createServer(async (req, res) => {
 
     if (!isAuthed(req, true)) return sendJson(res, 401, { ok: false, error: 'Session expired or unauthorized. Please log in again.' });
 
+    if (action === 'ping') {
+      return sendJson(res, 200, { ok: true, session: getSessionMeta(req) });
+    }
+
     if (action === 'save_state') {
       const b = JSON.parse((await readBody(req)).toString('utf8') || '{}');
       if (!b.places || !b.settings) return sendJson(res, 400, { ok: false, error: 'Invalid payload' });

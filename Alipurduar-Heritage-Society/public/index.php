@@ -1507,7 +1507,7 @@ function renderAdmin(){
   updateAdmTimerUI();
 }
 const ADM_SESSION_MS=3600000,ADM_IDLE_MS=300000;
-let admSessionEnd=0,admIdleEnd=0,admTimerId=null,admLoggingOut=false;
+let admSessionEnd=0,admIdleEnd=0,admTimerId=null,admLoggingOut=false,lastAdmPing=0;
 const fmtClock=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),sec=s%60;return String(m).padStart(2,"0")+":"+String(sec).padStart(2,"0")};
 function updateAdmTimerUI(){
   const el=document.getElementById("admTimer");
@@ -1530,6 +1530,7 @@ function startAdmTimers(meta){
   const now=Date.now();
   admSessionEnd=(meta&&meta.sessionExpiresAt)?Number(meta.sessionExpiresAt):(now+ADM_SESSION_MS);
   admIdleEnd=Math.min(admSessionEnd,now+ADM_IDLE_MS);
+  lastAdmPing=now;
   window.__AHS_SESSION__={sessionExpiresAt:admSessionEnd,sessionMaxMs:ADM_SESSION_MS,idleTimeoutMs:ADM_IDLE_MS};
   admTimerId=setInterval(tickAdmTimer,1000);
   updateAdmTimerUI();
@@ -1537,8 +1538,13 @@ function startAdmTimers(meta){
 function stopAdmTimers(){if(admTimerId){clearInterval(admTimerId);admTimerId=null}}
 function resetAdmIdle(){
   if(!admAuthed)return;
-  admIdleEnd=Math.min(admSessionEnd||Date.now()+ADM_SESSION_MS,Date.now()+ADM_IDLE_MS);
+  const now=Date.now();
+  admIdleEnd=Math.min(admSessionEnd||now+ADM_SESSION_MS,now+ADM_IDLE_MS);
   updateAdmTimerUI();
+  if(now-lastAdmPing>60000){
+    lastAdmPing=now;
+    fetch("api.php?action=ping",{method:"POST",credentials:"same-origin"}).then(r=>{if(r.status===401&&admAuthed)handleSessionExpired("Session expired. Please log in again.")}).catch(()=>{});
+  }
 }
 function handleSessionExpired(msg){
   stopAdmTimers();
@@ -1554,7 +1560,8 @@ async function admAutoLogout(msg){
   admLoggingOut=false;
   handleSessionExpired(msg);
 }
-["click","keydown","input","change","touchstart"].forEach(ev=>document.addEventListener(ev,()=>{if(admAuthed)resetAdmIdle()},true));
+["click","keydown","input","change","touchstart","touchmove","wheel","scroll"].forEach(ev=>document.addEventListener(ev,()=>{if(admAuthed)resetAdmIdle()},{capture:true,passive:true}));
+window.addEventListener("scroll",()=>{if(admAuthed)resetAdmIdle()},{passive:true});
 function setAdmTab(id){admTab=id;editTarget=null;renderAdmin()}
 let editTarget=null;
 function startEdit(type,idx){editTarget={type,idx};renderAdmin();document.getElementById("admMain")?.scrollTo({top:0,behavior:"smooth"})}
