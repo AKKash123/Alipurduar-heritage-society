@@ -26,18 +26,18 @@ function getDefaultState() {
     settings: {
       brandTitle: 'ALIPURDUAR<br>HERITAGE SOCIETY',
       tag: [
-        'Preserving the History, Heritage and Collective Memory of Alipurduar',
-        'আলিপুরদুয়ারের ইতিহাস, ঐতিহ্য ও সম্মিলিত স্মৃতির সংরক্ষণ',
-        'अलीपुरद्वार के इतिहास, विरासत और सामूहिक स्मृति का संरक्षण',
+        'A Society for Heritage, Research and Environment',
+        'ঐতিহ্য, গবেষণা ও পরিবেশ বিষয়ক একটি সংস্থা',
+        'विरासत, शोध और पर्यावरण के लिए एक संस्था',
       ],
       about: [
-        'Founded in 2018, the Society documents, protects and shares the heritage of the Dooars: its forts, railways, forests, tea gardens and the people who shaped them.',
-        '২০১৮ সালে প্রতিষ্ঠিত এই সংস্থা ডুয়ার্সের দুর্গ, রেলপথ, বন, চা-বাগান ও মানুষের ঐতিহ্য নথিভুক্ত, সংরক্ষণ ও প্রচার করে।',
-        '2018 में स्थापित यह संस्था डुआर्स की विरासत — किले, रेलमार्ग, जंगल, चाय बागान और उनसे जुड़े लोगों — का दस्तावेज़ीकरण, संरक्षण और प्रसार करती है।',
+        "Alipurduar Heritage Society (AHS) is a registered non-profit, non-governmental and non-political organisation under the West Bengal Societies Registration Act, 1961. AHS is committed to preserving, researching and promoting the rich historical, cultural, archaeological and ecological heritage of Alipurduar and the wider Dooars region of West Bengal.\n\nInitiated in 2024 by Dr. Subhamay Dutta, who serves as its Founding Secretary, the Society aims to bring together scholars, writers, archaeologists, anthropologists, academicians and heritage enthusiasts on a common platform. AHS has received encouragement, institutional support and patronage from the government and local administration, which have contributed to its heritage-related initiatives and activities.\n\nDr. Debashish Dey serves as the Assistant Secretary and plays an important role in coordinating the Society's activities.\n\nThe Society has been guided and supported by distinguished personalities from academic and administrative fields. Professor Sarit Kumar Choudhuri, Vice-Chancellor of Alipurduar University and an eminent anthropologist, serves as its Chief Patron. Debabrata Roy, WBCS (Exe.), former Sub-Divisional Officer of Alipurduar, is a founding member and served as the Society's founding Chief Patron.\n\nSince its inception, AHS has been working to document and promote the lesser-known histories, traditions and cultural heritage of the region. Its initiatives include scholarly research, archival documentation, heritage publications, archaeological exploration, public awareness programmes and proposals for the conservation of important historical sites such as Buxa Fort and Nal Raja Garh.\n\nThe Society believes that heritage extends beyond monuments and historical buildings to include the memories, traditions, communities, ecology and shared experiences that shape a region's identity. Through continued collaboration with government departments, the administration, universities, scholars and local communities, AHS seeks to strengthen heritage awareness, encourage public participation and promote responsible heritage tourism.\n\nVision: Preserving the Past, Inspiring the Future.",
+        "আলিপুরদুয়ার হেরিটেজ সোসাইটি (AHS) পশ্চিমবঙ্গ সোসাইটিজ রেজিস্ট্রেশন অ্যাক্ট, ১৯৬১-এর অধীনে নিবন্ধিত একটি অলাভজনক, অসরকারি ও অরাজনৈতিক সংস্থা। আলিপুরদুয়ার ও বৃহত্তর ডুয়ার্স অঞ্চলের সমৃদ্ধ ঐতিহাসিক, সাংস্কৃতিক, প্রত্নতাত্ত্বিক ও পরিবেশগত ঐতিহ্য সংরক্ষণ, গবেষণা ও প্রচারে এই সংস্থা প্রতিশ্রুতিবদ্ধ।\n\n২০২৪ সালে প্রতিষ্ঠাতা সম্পাদক ড. শুভময় দত্তের উদ্যোগে শুরু হওয়া এই সংস্থা গবেষক, লেখক, প্রত্নতত্ত্ববিদ, নৃতত্ত্ববিদ, শিক্ষাবিদ ও ঐতিহ্যপ্রেমীদের এক অভিন্ন মঞ্চে যুক্ত করার লক্ষ্যে কাজ করছে। সরকারি ও স্থানীয় প্রশাসনের উৎসাহ, প্রাতিষ্ঠানিক সহায়তা ও পৃষ্ঠপোষকতা সংস্থার উদ্যোগগুলোকে এগিয়ে নিয়ে যেতে গুরুত্বপূর্ণ ভূমিকা রেখেছে।\n\nসহ-সম্পাদক ড. দেবাশিস দে সংস্থার বিভিন্ন কার্যক্রম সমন্বয়ে গুরুত্বপূর্ণ ভূমিকা পালন করেন।\n\nশিক্ষা ও প্রশাসনিক ক্ষেত্রের বিশিষ্ট ব্যক্তিবর্গ এই সংস্থাকে দিকনির্দেশনা ও সহায়তা প্রদান করে আসছেন। আলিপুরদুয়ার বিশ্ববিদ্যালয়ের উপাচার্য ও বিশিষ্ট নৃতত্ত্ববিদ অধ্যাপক সরিৎ কুমার চৌধুরী সংস্থার প্রধান পৃষ্ঠপোষক হিসেবে দায়িত্ব পালন করছেন। আলিপুরদুয়ারের প্রাক্তন মহকুমা শাসক দেবব্রত রায়, ডব্লিউবিসিএস (এক্সিকিউটিভ), সংস্থার একজন প্রতিষ্ঠাতা সদস্য এবং প্রতিষ্ঠাকালীন প্রধান পৃষ্ঠপোষক হিসেবে দায়িত্ব পালন করেছেন।\n\nপ্রতিষ্ঠার পর থেকে AHS এই অঞ্চলের স্বল্পপরিচিত ইতিহাস, ঐতিহ্য ও সাংস্কৃতিক ধারা নথিভুক্ত ও প্রচারে কাজ করে চলেছে—যার মধ্যে রয়েছে গবেষণা, সংগ্রহশালা নথিভুক্তকরণ, ঐতিহ্য প্রকাশনা, প্রত্নতাত্ত্বিক অনুসন্ধান, জনসচেতনতা কর্মসূচি এবং বক্সা দুর্গ ও নলরাজার গড়ের মতো গুরুত্বপূর্ণ ঐতিহাসিক স্থান সংরক্ষণের প্রস্তাব।\n\nদৃষ্টিভঙ্গি: অতীতের সংরক্ষণ, ভবিষ্যতের অনুপ্রেরণা।",
+        "अलीपुरद्वार हेरिटेज सोसाइटी (AHS) पश्चिम बंगाल सोसाइटी पंजीकरण अधिनियम, 1961 के अंतर्गत पंजीकृत एक गैर-लाभकारी, गैर-सरकारी और गैर-राजनीतिक संगठन है। AHS अलीपुरद्वार और पश्चिम बंगाल के व्यापक डुआर्स क्षेत्र की समृद्ध ऐतिहासिक, सांस्कृतिक, पुरातात्विक और पारिस्थितिक विरासत के संरक्षण, शोध और संवर्धन के लिए प्रतिबद्ध है।\n\n2024 में संस्थापक सचिव डॉ. शुभमय दत्ता द्वारा प्रारंभ की गई यह संस्था विद्वानों, लेखकों, पुरातत्वविदों, मानवविज्ञानियों, शिक्षाविदों और विरासत प्रेमियों को एक साझा मंच पर लाने का लक्ष्य रखती है। सरकार और स्थानीय प्रशासन से प्राप्त प्रोत्साहन, संस्थागत सहयोग और संरक्षण ने इसकी विरासत पहलों को सशक्त किया है।\n\nडॉ. देबाशीष दे सहायक सचिव के रूप में संस्था की गतिविधियों के समन्वय में महत्वपूर्ण भूमिका निभाते हैं।\n\nशैक्षणिक और प्रशासनिक क्षेत्र की प्रतिष्ठित हस्तियों का मार्गदर्शन और सहयोग संस्था को प्राप्त है। अलीपुरद्वार विश्वविद्यालय के कुलपति एवं प्रख्यात मानवविज्ञानी प्रोफेसर सरित कुमार चौधुरी इसके मुख्य संरक्षक हैं। अलीपुरद्वार के पूर्व अनुमंडल अधिकारी देबब्रत रॉय, WBCS (Exe.), संस्था के संस्थापक सदस्य हैं और उन्होंने संस्थापक मुख्य संरक्षक के रूप में सेवा दी है।\n\nस्थापना के बाद से AHS क्षेत्र के कम-ज्ञात इतिहास, परंपराओं और सांस्कृतिक विरासत के दस्तावेज़ीकरण और प्रचार के लिए कार्य कर रहा है—जिसमें शोध, अभिलेखीय दस्तावेज़ीकरण, विरासत प्रकाशन, पुरातात्विक अन्वेषण, जन-जागरूकता कार्यक्रम और बक्सा किला तथा नलराजा गढ़ जैसे महत्वपूर्ण स्थलों के संरक्षण के प्रस्ताव शामिल हैं।\n\nदृष्टि: अतीत का संरक्षण, भविष्य की प्रेरणा।",
       ],
-      footerMotto: 'Our Heritage | Our Responsibility | Our Future',
+      footerMotto: 'Preserving the Past, Inspiring the Future',
       copyright: '© 2026 Alipurduar Heritage Society',
-      contactEmail: 'archive@alipurduarheritage.org',
+      contactEmail: 'ahs.apd2024@gmail.com',
       contactPhone: '+91 3564 250 100',
       contactAddress: 'Alipurduar Junction, West Bengal 736123',
       defaultLang: 0,
@@ -49,7 +49,7 @@ function getDefaultState() {
     },
     sections: {
       hero: true, stats: true, about: true, work: true, museum: true,
-      notices: true, blogs: true, members: true, mou: true,
+      notices: true, blogs: true, members: true, mou: true, consultation: true,
       news: true, pubs: true, gallery: true, reviews: true, contact: true,
     },
     places: [
@@ -99,9 +99,18 @@ function getDefaultState() {
       { id: 'b1', title: 'Preserving the Wooden Bridges & Rail Heritage of Dooars', author: 'AHS Editorial Desk', date: '2026-12-10', category: 'Heritage', media: '', mediaType: 'image', photographer: 'Alipurduar Heritage Society', content: ['Across the Dooars, old meter-gauge alignments, timber culverts, and station buildings tell the story of how tea, timber, and people moved across North Bengal.', 'Our documentation team is recording surviving architectural details and oral histories from retired railway staff before they fade from memory.'] },
     ],
     members: [
-      { id: 'm1', name: 'Sri / Dr. Chief Patron Name', designation: 'Chief Patron', group: 'chief_patron', bio: 'Guiding the Alipurduar Heritage Society in preserving the historical and cultural legacy of the Dooars.', photo: '', photographer: 'Alipurduar Heritage Society' },
-      { id: 'm2', name: 'Distinguished Member Name', designation: 'Distinguished Member · Historian', group: 'distinguished', bio: 'Contributing archival research, community outreach, and historical documentation across Alipurduar district.', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_cp1', name: 'Smreeta Subba, WBCS (Exe.)', designation: 'Sub-Divisional Officer, Alipurduar', group: 'chief_patron', tenure: 'November 2026 – Present', bio: 'Sub-Divisional Officer of Alipurduar serving as Chief Patron of Alipurduar Heritage Society.', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_cp2', name: 'Richard Lepcha, WBCS (Exe.)', designation: 'Sub-Divisional Officer, Alipurduar', group: 'chief_patron', tenure: 'March 2026 to November 2026', bio: 'Served as Sub-Divisional Officer of Alipurduar and Chief Patron of Alipurduar Heritage Society.', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_cp3', name: 'Debabrata Roy, WBCS (Exe.)', designation: 'Former Sub-Divisional Officer, Alipurduar · Founding Chief Patron', group: 'chief_patron', tenure: '1st May 2025 to March 2026', bio: 'Former Sub-Divisional Officer of Alipurduar, founding member and founding Chief Patron of the Society.', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_cp4', name: 'Professor Sarit Kumar Choudhuri', designation: 'Vice-Chancellor, Alipurduar University', group: 'chief_patron', tenure: 'Academic Chief Patron', bio: 'Vice-Chancellor of Alipurduar University and an eminent anthropologist guiding the Society.', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_c1', name: 'Dr. Sulekha Pandit', designation: 'President (Acting)', group: 'committee', tenure: '2026 – 2027', bio: '', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_c2', name: 'Anup Ranjan Dey', designation: 'Vice President', group: 'committee', tenure: '2026 – 2027', bio: '', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_c3', name: 'Dr. Subhamay Dutta', designation: 'Secretary', group: 'committee', tenure: '2026 – 2027', bio: 'Founding Secretary (initiated AHS in 2024)', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_c4', name: 'Dr. Debasish Dey', designation: 'Assistant Secretary', group: 'committee', tenure: '2026 – 2027', bio: '', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_c5', name: 'Dr. Arijit Saha', designation: 'Treasurer', group: 'committee', tenure: '2026 – 2027', bio: '', photo: '', photographer: 'Alipurduar Heritage Society' },
+      { id: 'm_c6', name: 'Bipul Oraon', designation: 'Treasurer', group: 'committee', tenure: '2026 – 2027', bio: '', photo: '', photographer: 'Alipurduar Heritage Society' },
     ],
+    associates: [],
     mous: [
       { id: 'mou1', title: 'Academic & Archival Heritage Documentation Agreement', partner: 'Regional Historical & Educational Institutions', date: '2026-11-15', status: 'Active MOU', summary: 'Collaborative Memorandum of Understanding for joint field surveys, student heritage walks, and digital preservation of Dooars records.', media: '', photographer: 'Alipurduar Heritage Society' },
     ],
@@ -199,7 +208,9 @@ const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
   '.png': 'image/png', '.webp': 'image/webp',
-  '.gif': 'image/gif', '.svg': 'image/svg+xml',
+  '.gif': 'image/gif', '.bmp': 'image/bmp', '.svg': 'image/svg+xml', '.avif': 'image/avif',
+  '.mp4': 'video/mp4', '.webm': 'video/webm', '.ogg': 'video/ogg', '.mov': 'video/quicktime',
+  '.m4v': 'video/x-m4v', '.avi': 'video/x-msvideo', '.mkv': 'video/x-matroska',
   '.css': 'text/css', '.js': 'application/javascript',
   '.json': 'application/json', '.pdf': 'application/pdf',
 };
@@ -262,6 +273,10 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (!isAuthed(req, true)) return sendJson(res, 401, { ok: false, error: 'Session expired or unauthorized. Please log in again.' });
+
+    if (action === 'ping') {
+      return sendJson(res, 200, { ok: true, session: getSessionMeta(req) });
+    }
 
     if (action === 'save_state') {
       const b = JSON.parse((await readBody(req)).toString('utf8') || '{}');
@@ -337,10 +352,24 @@ const server = http.createServer(async (req, res) => {
     if (action === 'download_sql') {
       const dt = new Date().toISOString().slice(0, 10);
       const escSql = v => "'" + String(v).replace(/\\/g, '\\\\').replace(/'/g, "''").replace(/\r/g, '\\r').replace(/\n/g, '\\n') + "'";
-      const sql = `-- Alipurduar Heritage Society Database Backup (${dt})\n` +
+      let sql = `-- Alipurduar Heritage Society Database Backup (${dt})\n` +
         `CREATE TABLE IF NOT EXISTS ahs_database (id INT PRIMARY KEY, payload LONGTEXT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n` +
         `DELETE FROM ahs_database WHERE id = 1;\n` +
-        `INSERT INTO ahs_database (id, payload) VALUES (1, ${escSql(JSON.stringify(state))});\n`;
+        `INSERT INTO ahs_database (id, payload) VALUES (1, ${escSql(JSON.stringify(state))});\n` +
+        `CREATE TABLE IF NOT EXISTS ahs_media (id INT AUTO_INCREMENT PRIMARY KEY, filename VARCHAR(255) NOT NULL UNIQUE, mime_type VARCHAR(128) NOT NULL, media_type VARCHAR(32) NOT NULL DEFAULT 'image', file_size INT NOT NULL DEFAULT 0, data LONGBLOB NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n`;
+      if (fs.existsSync(UPLOAD_DIR)) {
+        for (const fn of fs.readdirSync(UPLOAD_DIR)) {
+          if (fn.startsWith('.')) continue;
+          const fp = path.join(UPLOAD_DIR, fn);
+          const st = fs.statSync(fp);
+          if (!st.isFile() || st.size > 16 * 1024 * 1024) continue;
+          const ext = path.extname(fn).toLowerCase();
+          const mime = MIME[ext] || 'application/octet-stream';
+          const mt = ['.mp4', '.webm', '.ogg', '.mov', '.m4v', '.avi', '.mkv'].includes(ext) ? 'video' : ext === '.pdf' ? 'doc' : 'image';
+          const hex = fs.readFileSync(fp).toString('hex');
+          sql += `INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data) VALUES (${escSql(fn)}, ${escSql(mime)}, ${escSql(mt)}, ${st.size}, UNHEX('${hex}')) ON DUPLICATE KEY UPDATE data = VALUES(data);\n`;
+        }
+      }
       res.writeHead(200, {
         'Content-Type': 'application/sql; charset=utf-8',
         'Content-Disposition': `attachment; filename="ahs-database-${dt}.sql"`,
@@ -400,7 +429,7 @@ const server = http.createServer(async (req, res) => {
     const sessionMeta = getSessionMeta(req);
     const escAttr = s => String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const seoTitle = escAttr('Alipurduar Heritage Society – Digital Museum');
-    const seoDesc = escAttr((pub.settings.about && pub.settings.about[0]) || 'Preserving the History, Heritage and Collective Memory of Alipurduar');
+    const seoDesc = escAttr(((pub.settings.about && pub.settings.about[0]) || 'Preserving the History, Heritage and Collective Memory of Alipurduar').split(/\n+/)[0]);
     const siteUrl = escAttr(`http://127.0.0.1:${PORT}`);
     const ogImage = escAttr(`http://127.0.0.1:${PORT}/assets/logo.jpg`);
     let html = fs.readFileSync(path.join(ROOT, 'index.php'), 'utf8');

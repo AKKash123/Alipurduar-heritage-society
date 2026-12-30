@@ -6,6 +6,8 @@ storage/cache/*
 !storage/cache/.gitkeep
 public/uploads/*
 !public/uploads/.gitkeep
+public/data/visitors.json
+*.sqlite
 Business_quotation_ref_05_2026_ewebs_apd.pdf
 .DS_Store
 Thumbs.db

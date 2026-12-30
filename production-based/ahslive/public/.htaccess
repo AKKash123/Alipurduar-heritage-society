@@ -10,6 +10,10 @@ ErrorDocument 503 /error.php?code=503
   RewriteEngine On
   RewriteRule ^(data|sql)(/|$) - [F,L]
 
+  # Serve missing uploads from SQL fallback (ahs_media)
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^uploads/([A-Za-z0-9._-]+)$ media.php?f=$1 [L,QSA]
+
   # Route missing files/directories to error.php (works in both root and subfolder)
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d

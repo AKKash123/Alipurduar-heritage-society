@@ -3,14 +3,6 @@ declare(strict_types=1);
 require_once __DIR__ . '/config.php';
 
 $action = $_GET['action'] ?? '';
-// One request at a time may read and change the database (released when the script ends).
-ensure_dirs();
-$dbLock = fopen(AHS_DATA_DIR . '/site.lock', 'c');
-if ($dbLock === false || !flock($dbLock, LOCK_EX)) {
-    http_response_code(500);
-    header('Content-Type: application/json; charset=utf-8');
-    exit('{"ok":false,"error":"The data folder is not writable."}');
-}
 $state = load_site_data();
 
 function json_out(array $payload, int $code = 200): void {
@@ -34,19 +26,12 @@ function require_admin(): void {
         json_out(['ok' => false, 'error' => 'Session expired or unauthorized. Please log in again.'], 401);
     }
     $_SESSION['ahs_last_act'] = time();
-    holds_admin_slot(true);
 }
 
 if ($action === 'login') {
     $body = read_json_body();
     $pass = (string)($body['password'] ?? '');
     if ($pass !== '' && hash_equals((string)$state['settings']['adminPass'], $pass)) {
-        if (admin_tab_id() === '') {
-            json_out(['ok' => false, 'error' => 'Please refresh the page and log in again.'], 400);
-        }
-        if (!claim_admin_slot()) {
-            json_out(['ok' => false, 'error' => 'Admin is already logged in on another tab or device. Log out there first, or try again after 5 minutes of inactivity.'], 409);
-        }
         if (session_status() === PHP_SESSION_ACTIVE) {
             session_regenerate_id(true);
         }
@@ -54,21 +39,19 @@ if ($action === 'login') {
         $_SESSION['ahs_admin'] = true;
         $_SESSION['ahs_login_at'] = $now;
         $_SESSION['ahs_last_act'] = $now;
-        remember_seen($state);
         json_out(['ok' => true, 'state' => public_site_data($state), 'session' => admin_session_meta()]);
     }
     json_out(['ok' => false, 'error' => 'Incorrect password'], 403);
 }
 
 if ($action === 'logout') {
-    release_admin_slot();
+    unset($_SESSION['ahs_admin'], $_SESSION['ahs_login_at'], $_SESSION['ahs_last_act']);
     json_out(['ok' => true]);
 }
 
-// Heartbeat: the browser calls this only while the admin is actually using the page.
 if ($action === 'ping') {
     require_admin();
-    json_out(['ok' => true]);
+    json_out(['ok' => true, 'session' => admin_session_meta()]);
 }
 
 if ($action === 'submit_review') {
@@ -122,7 +105,6 @@ if ($action === 'save_state') {
     }
     $currentPass = $state['settings']['adminPass'];
     $body['settings']['adminPass'] = $currentPass;
-    $body = keep_new_entries($body, $state);
     if (!save_site_data($body)) {
         json_out(['ok' => false, 'error' => 'Failed to write site_data.json'], 500);
     }
@@ -165,7 +147,10 @@ if ($action === 'upload_image' || $action === 'upload_media') {
         json_out(['ok' => false, 'error' => 'Failed to save uploaded file'], 500);
     }
     $mediaType = in_array($ext, $vidExts, true) ? 'video' : (in_array($ext, $docExts, true) ? 'doc' : 'image');
-    json_out(['ok' => true, 'url' => 'uploads/' . $filename, 'mediaType' => $mediaType]);
+    $bytes = @file_get_contents($dest);
+    $mime = guess_media_mime($filename, (string)($file['type'] ?? 'application/octet-stream'));
+    $savedSql = is_string($bytes) ? save_media_to_sql($filename, $mime, $mediaType, $bytes) : false;
+    json_out(['ok' => true, 'url' => 'uploads/' . $filename, 'mediaType' => $mediaType, 'savedToSql' => $savedSql]);
 }
 
 if ($action === 'reset_factory') {
@@ -173,7 +158,6 @@ if ($action === 'reset_factory') {
     $def = get_default_state();
     $def['settings']['adminPass'] = $state['settings']['adminPass'];
     save_site_data($def);
-    remember_seen($def);
     json_out(['ok' => true, 'state' => public_site_data($def)]);
 }
 
@@ -190,7 +174,6 @@ if ($action === 'restore_backup') {
         $restored['settings']['adminPass'] = $state['settings']['adminPass'];
     }
     save_site_data($restored);
-    remember_seen($restored);
     json_out(['ok' => true, 'state' => public_site_data($restored)]);
 }
 
@@ -213,6 +196,22 @@ if ($action === 'download_sql') {
     echo "CREATE TABLE IF NOT EXISTS ahs_database (id INT PRIMARY KEY, payload LONGTEXT NOT NULL, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n";
     echo "DELETE FROM ahs_database WHERE id = 1;\n";
     echo "INSERT INTO ahs_database (id, payload) VALUES (1, " . $escSql(json_encode($state, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . ");\n";
+    echo "CREATE TABLE IF NOT EXISTS ahs_media (id INT AUTO_INCREMENT PRIMARY KEY, filename VARCHAR(255) NOT NULL UNIQUE, mime_type VARCHAR(128) NOT NULL, media_type VARCHAR(32) NOT NULL DEFAULT 'image', file_size INT NOT NULL DEFAULT 0, data LONGBLOB NOT NULL, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);\n";
+    if (is_dir(AHS_UPLOAD_DIR)) {
+        foreach (scandir(AHS_UPLOAD_DIR) ?: [] as $fn) {
+            if ($fn === '.' || $fn === '..' || $fn === '.gitkeep' || str_starts_with($fn, '.')) continue;
+            $fp = AHS_UPLOAD_DIR . '/' . $fn;
+            if (!is_file($fp) || filesize($fp) > 16 * 1024 * 1024) continue;
+            $raw = file_get_contents($fp);
+            if ($raw === false) continue;
+            $ext = strtolower(pathinfo($fn, PATHINFO_EXTENSION));
+            $mt = in_array($ext, ['mp4','webm','ogg','mov','m4v','avi','mkv'], true) ? 'video' : ($ext === 'pdf' ? 'doc' : 'image');
+            $mime = guess_media_mime($fn);
+            echo "INSERT INTO ahs_media (filename, mime_type, media_type, file_size, data) VALUES ("
+                . $escSql($fn) . ", " . $escSql($mime) . ", " . $escSql($mt) . ", " . strlen($raw)
+                . ", UNHEX('" . bin2hex($raw) . "')) ON DUPLICATE KEY UPDATE data = VALUES(data);\n";
+        }
+    }
     exit;
 }
 
