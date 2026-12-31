@@ -45,6 +45,7 @@ function getDefaultState() {
       chronologyStyle: 'vertical',
       watermarkEnabled: true,
       defaultPhotographer: 'Alipurduar Heritage Society',
+      noticeAutoScroll: true,
       adminPass: 'admin2026',
     },
     sections: {

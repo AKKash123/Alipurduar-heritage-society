@@ -261,6 +261,7 @@ function get_default_state(): array {
             'chronologyStyle' => 'vertical',
             'watermarkEnabled' => true,
             'defaultPhotographer' => 'Alipurduar Heritage Society',
+            'noticeAutoScroll' => true,
             'adminPass' => 'admin2026',
         ],
         'sections' => [

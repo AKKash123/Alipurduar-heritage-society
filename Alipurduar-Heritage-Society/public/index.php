@@ -297,7 +297,12 @@ button.cta{cursor:pointer}.cta:hover{background:#f5b94e;transform:translateY(-1p
 .nt-head button{border:1px solid rgba(255,255,255,.45);border-radius:14px;padding:3px 12px;font:600 12px 'Noto Sans',system-ui,-apple-system,sans-serif;color:#fff;min-height:0}
 .nt-head button:hover{background:rgba(255,255,255,.15)}
 .nt-view{padding:14px}
+.nt-view.auto{max-height:330px;overflow-y:auto;scrollbar-width:thin}
 .nt-list{display:grid;gap:12px}
+.nt-view.auto .nt-clone{margin-top:12px}
+.rm-btn{display:inline-flex;align-items:center;gap:4px;margin-left:4px;font-size:12.5px;font-weight:700;color:var(--g);text-decoration:underline;text-underline-offset:2px;min-height:0;vertical-align:baseline}
+.rm-btn:hover{color:var(--gold2)}
+:root[data-theme="dark"] .rm-btn{color:var(--gold)}
 
 /* Watermark & Anti-Piracy Shield (Shutterstock-style) */
 .wm-wrap{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none}
@@ -719,14 +724,16 @@ const T={
   blogs:["Blogs","ব্লগ","ब्लॉग"],members:["Members","সদস্যবৃন্দ","सदस्य"],mou:["MOU","সমঝোতা স্মারক","समझौता ज्ञापन"],
   consultation:["Research & Academic Consultation","গবেষণা ও শিক্ষায়তনিক পরামর্শ","शोध एवं शैक्षणिक परामर्श"],
   consultationNav:["Consultation","পরামর্শ","परामर्श"],
-  consultationLead:["Scholarly guidance, archival references, and institutional research collaboration for universities, scholars, and heritage projects.","বিশ্ববিদ্যালয়, গবেষক ও ঐতিহ্য প্রকল্পের জন্য শিক্ষায়তনিক পরামর্শ, সংগ্রহ-সহায়তা ও যৌথ গবেষণা উদ্যোগ।","विश्वविद्यालयों, शोधकर्ताओं और विरासत परियोजनाओं के लिए शैक्षणिक परामर्श, अभिलेखीय मार्गदर्शन और सहयोगात्मक शोध।"]
+  consultationLead:["Scholarly guidance, archival references, and institutional research collaboration for universities, scholars, and heritage projects.","বিশ্ববিদ্যালয়, গবেষক ও ঐতিহ্য প্রকল্পের জন্য শিক্ষায়তনিক পরামর্শ, সংগ্রহ-সহায়তা ও যৌথ গবেষণা উদ্যোগ।","विश्वविद्यालयों, शोधकर्ताओं और विरासत परियोजनाओं के लिए शैक्षणिक परामर्श, अभिलेखीय मार्गदर्शन और सहयोगात्मक शोध।"],
+  readMore:["Read more","আরও পড়ুন","और पढ़ें"],
+  showLess:["Show less","কম দেখুন","कम दिखाएँ"]
 };
 const AR={al:["Alipurduar district","আলিপুরদুয়ার জেলা","अलीपुरद्वार ज़िला"]};
 const GC={all:["All","সব","सभी"],h:["Heritage","ঐতিহ্য","विरासत"],n:["Nature","প্রকৃতি","प्रकृति"],c:["Culture","সংস্কৃতি","संस्कृति"]};
 
 let S = window.__AHS_STATE__;
 let admAuthed = !!window.__AHS_AUTHED__, admTab = "dashboard";
-let L = S.settings.defaultLang || 0, cur = 0, sel = null, timer, gf = "all", gSearch = "";
+let L = S.settings.defaultLang || 0, cur = 0, sel = null, timer, gf = "all", gSearch = "", ntAuto = S.settings.noticeAutoScroll !== false;
 const t = k => (k === "tag" ? S.settings.tag[L] : k === "aboutT" ? S.settings.about[L] : (T[k] ? T[k][L] : k));
 
 
@@ -1005,10 +1012,98 @@ function noticesHtml(){
     return `<article class="notice-card${n.pinned?" pinned":""}"><div class="notice-meta">${n.pinned?'<span class="notice-pin">📌 Pinned</span>':""}<span class="notice-cat${isUrg?" urgent":""}">${esc(n.category||"Notice")}</span><span>${esc(n.date||"")}</span></div><h4>${esc(n.t[L]||n.t[0])}</h4><p>${esc(n.b[L]||n.b[0])}</p>${pdfUrl?`<div class="notice-pdf"><a class="btn" href="${esc(pdfUrl)}" target="_blank" rel="noopener">📄 View PDF</a><a class="btn" href="${esc(pdfUrl)}" download>⬇ Download PDF</a></div>`:""}</article>`;
   };
   const items=list.map(card).join("");
-  return `<div class="nt-panel"><div class="nt-head"><span>📢 ${t("notices")}</span><span style="font-size:11.5px;opacity:.85;text-transform:none;letter-spacing:0">${list.length} ${list.length===1?"Notice":"Notices"}</span></div><div class="nt-view"><div class="nt-list">${items}</div></div></div>`;
+  return `<div class="nt-panel" id="ntPanel"><div class="nt-head"><span class="${ntAuto?"live":""}">📢 ${t("notices")}</span><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:11.5px;opacity:.85;text-transform:none;letter-spacing:0">${list.length} ${list.length===1?"Notice":"Notices"}</span><button type="button" id="ntToggleBtn" aria-pressed="${ntAuto}">${ntAuto?"⏸ Auto Scroll: ON":"▶ Auto Scroll: OFF"}</button></div></div><div class="nt-view${ntAuto?" auto":""}" id="ntView"><div class="nt-list" id="ntList">${items}</div></div></div>`;
 }
 
-function initNoticeTicker(){}
+let ntRaf=null;
+function initNoticeTicker(){
+  if(ntRaf){cancelAnimationFrame(ntRaf);ntRaf=null;}
+  const panel=document.getElementById("ntPanel"),view=document.getElementById("ntView"),list=document.getElementById("ntList"),btn=document.getElementById("ntToggleBtn");
+  if(!panel||!view||!list)return;
+  const oldClone=view.querySelector(".nt-clone");if(oldClone)oldClone.remove();
+  if(btn){
+    btn.onclick=()=>{
+      ntAuto=!ntAuto;
+      const hd=panel.querySelector(".nt-head span");if(hd)hd.className=ntAuto?"live":"";
+      btn.setAttribute("aria-pressed",ntAuto?"true":"false");
+      btn.textContent=ntAuto?"⏸ Auto Scroll: ON":"▶ Auto Scroll: OFF";
+      view.classList.toggle("auto",ntAuto);
+      if(!ntAuto)view.scrollTop=0;
+      initNoticeTicker();
+    };
+  }
+  if(!ntAuto)return;
+  const itemsCount=list.querySelectorAll(".notice-card").length;
+  if(itemsCount<2&&list.offsetHeight<=view.clientHeight)return;
+  const clone=list.cloneNode(true);
+  clone.classList.add("nt-clone");
+  clone.setAttribute("aria-hidden","true");
+  view.appendChild(clone);
+  let hovered=false,focused=false,acc=view.scrollTop,lastTs=0;
+  panel.onmouseenter=()=>{hovered=true};
+  panel.onmouseleave=()=>{hovered=false;lastTs=0};
+  panel.ontouchstart=()=>{hovered=true};
+  panel.ontouchend=()=>{setTimeout(()=>{hovered=false;lastTs=0},1800)};
+  panel.onfocusin=()=>{focused=true};
+  panel.onfocusout=()=>{focused=false;lastTs=0};
+  const step=ts=>{
+    if(!document.body.contains(view)||!ntAuto){ntRaf=null;return}
+    if(lastTs&&!hovered&&!focused){
+      const dt=Math.min(80,ts-lastTs);
+      acc+=dt*0.028;
+      if(acc>=1){
+        const px=Math.floor(acc);acc-=px;
+        let next=view.scrollTop+px;
+        const limit=list.offsetHeight+12;
+        if(limit>0&&next>=limit)next-=limit;
+        view.scrollTop=next;
+      }
+    }
+    lastTs=ts;
+    ntRaf=requestAnimationFrame(step);
+  };
+  ntRaf=requestAnimationFrame(step);
+}
+function cutWords(txt,limit){
+  const words=txt.trim().split(/\s+/);
+  let out="";
+  for(const w of words){
+    const cand=out?out+" "+w:w;
+    if(cand.length>limit&&out.length>=28)break;
+    out=cand;
+  }
+  if(!out||txt.length-out.length<12)return null;
+  return out;
+}
+function initReadMore(rootEl){
+  const root=rootEl||document.getElementById("app");if(!root)return;
+  root.querySelectorAll("p").forEach(p=>{
+    if(p.classList.contains("rm-ready"))return;
+    if(p.closest(".hero,form,.stats-bar,.bl-card,.bl-feat,.bl-empty,.adm-card,.legend,.mnote,.assoc-empty,.notice-pdf"))return;
+    if(p.id==="ok"||p.id==="revOk")return;
+    if(p.querySelector("a,button,input,select"))return;
+    const txt=p.textContent.trim();
+    if(!txt||/^Vision\s*:|^দৃষ্টিভঙ্গি\s*:|^दृष्टि\s*:/i.test(txt))return;
+    const minLen=p.classList.contains("lead")?95:68;
+    const cutLen=p.classList.contains("lead")?84:60;
+    if(txt.length<minLen)return;
+    const short=cutWords(txt,cutLen);
+    if(!short)return;
+    p.dataset.rmFull=txt;
+    p.dataset.rmShort=short+"…";
+    p.classList.add("rm-ready");
+    const span=document.createElement("span");
+    span.className="rm-txt";
+    span.textContent=p.dataset.rmShort+" ";
+    const btn=document.createElement("button");
+    btn.type="button";
+    btn.className="rm-btn";
+    btn.setAttribute("aria-expanded","false");
+    btn.textContent=t("readMore");
+    p.textContent="";
+    p.append(span,btn);
+  });
+}
 
 // function blogsHtml(){
 //   const list=S.blogs||[];
@@ -1242,7 +1337,7 @@ function requestConsult(topic){
 }
 
 function customSectionsHtml(){
-  return (S.customSections||[]).filter(cs=>cs.visible!==false).map(cs=>`<section id="${esc(cs.id)}"><div class="wrap"><h2 class="st">${esc(cs.title)}</h2>${cs.lead?`<p class="lead">${esc(cs.lead)}</p>`:""}${cs.media?`<div class="big wm-wrap" style="max-width:780px">${mediaHtml(cs.media,cs.mediaType,cs.title,cs.photographer)}</div>`:""}<div style="max-width:72ch;line-height:1.75">${esc(cs.body).replace(/\n/g,"<br>")}</div></div></section>`).join("");
+  return (S.customSections||[]).filter(cs=>cs.visible!==false).map(cs=>`<section id="${esc(cs.id)}"><div class="wrap"><h2 class="st">${esc(cs.title)}</h2>${cs.lead?`<p class="lead">${esc(cs.lead)}</p>`:""}${cs.media?`<div class="big wm-wrap" style="max-width:780px">${mediaHtml(cs.media,cs.mediaType,cs.title,cs.photographer)}</div>`:""}<div style="max-width:72ch;line-height:1.75;display:grid;gap:10px">${esc(cs.body).split(/\n\s*\n/).map(b=>b.trim()).filter(Boolean).map(b=>`<p>${b.replace(/\n/g,"<br>")}</p>`).join("")}</div></div></section>`).join("");
 }
 
 let revRating=5;
@@ -1529,7 +1624,7 @@ function render(){
     <div class="ft-bot"><span>${t("cred")}</span><span class="vis" id="visStat" aria-live="polite"></span><span>${esc(S.settings.copyright)}</span></div>`;
   
 
-  loadSlide(cur);loadSlide(cur+1);spy();if(isSecOn("museum")&&isSecOn("maps"))initMap();paintVisitors();initNoticeTicker();initChiefSlider();updateWaFloat();
+  loadSlide(cur);loadSlide(cur+1);spy();if(isSecOn("museum")&&isSecOn("maps"))initMap();paintVisitors();initReadMore();initNoticeTicker();initChiefSlider();updateWaFloat();
 }
 
 function loadSlide(i){const s=document.querySelectorAll(".sl");if(!s.length)return;const sl=s[(i+s.length)%s.length];const im=sl.querySelector("img[data-src]");if(im){if(im.dataset.srcset)im.srcset=im.dataset.srcset;im.src=im.dataset.src;im.removeAttribute("data-src")}const img=sl.querySelector(".bg img");if(img&&img.complete&&img.naturalWidth>0){img.classList.add("l");img.parentElement&&img.parentElement.classList.add("ok")}}
@@ -2215,7 +2310,15 @@ function renderAdmTab(){
   if(admTab==="notices"){
     const item=ed&&ed.type==="notice"?S.notices[ed.idx]:null;
     const itemPdf=item?(item.pdf||(item.media&&/\.pdf(\?|$)/i.test(item.media)?item.media:"")):"";
-    return `<div class="adm-card"><h3>${item?"Edit Notice":"Publish New Notice (with PDF Attachment)"}</h3>
+    const naOn=S.settings.noticeAutoScroll!==false;
+    return `<div class="adm-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
+      <div><h3 style="margin-bottom:4px">Auto Notice Scrolling</h3><p style="font-size:13px;color:var(--mut)">Turn automatic vertical scrolling on the Notice Board ON or OFF by default.</p></div>
+      <label style="display:inline-flex;align-items:center;gap:8px;font-weight:700;cursor:pointer;padding:8px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)">
+        <input type="checkbox" ${naOn?"checked":""} onchange="toggleNoticeAutoScroll(this.checked)">
+        <span>${naOn?"ON — Auto Scrolling":"OFF — Static Board"}</span>
+      </label>
+    </div>
+    <div class="adm-card"><h3>${item?"Edit Notice":"Publish New Notice (with PDF Attachment)"}</h3>
       <form id="admAddNoticeForm" style="max-width:100%">
         <div class="adm-row3">
           <div class="fld"><label>Notice Title (EN)</label><input name="t0" required value="${esc(item?item.t[0]:"")}" placeholder="e.g. Archive Closed on Holiday"></div>
@@ -2401,6 +2504,7 @@ async function setAllNavVisibility(showAll){
   }
   await saveState();render();renderAdmin();toast(showAll?"All sections & nav buttons shown":"Minimal mode enabled");
 }
+async function toggleNoticeAutoScroll(v){S.settings.noticeAutoScroll=v;ntAuto=v;await saveState();render();renderAdmin();toast("Notice auto-scrolling "+(v?"ON":"OFF"))}
 async function toggleNoticePin(i){S.notices[i].pinned=!S.notices[i].pinned;await saveState();render();renderAdmin();toast("Notice updated")}
 async function delNotice(i){S.notices.splice(i,1);await saveState();render();renderAdmin();toast("Notice deleted")}
 async function delNews(i){S.news.splice(i,1);await saveState();render();renderAdmin();toast("News item deleted")}
@@ -2424,7 +2528,7 @@ async function delHero(i){getHeroSlides().splice(i,1);await saveState();render()
 async function resetHeroFromGallery(){delete S.heroSlides;getHeroSlides();await saveState();render();renderAdmin();toast("Hero slides synced from Gallery")}
 async function resetFactory(){
   if(!confirm("Reset all content, reviews, and settings to factory defaults?"))return;
-  try{const res=await api("reset_factory",{});S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}
+  try{const res=await api("reset_factory",{});S=res.state;ntAuto=S.settings.noticeAutoScroll!==false;applyTheme(S.settings.theme);render();renderAdmin();toast("Reset to defaults")}
   catch(err){toast(err.message,true)}
 }
 function downloadJsonBackup(){window.location.href="api.php?action=download_json";toast("Downloading JSON database backup...")}
@@ -2461,6 +2565,14 @@ document.addEventListener("click",e=>{const q=s=>e.target.closest(s);let x;
   else if(q("#ssPrevBtn"))stepSlideshow(-1);
   else if(q("#ssNextBtn"))stepSlideshow(1);
   else if(q("#ssCloseBtn"))closeSlideshow();
+  else if(x=q(".rm-btn")){
+    const p=x.closest("p.rm-ready");if(!p)return;
+    const open=x.getAttribute("aria-expanded")!=="true";
+    x.setAttribute("aria-expanded",open?"true":"false");
+    const span=p.querySelector(".rm-txt");
+    if(span)span.textContent=(open?p.dataset.rmFull:p.dataset.rmShort)+" ";
+    x.textContent=open?t("showLess"):t("readMore");
+  }
 });
 
 // ---------- 1-Tap Automated Slideshow ----------
@@ -2515,7 +2627,7 @@ document.addEventListener("change",e=>{
   if(e.target.id==="restoreFileIn"&&e.target.files[0]){
     const rd=new FileReader();
     rd.onload=async ev=>{
-      try{const d=JSON.parse(ev.target.result);const res=await api("restore_backup",d);S=res.state;applyTheme(S.settings.theme);render();renderAdmin();toast("Backup restored successfully")}
+      try{const d=JSON.parse(ev.target.result);const res=await api("restore_backup",d);S=res.state;ntAuto=S.settings.noticeAutoScroll!==false;applyTheme(S.settings.theme);render();renderAdmin();toast("Backup restored successfully")}
       catch(err){toast(err.message||"Invalid backup JSON file",true)}
     };
     rd.readAsText(e.target.files[0]);
@@ -2534,7 +2646,7 @@ document.addEventListener("submit",async e=>{
       document.getElementById("revOk").textContent=t("revThanks");f.reset();toast("Review submitted for approval");
     }else if(f.id==="admLoginForm"){
       const res=await api("login",{password:document.getElementById("admPassIn").value});
-      S=res.state;admAuthed=true;startAdmTimers(res.session);render();renderAdmin();
+      S=res.state;ntAuto=S.settings.noticeAutoScroll!==false;admAuthed=true;startAdmTimers(res.session);render();renderAdmin();
     }else if(f.id==="admSettingsForm"){
       S.settings.brandTitle=f.brandTitle.value;
       S.settings.footerMotto=f.footerMotto.value;

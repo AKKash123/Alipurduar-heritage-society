@@ -32,7 +32,8 @@
       "Memories from people who lived through the changes.",
       "পরিবর্তনের সাক্ষী মানুষের স্মৃতিকথা।",
       "बदलावों के साक्षी लोगों की यादें।"
-    ]
+    ],
+    "noticeAutoScroll": true
   },
   "sections": {
     "hero": true,

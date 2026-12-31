@@ -14,15 +14,15 @@
     ],
     "footerMotto": "Preserving the Past, Inspiring the Future",
     "copyright": "© 2026 Alipurduar Heritage Society",
-    "contactEmail": "ahs.apd2024@gmail.com",
-    "contactPhone": "+91 3564 250 100",
-    "contactAddress": "Alipurduar Junction, West Bengal 736123",
+    "contactEmail": "info@alipurduarheritage.org.in",
+    "contactPhone": "+91 96144 34676",
+    "contactAddress": "Alipurduar Junction, West Bengal 736121",
     "defaultLang": 0,
     "theme": "light",
     "chronologyStyle": "zigzag",
     "watermarkEnabled": true,
     "defaultPhotographer": "Alipurduar Heritage Society",
-    "whatsappNumber": "",
+    "whatsappNumber": "919614434676",
     "socialFacebook": "",
     "socialInstagram": "",
     "socialYoutube": "",
@@ -37,7 +37,8 @@
       "পরিবর্তনের সাক্ষী মানুষের স্মৃতিকথা।",
       "बदलावों के साक्षी लोगों की यादें।"
     ],
-    "adminPass": "admin2026"
+    "adminPass": "admin2026",
+    "noticeAutoScroll": true
   },
   "sections": {
     "home": true,
